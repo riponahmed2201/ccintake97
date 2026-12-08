@@ -17,7 +17,9 @@ export function useLandingPage(colleges: WelcomeProps['colleges'] = []) {
     const [heroPaused, setHeroPaused] = useState(false);
 
     const [contactSubmitted, setContactSubmitted] = useState(false);
-    const [contactForm, setContactForm] = useState({ name: '', email: '', subject: '', message: '' });
+    const [contactForm, setContactForm] = useState({ name: '', email: '', subject: '', message: '', website: '' });
+    const [contactErrors, setContactErrors] = useState<Record<string, string>>({});
+    const [contactSending, setContactSending] = useState(false);
 
     useEffect(() => {
         if (heroPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -94,16 +96,22 @@ export function useLandingPage(colleges: WelcomeProps['colleges'] = []) {
     const handleContactSubmit = useCallback(
         (e: FormEvent) => {
             e.preventDefault();
+            if (contactSending) return;
             router.post('/contact', contactForm, {
                 preserveScroll: true,
+                onStart: () => {
+                    setContactSending(true);
+                    setContactErrors({});
+                },
                 onSuccess: () => {
                     setContactSubmitted(true);
-                    setContactForm({ name: '', email: '', subject: '', message: '' });
-                    window.setTimeout(() => setContactSubmitted(false), 6000);
+                    setContactForm({ name: '', email: '', subject: '', message: '', website: '' });
                 },
+                onError: (errors) => setContactErrors(errors),
+                onFinish: () => setContactSending(false),
             });
         },
-        [contactForm],
+        [contactForm, contactSending],
     );
 
     return {
@@ -120,6 +128,9 @@ export function useLandingPage(colleges: WelcomeProps['colleges'] = []) {
         heroPaused,
         setHeroPaused,
         contactSubmitted,
+        setContactSubmitted,
+        contactErrors,
+        contactSending,
         contactForm,
         setContactForm,
         handleContactSubmit,

@@ -12,6 +12,7 @@ import { MarketingCtaBand } from '@/components/marketing/marketing-cta-band';
 import { MarketingPageHero } from '@/components/marketing/marketing-page-hero';
 import PublicSiteHeader from '@/components/public-site-header';
 import { SignupDialogProvider } from '@/contexts/signup-dialog-context';
+import { useSiteContact } from '@/hooks/use-site-contact';
 import { useLandingPage } from '@/hooks/use-landing-page';
 import { assetUrl } from '@/lib/utils';
 
@@ -51,8 +52,6 @@ const PAGE_META: Record<MarketingPage, { title: string; nav: string; path: strin
     },
 };
 
-const SITE_EMAIL = 'secretariat@intake97.com';
-
 /** Escapes `<` so structured data can never close the script tag early. */
 const jsonLd = (data: unknown) => ({ __html: JSON.stringify(data).replace(/</g, '\\u003c') });
 
@@ -65,6 +64,7 @@ type Props = {
 export default function Marketing({ page, colleges = [], committee = null }: Props) {
     const meta = PAGE_META[page];
     const landing = useLandingPage(colleges);
+    const site = useSiteContact();
     const base = (import.meta.env.VITE_APP_URL as string | undefined)?.replace(/\/$/, '') ?? '';
     const url = `${base}${meta.path}`;
     const ogImage = assetUrl('/images/campus/hero-rcc-sunset.jpg');
@@ -92,8 +92,9 @@ export default function Marketing({ page, colleges = [], committee = null }: Pro
                                 url: base || undefined,
                                 logo: assetUrl('/images/logos/97-intake/97-intake-logo.png'),
                                 slogan: 'Friends Forever',
-                                email: SITE_EMAIL,
-                                address: { '@type': 'PostalAddress', streetAddress: 'Gulshan-2 / Mohakhali DOHS', addressLocality: 'Dhaka', addressCountry: 'BD' },
+                                email: site.email,
+                                telephone: site.phone,
+                                address: { '@type': 'PostalAddress', streetAddress: site.address, addressCountry: 'BD' },
                             })}
                         />
                 )}
@@ -272,23 +273,22 @@ export default function Marketing({ page, colleges = [], committee = null }: Pro
                             <MarketingPageHero
                                 image={assetUrl('/images/campus/hero-scc.jpg')}
                                 eyebrow="Central Secretariat"
+                                breadcrumb="Contact"
+                                imageStrength={55}
                                 title={
                                     <>
                                         Write to the <em className="font-normal italic text-[#FFC27D]">Council.</em>
                                     </>
                                 }
                                 intro="For membership verification, Grand Reunion 2027 reservations, welfare endowments, or regional chapter affiliations."
-                                stats={[
-                                    { value: '4', label: 'Global Desks' },
-                                    { value: '24h', label: 'Response' },
-                                    { value: 'Dhaka', label: 'Secretariat' },
-                                    { value: '1997', label: 'Intake' },
-                                ]}
                             />
                             <LandingContact
                                 omitHeading
                                 className="relative z-10 -mt-12 !scroll-mt-0 !pt-10 !pb-16 shadow-[0_32px_64px_-40px_rgba(9,19,36,0.22)] ring-1 ring-[#091324]/[0.07] sm:-mt-16 sm:!pt-12 sm:!pb-20 lg:mx-auto lg:max-w-[calc(1440px-5rem)] lg:rounded-[1.75rem] xl:max-w-[calc(1440px-5rem)]"
                                 contactSubmitted={landing.contactSubmitted}
+                                setContactSubmitted={landing.setContactSubmitted}
+                                contactErrors={landing.contactErrors}
+                                contactSending={landing.contactSending}
                                 contactForm={landing.contactForm}
                                 setContactForm={landing.setContactForm}
                                 handleContactSubmit={landing.handleContactSubmit}

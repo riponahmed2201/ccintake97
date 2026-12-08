@@ -187,7 +187,7 @@ export function AboutHowToJoin() {
 
 export function AboutFaq() {
     return (
-        <section className={`${LANDING_SECTION} bg-[#F8FAFC]`}>
+        <section id="faq" className={`${LANDING_SECTION} scroll-mt-20 bg-[#F8FAFC]`}>
             <div className={`${LANDING_CONTAINER} grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16`}>
                 <div className="lg:col-span-4">
                     <SectionHeading

@@ -29,6 +29,7 @@ class SettingController extends Controller
             'contact_email' => 'required|email|max:190',
             'contact_phone' => 'nullable|string|max:40',
             'office_address' => 'nullable|string|max:255',
+            'contact_hours' => 'nullable|string|max:120',
             'registration_open' => 'required|in:true,false',
             'timezone' => 'required|string|max:80',
         ]);
@@ -39,6 +40,7 @@ class SettingController extends Controller
             'contact_email',
             'contact_phone',
             'office_address',
+            'contact_hours',
             'registration_open',
             'timezone',
         ]);

@@ -4,8 +4,11 @@ import BrandMark from '@/components/brand-mark';
 import { LANDING_CONTAINER } from '@/components/landing/layout';
 import { BrandRibbon } from '@/components/landing/primitives';
 import { ScrollToTop } from '@/components/scroll-to-top';
+import { useSiteContact } from '@/hooks/use-site-contact';
 
 export function LandingFooter() {
+    const site = useSiteContact();
+
     return (
         <footer className="relative overflow-hidden bg-gradient-to-b from-[#2A0606] via-[#160505] to-[#0C0303] text-brand-cream-text">
             <BrandRibbon className="absolute inset-x-0 top-0" />
@@ -57,17 +60,17 @@ export function LandingFooter() {
                             <li><Link href="/contact" className="text-white/75 transition-colors hover:text-white">Contact secretariat</Link></li>
                         </ul>
                         <div className="mt-6 space-y-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4.5 text-sm text-white/80 backdrop-blur-sm">
-                            <a href="mailto:secretariat@intake97.com" className="flex items-center gap-2.5 transition-colors hover:text-white">
+                            <a href={`mailto:${site.email}`} className="flex items-center gap-2.5 transition-colors hover:text-white">
                                 <Mail className="h-4 w-4 shrink-0 text-[#FFC27D]" />
-                                <span>secretariat@intake97.com</span>
+                                <span>{site.email}</span>
                             </a>
-                            <a href="tel:+8801711000097" className="flex items-center gap-2.5 transition-colors hover:text-white">
+                            <a href={`tel:${site.phone.replace(/[^+\d]/g, '')}`} className="flex items-center gap-2.5 transition-colors hover:text-white">
                                 <Phone className="h-4 w-4 shrink-0 text-[#FFC27D]" />
-                                <span>+880 1711 000097</span>
+                                <span>{site.phone}</span>
                             </a>
                             <div className="flex items-start gap-2.5 text-white/65">
                                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#FFC27D]" />
-                                <span>Gulshan-2 / Mohakhali DOHS, Dhaka</span>
+                                <span>{site.address}</span>
                             </div>
                         </div>
                     </div>

@@ -16,7 +16,7 @@ class WebsiteCmsData
     public static function forLanding(): array
     {
         $settings = SystemSetting::where('key', 'like', 'cms_%')
-            ->orWhereIn('key', ['site_name', 'site_tagline', 'contact_email', 'contact_phone', 'office_address'])
+            ->orWhereIn('key', ['site_name', 'site_tagline', 'contact_email', 'contact_phone', 'office_address', 'contact_hours'])
             ->pluck('value', 'key');
 
         $heroSlides = HeroSlide::where('is_active', true)

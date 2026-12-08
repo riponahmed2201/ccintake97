@@ -42,6 +42,7 @@ export default function SettingsIndex({ settings }: SettingsIndexProps) {
     const [contactEmail, setContactEmail] = useState(settings.contact_email || 'contact@intake97.com');
     const [contactPhone, setContactPhone] = useState(settings.contact_phone || '+880 1711 000097');
     const [officeAddress, setOfficeAddress] = useState(settings.office_address || 'Dhaka, Bangladesh');
+    const [contactHours, setContactHours] = useState(settings.contact_hours || 'Sun – Thu · 10:00 – 18:00 (Dhaka time)');
     const [registrationOpen, setRegistrationOpen] = useState(settings.registration_open === 'true');
     const [timezone, setTimezone] = useState(settings.timezone || 'Asia/Dhaka');
     const [saving, setSaving] = useState(false);
@@ -58,6 +59,7 @@ export default function SettingsIndex({ settings }: SettingsIndexProps) {
                 contact_email: contactEmail,
                 contact_phone: contactPhone,
                 office_address: officeAddress,
+                contact_hours: contactHours,
                 registration_open: registrationOpen ? 'true' : 'false',
                 timezone,
             },
@@ -175,6 +177,10 @@ export default function SettingsIndex({ settings }: SettingsIndexProps) {
                                             onChange={(e) => setContactPhone(e.target.value)}
                                         />
                                     </div>
+                                </div>
+                                <div>
+                                    <label className={labelClass}>Helpline Hours</label>
+                                    <Input className={fieldClass} value={contactHours} onChange={(e) => setContactHours(e.target.value)} />
                                 </div>
                                 <div className="sm:col-span-2">
                                     <label className={labelClass}>Secretariat Physical Address</label>

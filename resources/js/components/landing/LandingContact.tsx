@@ -1,11 +1,28 @@
-import { ArrowRight, Check, Mail, MapPin, Phone } from 'lucide-react';
+import { Link } from '@inertiajs/react';
+import { ArrowRight, Check, Loader2, Mail, MapPin, Phone } from 'lucide-react';
 import { LANDING_CONTAINER, LANDING_GRID_GAP, LANDING_SECTION } from '@/components/landing/layout';
 import { Reveal } from '@/components/landing/primitives';
 import { CONTACT_LABEL_CLASS } from '@/hooks/use-landing-page';
+import { useSiteContact } from '@/hooks/use-site-contact';
 import type { Dispatch, FormEvent, SetStateAction } from 'react';
+
+type ContactForm = { name: string; email: string; subject: string; message: string; website: string };
+
+function FieldError({ message }: { message?: string }) {
+    if (!message) return null;
+
+    return (
+        <p role="alert" className="mt-1.5 text-sm font-medium text-[#B91C1C]">
+            {message}
+        </p>
+    );
+}
 
 export function LandingContact({
     contactSubmitted,
+    setContactSubmitted,
+    contactErrors = {},
+    contactSending = false,
     contactForm,
     setContactForm,
     handleContactSubmit,
@@ -13,12 +30,16 @@ export function LandingContact({
     className = '',
 }: {
     contactSubmitted: boolean;
-    contactForm: { name: string; email: string; subject: string; message: string };
-    setContactForm: Dispatch<SetStateAction<{ name: string; email: string; subject: string; message: string }>>;
+    setContactSubmitted?: (value: boolean) => void;
+    contactErrors?: Record<string, string>;
+    contactSending?: boolean;
+    contactForm: ContactForm;
+    setContactForm: Dispatch<SetStateAction<ContactForm>>;
     handleContactSubmit: (e: FormEvent) => void;
     omitHeading?: boolean;
     className?: string;
 }) {
+    const site = useSiteContact();
     const labelCls = `${CONTACT_LABEL_CLASS} mb-2 font-semibold text-[#091324]/70`;
     const fieldBase =
         'w-full rounded-xl border border-[#091324]/12 bg-[#F8FAFC] text-base text-[#091324] transition-all placeholder:text-[#091324]/35 hover:border-[#5E0A0A]/25 focus:border-[#5E0A0A] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#5E0A0A]/12';
@@ -31,9 +52,9 @@ export function LandingContact({
             k: 'Address',
             v: (
                 <>
-                    Central Alumni Secretariat
+                    Central Secretariat
                     <br />
-                    <span className="text-[#4A4F5C]">Gulshan-2 / Mohakhali DOHS, Dhaka</span>
+                    <span className="text-[#4A4F5C]">{site.address}</span>
                 </>
             ),
         },
@@ -42,10 +63,10 @@ export function LandingContact({
             k: 'Email',
             v: (
                 <a
-                    href="mailto:secretariat@intake97.com"
+                    href={`mailto:${site.email}`}
                     className="font-medium text-[#5E0A0A] underline decoration-[#5E0A0A]/35 underline-offset-4 transition-colors hover:text-[#A30B0B] hover:decoration-[#A30B0B]"
                 >
-                    secretariat@intake97.com
+                    {site.email}
                 </a>
             ),
         },
@@ -54,9 +75,9 @@ export function LandingContact({
             k: 'Helpline',
             v: (
                 <>
-                    +880 1711 000097
+                    {site.phone}
                     <br />
-                    <span className="text-sm text-[#4A4F5C]">Sun – Thu · 10:00 – 18:00 BST</span>
+                    <span className="text-sm text-[#4A4F5C]">{site.hours}</span>
                 </>
             ),
         },
@@ -79,7 +100,7 @@ export function LandingContact({
                                     Direct <em className="font-normal italic text-[#8B0505]">channels.</em>
                                 </h2>
                                 <p className="mt-3 max-w-md text-base leading-relaxed text-[#4A4F5C]">
-                                    Reach the Dhaka Secretariat or our regional liaison desks worldwide.
+                                    Write to the Dhaka Secretariat, or call during helpline hours.
                                 </p>
                             </Reveal>
                         ) : (
@@ -116,6 +137,13 @@ export function LandingContact({
                                     </div>
                                 ))}
                             </dl>
+                            <p className="mt-5 text-sm leading-relaxed text-[#4A4F5C]">
+                                Questions about joining, verification or privacy are answered in our{' '}
+                                <Link href="/about#faq" className="font-semibold text-[#8B0505] underline-offset-4 hover:underline">
+                                    FAQ
+                                </Link>
+                                .
+                            </p>
                         </Reveal>
                     </div>
 
@@ -125,45 +153,64 @@ export function LandingContact({
                                 <div className="h-1.5 bg-gradient-to-r from-[#A30B0B] via-[#5E0A0A] to-[#8B0505]" />
                                 <div className="p-7 sm:p-10">
                                     {contactSubmitted ? (
-                                        <div className="flex min-h-[380px] flex-col items-center justify-center text-center">
+                                        <div role="status" className="flex min-h-[380px] flex-col items-center justify-center text-center">
                                             <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#5E0A0A]/10 ring-1 ring-[#5E0A0A]/25">
                                                 <Check className="h-7 w-7 text-[#5E0A0A]" />
                                             </span>
                                             <h3 className="mt-6 font-serif text-3xl font-medium text-[#091324]">Message received.</h3>
                                             <p className="mt-3 max-w-sm text-base leading-relaxed text-[#4A4F5C]">
-                                                Your note has reached the Central Secretariat. Expect a response within 24 hours.
+                                                Your note has reached the Central Secretariat. We will get back to you as soon as we can.
                                             </p>
+                                            {setContactSubmitted && (
+                                                <button type="button" onClick={() => setContactSubmitted(false)} className="mt-6 cursor-pointer text-sm font-semibold text-[#8B0505] underline-offset-4 hover:underline">
+                                                    Send another message
+                                                </button>
+                                            )}
                                         </div>
                                     ) : (
-                                        <form onSubmit={handleContactSubmit} className="space-y-5">
+                                        <form onSubmit={handleContactSubmit} className="relative space-y-5">
                                             <div className="border-b border-[#091324]/10 pb-5">
                                                 <h3 className="font-serif text-3xl font-medium text-[#091324]">Send a message</h3>
                                                 <p className="mt-1.5 text-sm text-[#4A4F5C]">
-                                                    Official communications receive priority from the General Secretary’s desk.
+                                                    Tell us how we can help and we will reply by email.
                                                 </p>
                                             </div>
                                             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                                                 <label className="block">
                                                     <span className={labelCls}>Full name <span className="text-[#8B0505]">*</span></span>
-                                                    <input required type="text" value={contactForm.name} onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })} placeholder="Brig. Gen. / Dr. / Cadet Name" className={inputCls} />
+                                                    <input required type="text" value={contactForm.name} onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })} placeholder="Your full name" maxLength={120} autoComplete="name" aria-invalid={!!contactErrors.name} className={inputCls} />
+                                                    <FieldError message={contactErrors.name} />
                                                 </label>
                                                 <label className="block">
                                                     <span className={labelCls}>Email address <span className="text-[#8B0505]">*</span></span>
-                                                    <input required type="email" value={contactForm.email} onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })} placeholder="you@domain.com" className={inputCls} />
+                                                    <input required type="email" value={contactForm.email} onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })} placeholder="you@domain.com" maxLength={255} autoComplete="email" aria-invalid={!!contactErrors.email} className={inputCls} />
+                                                    <FieldError message={contactErrors.email} />
                                                 </label>
                                             </div>
                                             <label className="block">
                                                 <span className={labelCls}>Subject <span className="text-[#8B0505]">*</span></span>
-                                                <input required type="text" value={contactForm.subject} onChange={(e) => setContactForm({ ...contactForm, subject: e.target.value })} placeholder="Membership verification, Reunion 2027, or general inquiry" className={inputCls} />
+                                                <input required type="text" value={contactForm.subject} onChange={(e) => setContactForm({ ...contactForm, subject: e.target.value })} placeholder="Membership verification, Reunion 2027, or general inquiry" maxLength={255} aria-invalid={!!contactErrors.subject} className={inputCls} />
+                                                <FieldError message={contactErrors.subject} />
                                             </label>
                                             <label className="block">
                                                 <span className={labelCls}>Message <span className="text-[#8B0505]">*</span></span>
-                                                <textarea required rows={4} value={contactForm.message} onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })} placeholder="How can the Central Council assist you?" className={textareaCls} />
+                                                <textarea required rows={4} value={contactForm.message} onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })} placeholder="How can the Secretariat help you?" maxLength={5000} aria-invalid={!!contactErrors.message} className={textareaCls} />
+                                                <div className="mt-1.5 flex items-start justify-between gap-3">
+                                                    <FieldError message={contactErrors.message} />
+                                                    <span className="ml-auto text-xs text-[#4A4F5C] tabular-nums">{contactForm.message.length} / 5000</span>
+                                                </div>
                                             </label>
+                                            {/* Honeypot: hidden from people, tempting to bots. */}
+                                            <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+                                                <label>
+                                                    Website
+                                                    <input type="text" tabIndex={-1} autoComplete="off" value={contactForm.website} onChange={(e) => setContactForm({ ...contactForm, website: e.target.value })} />
+                                                </label>
+                                            </div>
                                             <div className="pt-2">
-                                                <button type="submit" className="group inline-flex cursor-pointer items-center justify-center gap-3 rounded-full bg-gradient-to-r from-[#A30B0B] via-[#5E0A0A] to-[#8B0505] px-8 py-3.5 text-sm font-semibold text-white shadow-[0_12px_28px_-10px_rgba(94,10,10,0.5)] transition-all duration-300 hover:-translate-y-0.5 hover:brightness-110">
-                                                    <span>Send message</span>
-                                                    <ArrowRight className="h-4 w-4 text-white transition-transform duration-300 group-hover:translate-x-1" />
+                                                <button type="submit" disabled={contactSending} className="group inline-flex cursor-pointer items-center justify-center gap-3 rounded-full disabled:cursor-not-allowed disabled:opacity-70 bg-gradient-to-r from-[#A30B0B] via-[#5E0A0A] to-[#8B0505] px-8 py-3.5 text-sm font-semibold text-white shadow-[0_12px_28px_-10px_rgba(94,10,10,0.5)] transition-all duration-300 hover:-translate-y-0.5 hover:brightness-110">
+                                                    <span>{contactSending ? 'Sending…' : 'Send message'}</span>
+                                                    {contactSending ? <Loader2 className="h-4 w-4 animate-spin text-white" /> : <ArrowRight className="h-4 w-4 text-white transition-transform duration-300 group-hover:translate-x-1" />}
                                                 </button>
                                             </div>
                                         </form>

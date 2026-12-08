@@ -247,12 +247,14 @@ class ReferenceDataSeeder extends Seeder
             ['key' => 'contact_email', 'value' => 'contact@intake97.com', 'group' => 'general'],
             ['key' => 'contact_phone', 'value' => '+880 1711 000097', 'group' => 'general'],
             ['key' => 'office_address', 'value' => 'Intake 97 Secretariat, Dhaka, Bangladesh', 'group' => 'general'],
+            ['key' => 'contact_hours', 'value' => 'Sun – Thu · 10:00 – 18:00 (Dhaka time)', 'group' => 'general'],
             ['key' => 'registration_open', 'value' => 'true', 'group' => 'system'],
             ['key' => 'timezone', 'value' => 'Asia/Dhaka', 'group' => 'system'],
         ];
 
+        // Only fill in missing settings so values edited in Admin → Settings survive re-seeding.
         foreach ($settings as $s) {
-            SystemSetting::set($s['key'], $s['value'], $s['group']);
+            SystemSetting::firstOrCreate(['key' => $s['key']], ['value' => $s['value'], 'group' => $s['group']]);
         }
     }
 

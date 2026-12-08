@@ -29,13 +29,11 @@ export default function PublicGallery({ items = [] }: { items?: GalleryItem[] })
 
     const galleryItems: GalleryItem[] = useMemo(() => {
         if (items.length > 0) return items;
-        return CAMPUS_LIFE.map((c, idx) => ({
-            id: idx + 1,
-            title: c.title,
-            place_label: c.place,
-            category: 'campus_life' as const,
-            image_url: c.src,
-        }));
+        // Fallback shown until photos are uploaded from the admin panel. The reunion parade is RCC's own 2025 reunion.
+        return [
+            ...CAMPUS_LIFE.map((c) => ({ title: c.title, place_label: c.place, category: 'campus_life' as const, image_url: c.src })),
+            { title: 'Reunion parade, 2025', place_label: 'RCC', category: 'reunion' as const, image_url: assetUrl('/images/campus/reunion-parade-rcc.jpg') },
+        ].map((g, idx) => ({ ...g, id: idx + 1 }));
     }, [items]);
 
     const TABS = [
