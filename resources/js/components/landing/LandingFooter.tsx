@@ -36,7 +36,7 @@ export function LandingFooter() {
                         </Link>
                     </div>
                     {[
-                        { h: 'Association', links: [['/about', 'About'], ['/colleges', 'Colleges'], ['/gallery', 'Gallery'], ['/gallery#credits', 'Photo credits']] },
+                        { h: 'Association', links: [['/about', 'About'], ['/colleges', 'Colleges'], ['/gallery', 'Gallery']] },
                         { h: 'Activities', links: [['/#news', 'News & ventures'], ['/#constitution', 'Charter'], ['/#reunion', 'Reunion 2027']] },
                     ].map((col) => (
                         <div key={col.h} className="md:col-span-2">

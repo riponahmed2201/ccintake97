@@ -5,7 +5,6 @@ import { CAMPUS_LIFE } from '@/components/landing/constants';
 import { LandingFooter } from '@/components/landing/LandingFooter';
 import { LANDING_CONTAINER, LANDING_SECTION } from '@/components/landing/layout';
 import { MarketingPageHero } from '@/components/marketing/marketing-page-hero';
-import { PhotoCredits } from '@/components/marketing/photo-credits';
 import PublicSiteHeader from '@/components/public-site-header';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { SignupDialogProvider } from '@/contexts/signup-dialog-context';
@@ -180,7 +179,6 @@ export default function PublicGallery({ items = [] }: { items?: GalleryItem[] })
                     </div>
                 </section>
 
-                <PhotoCredits />
                 <LandingFooter />
             </div>
 
