@@ -18,6 +18,7 @@ export interface College {
     cover_image_path?: string;
     tagline?: string | null;
     intake_number?: number | null;
+    cadet_count?: number | null;
     ex_cadet_association_url?: string | null;
     houses?: CollegeHouse[];
     is_participating: boolean;

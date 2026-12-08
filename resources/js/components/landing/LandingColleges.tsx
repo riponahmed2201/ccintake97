@@ -7,6 +7,19 @@ import { CollegeEmblem, ExploreLink, Reveal } from '@/components/landing/primiti
 import { useSignupDialog } from '@/contexts/signup-dialog-context';
 import type { MergedCollege } from '@/components/landing/types';
 
+/** Dot colours for the house colours a member can pick (see CadetProfileOptions::HOUSE_COLORS). */
+const HOUSE_DOT: Record<string, string> = {
+    Red: '#EF4444',
+    Blue: '#3B82F6',
+    Green: '#22C55E',
+    Yellow: '#FACC15',
+    Maroon: '#B91C1C',
+    White: '#FFFFFF',
+    Orange: '#F97316',
+    Purple: '#A855F7',
+    Black: '#111827',
+};
+
 export function LandingColleges({
     selectedRegion,
     setSelectedRegion,
@@ -132,14 +145,31 @@ export function LandingColleges({
                                                             {[
                                                                 { k: 'Location', v: activeCollege.location },
                                                                 { k: 'Region', v: activeCollege.region },
-                                                                { k: 'Intake ’97', v: activeCollege.cohort },
-                                                                { k: 'Houses', v: activeCollege.houses, wide: true },
+                                                                // Shown only once the batch has confirmed the figure.
+                                                                ...(activeCollege.cadets ? [{ k: 'Intake ’97', v: `${activeCollege.cadets} Cadets` }] : []),
                                                             ].map((d) => (
-                                                                <div key={d.k} className={d.wide ? 'col-span-3' : undefined}>
-                                                                    <dt className="text-xs tracking-[0.2em] text-[#F7F3EA]/50 uppercase">{d.k}</dt>
+                                                                <div key={d.k}>
+                                                                    <dt className="text-xs tracking-[0.2em] text-[#F7F3EA]/75 uppercase">{d.k}</dt>
                                                                     <dd className="mt-1 text-sm font-medium">{d.v}</dd>
                                                                 </div>
                                                             ))}
+                                                            <div className="col-span-3">
+                                                                <dt className="text-xs tracking-[0.2em] text-[#F7F3EA]/75 uppercase">Houses</dt>
+                                                                {activeCollege.houseList.length > 0 ? (
+                                                                    <dd className="mt-2 flex flex-wrap gap-2">
+                                                                        {activeCollege.houseList.map((h) => (
+                                                                            <span key={h.name} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium ring-1 ring-white/15">
+                                                                                {h.color && HOUSE_DOT[h.color] && (
+                                                                                    <span className="h-2.5 w-2.5 rounded-full ring-1 ring-white/50" style={{ backgroundColor: HOUSE_DOT[h.color] }} aria-label={`${h.color} house`} />
+                                                                                )}
+                                                                                {h.name}
+                                                                            </span>
+                                                                        ))}
+                                                                    </dd>
+                                                                ) : (
+                                                                    <dd className="mt-1 text-sm font-medium">{activeCollege.houses}</dd>
+                                                                )}
+                                                            </div>
                                                         </dl>
                                                         <div className="mt-6 flex items-center justify-between">
                                                             <div className="flex gap-2">
@@ -151,6 +181,9 @@ export function LandingColleges({
                                                                 </button>
                                                             </div>
                                                             <div className="flex flex-col items-end gap-2">
+                                                                {typeof activeCollege.id === 'number' && (
+                                                                    <ExploreLink href={`/directory?college_id=${activeCollege.id}`} light internal={false}>Find batchmates</ExploreLink>
+                                                                )}
                                                                 {activeCollege.website && (
                                                                     <ExploreLink href={activeCollege.website} light>Official website</ExploreLink>
                                                                 )}

@@ -165,18 +165,14 @@ export default function Marketing({ page, colleges = [], committee = null }: Pro
                             <MarketingPageHero
                                 image={assetUrl('/images/campus/hero-fcc.jpg')}
                                 eyebrow="Constituent network"
+                                breadcrumb="Colleges"
+                                imageStrength={55}
                                 title={
                                     <>
                                         Ten colleges. <em className="font-normal italic text-[#FFC27D]">Equal voice.</em>
                                     </>
                                 }
                                 intro="Every constituent cadet college from the 1997 intake holds an equal seat and sovereign parity in the Central Secretariat."
-                                stats={[
-                                    { value: '10', label: 'Colleges' },
-                                    { value: '~500', label: 'Cadets' },
-                                    { value: '1958', label: 'First Est.' },
-                                    { value: '1997', label: 'Intake' },
-                                ]}
                             />
                             <LandingColleges
                                 omitHeading

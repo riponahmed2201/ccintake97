@@ -77,6 +77,7 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
     const [formDescription, setFormDescription] = useState('');
     const [formTagline, setFormTagline] = useState('');
     const [formIntakeNumber, setFormIntakeNumber] = useState('');
+    const [formCadetCount, setFormCadetCount] = useState('');
     const [formAssociationUrl, setFormAssociationUrl] = useState('');
     const [formHouses, setFormHouses] = useState<{ name: string; color: string }[]>([]);
     const [logoUploading, setLogoUploading] = useState(false);
@@ -129,6 +130,7 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
         setFormDescription(c.description || '');
         setFormTagline(c.tagline || '');
         setFormIntakeNumber(c.intake_number ? String(c.intake_number) : '');
+        setFormCadetCount(c.cadet_count ? String(c.cadet_count) : '');
         setFormAssociationUrl(c.ex_cadet_association_url || '');
         setFormHouses((c.houses ?? []).map((h) => ({ name: h.name, color: h.color || '' })));
     };
@@ -142,6 +144,7 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
         setFormDescription('');
         setFormTagline('');
         setFormIntakeNumber('');
+        setFormCadetCount('');
         setFormAssociationUrl('');
         setFormHouses([]);
     };
@@ -155,6 +158,7 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
         description: formDescription,
         tagline: formTagline,
         intake_number: formIntakeNumber ? parseInt(formIntakeNumber) : null,
+        cadet_count: formCadetCount ? parseInt(formCadetCount) : null,
         ex_cadet_association_url: formAssociationUrl,
         houses: formHouses.filter((h) => h.name.trim() !== ''),
     });
@@ -502,6 +506,10 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
                                 <label className={labelClass}>Intake Number (for Member ID)</label>
                                 <input type="number" min={1} className={fieldClass} value={formIntakeNumber} onChange={(e) => setFormIntakeNumber(e.target.value)} placeholder="e.g. 23" />
                             </div>
+                            <div>
+                                <label className={labelClass}>Cadets in 1997 intake</label>
+                                <input type="number" min={1} className={fieldClass} value={formCadetCount} onChange={(e) => setFormCadetCount(e.target.value)} placeholder="Leave empty until confirmed" />
+                            </div>
                         </div>
                         <div>
                             <label className={labelClass}>Ex-Cadet Association Link</label>
@@ -673,6 +681,10 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
                                 <div>
                                     <label className={labelClass}>Intake Number (for Member ID)</label>
                                     <input type="number" min={1} className={fieldClass} value={formIntakeNumber} onChange={(e) => setFormIntakeNumber(e.target.value)} placeholder="e.g. 23" />
+                                </div>
+                                <div>
+                                    <label className={labelClass}>Cadets in 1997 intake</label>
+                                    <input type="number" min={1} className={fieldClass} value={formCadetCount} onChange={(e) => setFormCadetCount(e.target.value)} placeholder="Leave empty until confirmed" />
                                 </div>
                             </div>
                             <div>

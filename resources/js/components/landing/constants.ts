@@ -4,16 +4,16 @@ import {
 import { assetUrl } from '@/lib/utils';
 
 export const CADET_COLLEGES_DATA = [
-    { short_name: 'FCC', name: 'Faujdarhat Cadet College', established: 1958, location: 'Chittagong', region: 'Chittagong', houses: 'Babur, Fazlul Huq, Rab, Qasim Houses', cohort: '54 Cadets', tagline: 'The First & Pioneer College of Bangladesh' },
-    { short_name: 'JCC', name: 'Jhenaidah Cadet College', established: 1963, location: 'Khulna / Jhenaidah', region: 'Khulna/Barishal', houses: 'Badr, Khaybar, Hunain Houses', cohort: '52 Cadets', tagline: 'Vanguard of the South-West Plains' },
-    { short_name: 'MCC', name: 'Mirzapur Cadet College', established: 1965, location: 'Tangail / Dhaka', region: 'Greater Dhaka', houses: 'Fazlul Huq, Suhrawardy, Nazrul, Qudrat-i-Khuda Houses', cohort: '54 Cadets', tagline: 'Collegiate Bastion of the Central Valley' },
-    { short_name: 'RCC', name: 'Rajshahi Cadet College', established: 1966, location: 'Sarda, Rajshahi', region: 'Rajshahi/Rangpur', houses: 'Qasim, Tariq, Khalid Houses', cohort: '54 Cadets', tagline: 'Padma Riverside Fortress of Discipline' },
-    { short_name: 'SCC', name: 'Sylhet Cadet College', established: 1978, location: 'Sylhet', region: 'Sylhet', houses: 'Surma, Kushiyara, Titumir Houses', cohort: '52 Cadets', tagline: 'Lush Hills and the Spirit of Surma' },
-    { short_name: 'CCR', name: 'Rangpur Cadet College', established: 1979, location: 'Rangpur', region: 'Rajshahi/Rangpur', houses: 'Bir Sreshtho Mustafa, Omar, Teesta Houses', cohort: '54 Cadets', tagline: 'Northern Sentinel of Honor & Rectitude' },
-    { short_name: 'BCC', name: 'Barishal Cadet College', established: 1981, location: 'Barishal', region: 'Khulna/Barishal', houses: 'Sher-e-Bangla, Suhrawardy, Kirtankhola Houses', cohort: '51 Cadets', tagline: 'Pride of the Southern Delta Waters' },
-    { short_name: 'PCC', name: 'Pabna Cadet College', established: 1981, location: 'Pabna', region: 'Rajshahi/Rangpur', houses: 'Siraj-ud-Daula, Bhashani Houses', cohort: '54 Cadets', tagline: 'Heart of the North-Central Cadre' },
-    { short_name: 'MGCC', name: "Mymensingh Girls' Cadet College", established: 1982, location: 'Mymensingh', region: 'Girls Colleges', houses: 'Begum Rokeya, Pritilata Houses', cohort: '52 Cadets', tagline: 'Pioneering Women Cadre Vanguard' },
-    { short_name: 'CCC', name: 'Cumilla Cadet College', established: 1983, location: 'Kotbari, Cumilla', region: 'Chittagong', houses: 'Shanti, Mukti, Bijoy Houses', cohort: '55 Cadets', tagline: 'Red Hills Fortress of Valour' },
+    { short_name: 'FCC', name: 'Faujdarhat Cadet College', established: 1958, location: 'Chittagong', region: 'Chittagong', houses: 'Babur, Fazlul Huq, Rab, Qasim Houses', tagline: 'The First & Pioneer College of Bangladesh' },
+    { short_name: 'JCC', name: 'Jhenaidah Cadet College', established: 1963, location: 'Khulna / Jhenaidah', region: 'Khulna/Barishal', houses: 'Badr, Khaybar, Hunain Houses', tagline: 'Vanguard of the South-West Plains' },
+    { short_name: 'MCC', name: 'Mirzapur Cadet College', established: 1965, location: 'Tangail / Dhaka', region: 'Greater Dhaka', houses: 'Fazlul Huq, Suhrawardy, Nazrul, Qudrat-i-Khuda Houses', tagline: 'Collegiate Bastion of the Central Valley' },
+    { short_name: 'RCC', name: 'Rajshahi Cadet College', established: 1966, location: 'Sarda, Rajshahi', region: 'Rajshahi/Rangpur', houses: 'Qasim, Tariq, Khalid Houses', tagline: 'Padma Riverside Fortress of Discipline' },
+    { short_name: 'SCC', name: 'Sylhet Cadet College', established: 1978, location: 'Sylhet', region: 'Sylhet', houses: 'Surma, Kushiyara, Titumir Houses', tagline: 'Lush Hills and the Spirit of Surma' },
+    { short_name: 'CCR', name: 'Rangpur Cadet College', established: 1979, location: 'Rangpur', region: 'Rajshahi/Rangpur', houses: 'Bir Sreshtho Mustafa, Omar, Teesta Houses', tagline: 'Northern Sentinel of Honor & Rectitude' },
+    { short_name: 'BCC', name: 'Barishal Cadet College', established: 1981, location: 'Barishal', region: 'Khulna/Barishal', houses: 'Sher-e-Bangla, Suhrawardy, Kirtankhola Houses', tagline: 'Pride of the Southern Delta Waters' },
+    { short_name: 'PCC', name: 'Pabna Cadet College', established: 1981, location: 'Pabna', region: 'Rajshahi/Rangpur', houses: 'Siraj-ud-Daula, Bhashani Houses', tagline: 'Heart of the North-Central Cadre' },
+    { short_name: 'MGCC', name: "Mymensingh Girls' Cadet College", established: 1982, location: 'Mymensingh', region: 'Girls Colleges', houses: 'Begum Rokeya, Pritilata Houses', tagline: 'Pioneering Women Cadre Vanguard' },
+    { short_name: 'CCC', name: 'Cumilla Cadet College', established: 1983, location: 'Kotbari, Cumilla', region: 'Chittagong', houses: 'Shanti, Mukti, Bijoy Houses', tagline: 'Red Hills Fortress of Valour' },
 ];
 
 export const CAMPUS_PHOTOS: Record<string, string> = {

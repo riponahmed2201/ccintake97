@@ -21,6 +21,7 @@ class College extends Model
         'description',
         'tagline',
         'intake_number',
+        'cadet_count',
         'logo_path',
         'cover_image_path',
         'is_participating',
@@ -33,6 +34,7 @@ class College extends Model
         'is_participating' => 'boolean',
         'established_year' => 'integer',
         'intake_number' => 'integer',
+        'cadet_count' => 'integer',
         'display_order' => 'integer',
     ];
 

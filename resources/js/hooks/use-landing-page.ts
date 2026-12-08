@@ -47,11 +47,15 @@ export function useLandingPage(colleges: WelcomeProps['colleges'] = []) {
             );
             return {
                 ...canonical,
+                established: dbMatch?.established_year ?? canonical.established,
+                location: dbMatch?.location || canonical.location,
+                cadets: dbMatch?.cadet_count ?? null,
+                houseList: dbMatch?.houses ?? [],
                 tagline: dbMatch?.tagline || canonical.tagline,
                 houses: dbMatch?.houses?.length ? `${dbMatch.houses.map((h) => h.name).join(', ')} Houses` : canonical.houses,
                 association_url: dbMatch?.ex_cadet_association_url || '',
                 id: dbMatch?.id ?? canonical.short_name,
-                members_count: dbMatch?.members_count ?? (parseInt(canonical.cohort, 10) || 52),
+                members_count: dbMatch?.members_count ?? 0,
                 website: dbMatch?.website || '',
                 logo_url: dbMatch?.logo_url ?? null,
             };

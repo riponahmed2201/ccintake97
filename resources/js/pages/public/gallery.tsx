@@ -1,14 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Head } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 import { CAMPUS_LIFE } from '@/components/landing/constants';
 import { LandingFooter } from '@/components/landing/LandingFooter';
 import { LANDING_CONTAINER, LANDING_SECTION } from '@/components/landing/layout';
 import { MarketingPageHero } from '@/components/marketing/marketing-page-hero';
+import { PhotoCredits } from '@/components/marketing/photo-credits';
 import PublicSiteHeader from '@/components/public-site-header';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { SignupDialogProvider } from '@/contexts/signup-dialog-context';
-import { useLandingPage } from '@/hooks/use-landing-page';
 import { assetUrl } from '@/lib/utils';
 
 interface GalleryItem {
@@ -19,10 +19,14 @@ interface GalleryItem {
     image_url: string;
 }
 
+const DESCRIPTION = 'Moments from parade grounds, inter-house championships, and batch gatherings across ten cadet colleges.';
+
 export default function PublicGallery({ items = [] }: { items?: GalleryItem[] }) {
-    const landing = useLandingPage();
+    const base = (import.meta.env.VITE_APP_URL as string | undefined)?.replace(/\/$/, '') ?? '';
+    const url = `${base}/gallery`;
     const [category, setCategory] = useState<'all' | 'campus_life' | 'reunion' | 'events'>('all');
     const [activePhoto, setActivePhoto] = useState<GalleryItem | null>(null);
+    const touchStartX = useRef<number | null>(null);
 
     const galleryItems: GalleryItem[] = useMemo(() => {
         if (items.length > 0) return items;
@@ -35,10 +39,23 @@ export default function PublicGallery({ items = [] }: { items?: GalleryItem[] })
         }));
     }, [items]);
 
+    const TABS = [
+        { key: 'all', label: 'All Photos' },
+        { key: 'campus_life', label: 'Campus Life' },
+        { key: 'reunion', label: 'Reunions' },
+        { key: 'events', label: 'Events' },
+    ] as const;
+    // Only offer categories that actually have photos, so no tab ever leads to an empty page.
+    const visibleTabs = TABS.filter((t) => t.key === 'all' || galleryItems.some((g) => g.category === t.key));
+    const showTabs = visibleTabs.length > 2;
+
     const filtered = useMemo(
         () => (category === 'all' ? galleryItems : galleryItems.filter((g) => g.category === category)),
         [galleryItems, category],
     );
+
+    // With 2 mod 3 photos a featured first image (2 columns wide) completes every row of the 3-column grid.
+    const featureFirst = filtered.length >= 5 && filtered.length % 3 === 2;
 
     const activeIndex = activePhoto ? filtered.findIndex((g) => g.id === activePhoto.id) : -1;
     const stepPhoto = (dir: 1 | -1) => {
@@ -58,43 +75,67 @@ export default function PublicGallery({ items = [] }: { items?: GalleryItem[] })
 
     return (
         <SignupDialogProvider>
-            <Head title="Gallery — CCINTAKE 97" />
+            <Head title="Gallery">
+                <meta head-key="description" name="description" content={DESCRIPTION} />
+                <meta head-key="og:type" property="og:type" content="website" />
+                <meta head-key="og:title" property="og:title" content="Gallery - ccIntake97" />
+                <meta head-key="og:description" property="og:description" content={DESCRIPTION} />
+                <meta head-key="og:url" property="og:url" content={url} />
+                <meta head-key="og:image" property="og:image" content={assetUrl('/images/campus/hero-rcc-sunset.jpg')} />
+                <meta head-key="twitter:card" name="twitter:card" content="summary_large_image" />
+                <link head-key="canonical" rel="canonical" href={url} />
+                <script
+                    head-key="ld-gallery"
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{
+                        __html: JSON.stringify({
+                            '@context': 'https://schema.org',
+                            '@type': 'ImageGallery',
+                            name: 'Campus & Reunion Gallery',
+                            description: DESCRIPTION,
+                            url,
+                            image: galleryItems.slice(0, 20).map((g) => ({ '@type': 'ImageObject', name: g.title, contentUrl: g.image_url })),
+                        }).replace(/</g, '\\u003c'),
+                    }}
+                />
+            </Head>
             <div className="min-h-screen bg-[#F8FAFC] font-sans text-[#091324] antialiased selection:bg-[#5E0A0A] selection:text-white">
                 <PublicSiteHeader active="Gallery" />
 
                 <MarketingPageHero
                     eyebrow="Archive & Memories"
                     title="Campus & Reunion Gallery"
-                    intro="Moments from parade grounds, inter-house championships, and batch gatherings across ten cadet colleges."
+                    intro={DESCRIPTION}
                     image={assetUrl('/images/campus/hero-mcc.jpg')}
-                    cta="Apply for Membership"
-                    onCtaClick={() => landing.openSignup()}
+                    breadcrumb="Gallery"
+                    imageStrength={55}
                 />
 
                 <section className={`${LANDING_SECTION} bg-[#F8FAFC]`}>
                     <div className={LANDING_CONTAINER}>
                         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-                            <div className="flex flex-wrap items-center gap-2">
-                                {[
-                                    { key: 'all', label: 'All Photos' },
-                                    { key: 'campus_life', label: 'Campus Life' },
-                                    { key: 'reunion', label: 'Reunions' },
-                                    { key: 'events', label: 'Events' },
-                                ].map((t) => (
-                                    <button
-                                        key={t.key}
-                                        type="button"
-                                        onClick={() => setCategory(t.key as typeof category)}
-                                        className={`cursor-pointer rounded-full px-4 py-2 text-sm font-semibold transition-all ${
-                                            category === t.key
-                                                ? 'bg-gradient-to-r from-[#A30B0B] via-[#5E0A0A] to-[#8B0505] text-white shadow-sm'
-                                                : 'border border-[#091324]/12 bg-white text-[#091324]/75 hover:border-[#5E0A0A]/60 hover:text-[#091324]'
-                                        }`}
-                                    >
-                                        {t.label}
-                                    </button>
-                                ))}
-                            </div>
+                            {showTabs ? (
+                                <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Photo categories">
+                                    {visibleTabs.map((t) => (
+                                        <button
+                                            key={t.key}
+                                            type="button"
+                                            role="tab"
+                                            aria-selected={category === t.key}
+                                            onClick={() => setCategory(t.key)}
+                                            className={`cursor-pointer rounded-full px-4 py-2 text-sm font-semibold transition-all ${
+                                                category === t.key
+                                                    ? 'bg-gradient-to-r from-[#A30B0B] via-[#5E0A0A] to-[#8B0505] text-white shadow-sm'
+                                                    : 'border border-[#091324]/12 bg-white text-[#091324]/75 hover:border-[#5E0A0A]/60 hover:text-[#091324]'
+                                            }`}
+                                        >
+                                            {t.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            ) : (
+                                <span />
+                            )}
                             <span className="text-sm font-medium text-[#4A4F5C]">
                                 {filtered.length} {filtered.length === 1 ? 'photo' : 'photos'}
                             </span>
@@ -106,23 +147,23 @@ export default function PublicGallery({ items = [] }: { items?: GalleryItem[] })
                             </div>
                         ) : (
                             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                                {filtered.map((item) => (
+                                {filtered.map((item, i) => (
                                     <button
                                         key={item.id}
                                         type="button"
                                         onClick={() => setActivePhoto(item)}
-                                        className="group relative cursor-pointer overflow-hidden rounded-2xl bg-[#091324] text-left shadow-[0_18px_45px_-22px_rgba(9,19,36,0.3)] ring-1 ring-[#091324]/10 transition-all duration-300 hover:-translate-y-1 hover:ring-[#5E0A0A]/60"
+                                        className={`group relative cursor-pointer overflow-hidden rounded-2xl bg-[#091324] text-left shadow-[0_18px_45px_-22px_rgba(9,19,36,0.3)] ring-1 ring-[#091324]/10 transition-all duration-300 hover:-translate-y-1 hover:ring-[#5E0A0A]/60 ${featureFirst && i === 0 ? 'lg:col-span-2' : ''}`}
                                     >
                                         <img
                                             src={item.image_url}
                                             alt={item.title}
                                             loading="lazy"
-                                            className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                                            className={`w-full object-cover transition-transform duration-700 group-hover:scale-105 ${featureFirst && i === 0 ? 'aspect-[4/3] lg:absolute lg:inset-0 lg:aspect-auto lg:h-full' : 'aspect-[4/3]'}`}
                                         />
                                         <span className="absolute top-3.5 right-3.5 flex h-9 w-9 items-center justify-center rounded-full bg-[#5E0A0A]/85 text-white opacity-0 shadow-sm backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100">
                                             <Maximize2 className="h-4 w-4" />
                                         </span>
-                                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 via-transparent to-transparent px-5 pt-14 pb-4 text-white">
+                                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent px-5 pt-16 pb-4 text-white">
                                             {item.place_label && (
                                                 <span className="block text-xs font-semibold tracking-[0.2em] text-[#FFC27D] uppercase">
                                                     {item.place_label}
@@ -139,6 +180,7 @@ export default function PublicGallery({ items = [] }: { items?: GalleryItem[] })
                     </div>
                 </section>
 
+                <PhotoCredits />
                 <LandingFooter />
             </div>
 
@@ -147,7 +189,18 @@ export default function PublicGallery({ items = [] }: { items?: GalleryItem[] })
                     <DialogTitle className="sr-only">{activePhoto?.title}</DialogTitle>
                     {activePhoto && (
                         <div>
-                            <div className="relative bg-[#091324]">
+                            <div
+                                className="relative bg-[#091324]"
+                                onTouchStart={(e) => {
+                                    touchStartX.current = e.touches[0].clientX;
+                                }}
+                                onTouchEnd={(e) => {
+                                    if (touchStartX.current === null) return;
+                                    const dx = e.changedTouches[0].clientX - touchStartX.current;
+                                    touchStartX.current = null;
+                                    if (Math.abs(dx) > 50) stepPhoto(dx < 0 ? 1 : -1);
+                                }}
+                            >
                                 <img src={activePhoto.image_url} alt={activePhoto.title} className="max-h-[72vh] w-full object-contain" />
                                 {filtered.length > 1 && (
                                     <>
@@ -179,9 +232,16 @@ export default function PublicGallery({ items = [] }: { items?: GalleryItem[] })
                                         </p>
                                     )}
                                 </div>
-                                <span className="rounded-full border border-[#5E0A0A]/15 bg-[#FAF5F6] px-3 py-1 text-xs font-semibold text-[#5E0A0A] capitalize">
-                                    {activePhoto.category.replace('_', ' ')}
-                                </span>
+                                <div className="flex flex-col items-end gap-1.5">
+                                    <span className="rounded-full border border-[#5E0A0A]/15 bg-[#FAF5F6] px-3 py-1 text-xs font-semibold text-[#5E0A0A] capitalize">
+                                        {activePhoto.category.replace('_', ' ')}
+                                    </span>
+                                    {activeIndex >= 0 && (
+                                        <span className="text-xs font-medium text-[#4A4F5C] tabular-nums" aria-live="polite">
+                                            {activeIndex + 1} / {filtered.length}
+                                        </span>
+                                    )}
+                                </div>
                             </div>
                         </div>
                     )}

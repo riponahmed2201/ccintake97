@@ -59,7 +59,9 @@ export type MergedCollege = {
     location: string;
     region: string;
     houses: string;
-    cohort: string;
+    /** Cadets admitted in 1997; null until confirmed. */
+    cadets: number | null;
+    houseList: { name: string; color?: string | null }[];
     tagline: string;
     id: number | string;
     members_count: number;
