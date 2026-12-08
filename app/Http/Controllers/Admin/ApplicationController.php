@@ -7,7 +7,7 @@ use App\Models\ApplicationReview;
 use App\Models\AuditLog;
 use App\Models\College;
 use App\Models\MembershipApplication;
-use App\Services\SequenceService;
+use App\Services\MemberCodeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -24,7 +24,7 @@ class ApplicationController extends Controller
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
                 $q->where('application_no', 'like', "%{$search}%")
-                  ->orWhere('declared_roll_no', 'like', "%{$search}%")
+                  ->orWhere('declared_cadet_no', 'like', "%{$search}%")
                   ->orWhereHas('member.user', function ($uq) use ($search) {
                       $uq->where('name', 'like', "%{$search}%")
                          ->orWhere('email', 'like', "%{$search}%");
@@ -116,7 +116,7 @@ class ApplicationController extends Controller
             $member = $app->member;
             if ($newStatus === 'approved') {
                 if (! $member->member_code) {
-                    $member->member_code = SequenceService::next('member_code');
+                    $member->member_code = MemberCodeService::generate($member);
                 }
                 $member->membership_status = 'approved';
                 $member->approved_at = now();

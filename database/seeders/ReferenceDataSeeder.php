@@ -5,16 +5,45 @@ namespace Database\Seeders;
 use App\Models\ArticleCategory;
 use App\Models\BusinessCategory;
 use App\Models\College;
+use App\Models\CollegeHouse;
 use App\Models\EventCategory;
 use App\Models\Industry;
 use App\Models\SystemSetting;
+use App\Models\User;
+use App\Support\CadetProfileOptions;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 class ReferenceDataSeeder extends Seeder
 {
+    /**
+     * Initial administrators named in the CC Intake 97 meeting minutes. The accounts are only
+     * created when missing, so edits made later in the admin panel survive re-seeding.
+     * Emails are placeholders until the real addresses are provided.
+     */
+    private const INITIAL_ADMINS = [
+        ['name' => 'Arif', 'college' => 'BCC', 'email' => 'arif.bcc@intake97.com'],
+        ['name' => 'Sakib', 'college' => 'RCC', 'email' => 'sakib.rcc@intake97.com'],
+        ['name' => 'Habib', 'college' => 'CCR', 'email' => 'habib.ccr@intake97.com'],
+        ['name' => 'Tanin', 'college' => 'CCR', 'email' => 'tanin.ccr@intake97.com'],
+    ];
+
+    private const COLLEGE_TAGLINES = [
+        'FCC' => 'The First & Pioneer College of Bangladesh',
+        'JCC' => 'Vanguard of the South-West Plains',
+        'MCC' => 'Collegiate Bastion of the Central Valley',
+        'RCC' => 'Padma Riverside Fortress of Discipline',
+        'SCC' => 'Lush Hills and the Spirit of Surma',
+        'CCR' => 'Northern Sentinel of Honor & Rectitude',
+        'BCC' => 'Pride of the Southern Delta Waters',
+        'PCC' => 'Heart of the North-Central Cadre',
+        'MGCC' => 'Pioneering Women Cadre Vanguard',
+        'CCC' => 'Red Hills Fortress of Valour',
+    ];
+
     public function run(): void
     {
         // 1. Colleges
@@ -36,6 +65,7 @@ class ReferenceDataSeeder extends Seeder
         foreach ($colleges as $c) {
             $college = College::updateOrCreate(['slug' => $c['slug']], $c);
             $this->seedCollegeLogo($college);
+            $this->seedCollegeProfile($college);
         }
 
         // 2. Industries
@@ -169,6 +199,10 @@ class ReferenceDataSeeder extends Seeder
             'tickets.manage', 'tickets.reply', 'notifications.broadcast', 'reports.view', 'reports.export', 'audit.view', 'directory.browse'
         ]);
 
+        Role::findOrCreate('college_admin', 'web');
+
+        $this->seedInitialAdmins();
+
         $membershipManager = Role::findOrCreate('membership_manager', 'web');
         $membershipManager->givePermissionTo([
             'admin.access', 'members.view_all', 'members.create', 'members.edit', 'members.approve', 'members.verify', 'members.suspend', 'members.export',
@@ -209,7 +243,7 @@ class ReferenceDataSeeder extends Seeder
         // 7. System Settings
         $settings = [
             ['key' => 'site_name', 'value' => 'CCINTAKE97.COM', 'group' => 'general'],
-            ['key' => 'site_tagline', 'value' => 'Cadet College 1997 Intake Alumni Community of Bangladesh', 'group' => 'general'],
+            ['key' => 'site_tagline', 'value' => 'Friends Forever', 'group' => 'general'],
             ['key' => 'contact_email', 'value' => 'contact@intake97.com', 'group' => 'general'],
             ['key' => 'contact_phone', 'value' => '+880 1711 000097', 'group' => 'general'],
             ['key' => 'office_address', 'value' => 'Intake 97 Secretariat, Dhaka, Bangladesh', 'group' => 'general'],
@@ -226,6 +260,51 @@ class ReferenceDataSeeder extends Seeder
      * Install the bundled crest (database/seeders/assets/college-logos/{CODE}.png)
      * onto the public disk, unless an admin has already uploaded one.
      */
+    private function seedInitialAdmins(): void
+    {
+        $configured = env('SEED_ADMIN_PASSWORD');
+
+        foreach (self::INITIAL_ADMINS as $admin) {
+            if (User::where('email', $admin['email'])->exists()) {
+                continue;
+            }
+
+            $password = $configured ?: Str::password(16);
+
+            $user = User::create([
+                'name' => $admin['name'],
+                'email' => $admin['email'],
+                'password' => $password,
+                'email_verified_at' => now(),
+                'account_status' => 'active',
+                'is_demo' => false,
+            ]);
+            $user->syncRoles(['association_admin']);
+
+            if (! $configured) {
+                $this->command?->warn("Created admin {$admin['name']} ({$admin['college']}) <{$admin['email']}> with one-time password: {$password}");
+            }
+        }
+    }
+
+    /**
+     * Seed taglines and houses once; admins can edit them afterwards, so existing values are never overwritten.
+     */
+    private function seedCollegeProfile(College $college): void
+    {
+        $short = strtoupper((string) $college->short_name);
+
+        if (! $college->tagline && isset(self::COLLEGE_TAGLINES[$short])) {
+            $college->update(['tagline' => self::COLLEGE_TAGLINES[$short]]);
+        }
+
+        if ($college->houses()->doesntExist()) {
+            foreach (CadetProfileOptions::HOUSES[$short] ?? [] as $order => $house) {
+                CollegeHouse::create(['college_id' => $college->id, 'name' => $house, 'display_order' => $order + 1]);
+            }
+        }
+    }
+
     private function seedCollegeLogo(College $college): void
     {
         if ($college->logo_path || ! $college->short_name) {

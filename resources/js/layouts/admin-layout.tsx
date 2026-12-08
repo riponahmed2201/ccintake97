@@ -50,10 +50,12 @@ interface AdminLayoutProps {
 const NAV_GROUPS = [
     {
         label: null,
+        color: '#4C9AFF',
         items: [{ label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard }],
     },
     {
         label: 'Directory & Governance',
+        color: '#A78BFA',
         items: [
             { label: 'Members', href: '/admin/members', icon: Users },
             { label: 'Applications', href: '/admin/applications', icon: FileCheck2 },
@@ -63,6 +65,7 @@ const NAV_GROUPS = [
     },
     {
         label: 'Community & Operations',
+        color: '#34D399',
         items: [
             { label: 'Events & Reunions', href: '/admin/events', icon: Calendar },
             { label: 'News & Notices', href: '/admin/articles', icon: Newspaper },
@@ -73,6 +76,7 @@ const NAV_GROUPS = [
     },
     {
         label: 'Website & CMS',
+        color: '#FBBF24',
         items: [
             { label: 'Hero & Banners', href: '/admin/cms/hero', icon: Sparkles },
             { label: 'Landing Sections', href: '/admin/cms/sections', icon: LayoutTemplate },
@@ -81,6 +85,7 @@ const NAV_GROUPS = [
     },
     {
         label: 'System & Security',
+        color: '#F472B6',
         items: [
             { label: 'Users', href: '/admin/users', icon: UserCog },
             { label: 'Roles & Permissions', href: '/admin/roles', icon: ShieldCheck },
@@ -100,7 +105,7 @@ export default function AdminLayout({ children, title, breadcrumbs = [], fluid =
     const currentPath = typeof window !== 'undefined' ? window.location.pathname : '/admin/dashboard';
 
     return (
-        <div className="flex min-h-screen bg-white font-['Inter',ui-sans-serif,system-ui,sans-serif] text-[#071437] antialiased">
+        <div className="flex min-h-screen bg-[#F4F5F9] font-['Inter',ui-sans-serif,system-ui,sans-serif] text-[#071437] antialiased">
             {/* Mobile Sidebar Overlay */}
             {sidebarOpen && (
                 <div
@@ -111,20 +116,20 @@ export default function AdminLayout({ children, title, breadcrumbs = [], fluid =
 
             {/* Metronic Tailwind Demo 1 Sidebar */}
             <aside
-                className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-[#F1F1F4] bg-white transition-all duration-300 ease-in-out ${
+                className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-white/[0.06] bg-[#1B1B29] transition-all duration-300 ease-in-out ${
                     collapsed ? 'md:w-[76px]' : 'md:w-[270px]'
                 } w-[270px] ${sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
             >
                 {/* Brand Header + Edge Collapse Toggle */}
-                <div className="relative flex h-[64px] shrink-0 items-center justify-between border-b border-[#F1F1F4] bg-white px-5">
+                <div className="relative flex h-[64px] shrink-0 items-center justify-between border-b border-white/[0.06] bg-[#1B1B29] px-5">
                     <Link href="/admin/dashboard" className="flex min-w-0 items-center gap-3">
                         <BrandMark className="h-11 w-11 shrink-0" />
                         {!collapsed && (
                             <div className="min-w-0">
-                                <div className="truncate text-[16px] leading-tight font-bold tracking-tight text-[#071437]">
-                                    ccIntake<span className="text-[#1B84FF]">97</span>
+                                <div className="truncate text-[16px] leading-tight font-bold tracking-tight text-white">
+                                    ccIntake<span className="text-[#4C9AFF]">97</span>
                                 </div>
-                                <div className="text-[10px] font-medium tracking-[0.08em] text-[#99A1B7] uppercase">
+                                <div className="text-[10px] font-medium tracking-[0.08em] text-[#8F93A8] uppercase">
                                     Admin Panel
                                 </div>
                             </div>
@@ -135,7 +140,7 @@ export default function AdminLayout({ children, title, breadcrumbs = [], fluid =
                         type="button"
                         onClick={() => setSidebarOpen(false)}
                         aria-label="Close menu"
-                        className="rounded-lg p-1.5 text-[#78829D] hover:bg-[#F9F9F9] hover:text-[#071437] md:hidden"
+                        className="rounded-lg p-1.5 text-[#A1A5B7] hover:bg-white/10 hover:text-white md:hidden"
                     >
                         <X className="size-5" />
                     </button>
@@ -144,7 +149,7 @@ export default function AdminLayout({ children, title, breadcrumbs = [], fluid =
                         type="button"
                         onClick={() => setCollapsed((c) => !c)}
                         aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                        className="absolute top-1/2 -right-3.5 hidden size-7 -translate-y-1/2 items-center justify-center rounded-md border border-[#DBDFE9] bg-white text-[#78829D] shadow-[0_2px_6px_rgba(0,0,0,0.06)] transition-colors hover:border-[#1B84FF]/40 hover:text-[#1B84FF] md:flex"
+                        className="absolute top-1/2 -right-3.5 hidden size-7 -translate-y-1/2 items-center justify-center rounded-md border border-white/10 bg-[#1B1B29] text-[#A1A5B7] shadow-[0_2px_6px_rgba(0,0,0,0.3)] transition-colors hover:border-[#4C9AFF]/50 hover:text-[#4C9AFF] md:flex"
                     >
                         {collapsed ? <ChevronsRight className="size-3.5" /> : <ChevronsLeft className="size-3.5" />}
                     </button>
@@ -155,11 +160,11 @@ export default function AdminLayout({ children, title, breadcrumbs = [], fluid =
                     {NAV_GROUPS.map((group, gi) => (
                         <div key={gi}>
                             {group.label && !collapsed && (
-                                <div className="mb-1.5 px-3 text-[11px] font-semibold tracking-[0.06em] text-[#99A1B7] uppercase">
+                                <div className="mb-1.5 px-3 text-[11px] font-semibold tracking-[0.06em] text-[#8F93A8] uppercase">
                                     {group.label}
                                 </div>
                             )}
-                            {group.label && collapsed && <div className="mx-2 my-2 border-t border-[#F1F1F4]" />}
+                            {group.label && collapsed && <div className="mx-2 my-2 border-t border-white/[0.06]" />}
                             <div className="space-y-0.5">
                                 {group.items.map((item) => {
                                     const Icon = item.icon;
@@ -175,16 +180,13 @@ export default function AdminLayout({ children, title, breadcrumbs = [], fluid =
                                                 collapsed ? 'justify-center px-0' : ''
                                             } ${
                                                 isActive
-                                                    ? 'bg-[#F1F6FF] font-semibold text-[#1B84FF]'
-                                                    : 'font-medium text-[#4B5675] hover:bg-[#F9F9F9] hover:text-[#071437]'
+                                                    ? 'bg-white/[0.08] font-semibold text-white'
+                                                    : 'font-medium text-[#B5B7C8] hover:bg-white/[0.05] hover:text-white'
                                             }`}
                                         >
                                             <Icon
-                                                className={`size-[18px] shrink-0 transition-colors ${
-                                                    isActive
-                                                        ? 'text-[#1B84FF]'
-                                                        : 'text-[#99A1B7] group-hover:text-[#4B5675]'
-                                                }`}
+                                                className="size-[18px] shrink-0 transition-opacity"
+                                                style={{ color: group.color, opacity: isActive ? 1 : 0.8 }}
                                                 strokeWidth={1.75}
                                             />
                                             {!collapsed && <span className="truncate">{item.label}</span>}
@@ -197,26 +199,26 @@ export default function AdminLayout({ children, title, breadcrumbs = [], fluid =
                 </nav>
 
                 {/* Sidebar Footer */}
-                <div className="shrink-0 space-y-1 border-t border-[#F1F1F4] p-3.5">
+                <div className="shrink-0 space-y-1 border-t border-white/[0.06] p-3.5">
                     <Link
                         href="/member/dashboard"
                         title={collapsed ? 'Member Portal' : undefined}
-                        className={`flex items-center rounded-lg bg-[#F1F6FF] px-3 py-2 text-[12.5px] font-semibold text-[#1B84FF] transition-colors hover:bg-[#E1ECFF] ${
+                        className={`flex items-center rounded-lg bg-[#4C9AFF]/15 px-3 py-2 text-[12.5px] font-semibold text-[#4C9AFF] transition-colors hover:bg-[#4C9AFF]/25 ${
                             collapsed ? 'justify-center px-0' : 'justify-between'
                         }`}
                     >
                         <span className="flex items-center gap-2.5">
-                            <ExternalLink className="size-[17px] shrink-0 text-[#1B84FF]" strokeWidth={1.75} />
+                            <ExternalLink className="size-[17px] shrink-0 text-[#4C9AFF]" strokeWidth={1.75} />
                             {!collapsed && <span>Member Portal</span>}
                         </span>
-                        {!collapsed && <ChevronRight className="size-3.5 text-[#1B84FF]" />}
+                        {!collapsed && <ChevronRight className="size-3.5 text-[#4C9AFF]" />}
                     </Link>
                     <Link
                         href="/logout"
                         method="post"
                         as="button"
                         title={collapsed ? 'Sign out' : undefined}
-                        className={`flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-[#4B5675] transition-colors hover:bg-[#FFEEF3] hover:text-[#F8285A] ${
+                        className={`flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-[#B5B7C8] transition-colors hover:bg-[#F8285A]/15 hover:text-[#FF6B8B] ${
                             collapsed ? 'justify-center px-0' : ''
                         }`}
                     >
@@ -228,7 +230,7 @@ export default function AdminLayout({ children, title, breadcrumbs = [], fluid =
 
             {/* Main Content Shell */}
             <div
-                className={`flex min-w-0 flex-1 flex-col bg-white transition-all duration-300 ${
+                className={`flex min-w-0 flex-1 flex-col bg-[#F4F5F9] transition-all duration-300 ${
                     collapsed ? 'md:pl-[76px]' : 'md:pl-[270px]'
                 }`}
             >
@@ -239,7 +241,7 @@ export default function AdminLayout({ children, title, breadcrumbs = [], fluid =
                             type="button"
                             onClick={() => setSidebarOpen(true)}
                             aria-label="Open menu"
-                            className="rounded-lg p-2 text-[#78829D] hover:bg-[#F9F9F9] hover:text-[#071437] md:hidden"
+                            className="rounded-lg bg-[#1B1B29] p-2 text-white transition-colors hover:bg-[#2B2B40] md:hidden"
                         >
                             <Menu className="size-5" />
                         </button>
@@ -358,7 +360,7 @@ export default function AdminLayout({ children, title, breadcrumbs = [], fluid =
                 </header>
 
                 {/* Fluid White Content Container */}
-                <main className={fluid ? 'w-full flex-1 bg-white' : 'w-full flex-1 bg-white p-4 sm:p-6 lg:p-7'}>
+                <main className={fluid ? 'w-full flex-1 bg-[#F4F5F9]' : 'w-full flex-1 bg-[#F4F5F9] p-4 sm:p-6 lg:p-7'}>
                     {children}
                 </main>
 

@@ -70,7 +70,7 @@ export default function Marketing({ page, colleges = [], committee = null }: Pro
                                 description="Browse colleges, meet verified batchmates in the directory, or start your membership application."
                                 links={[
                                     { href: '/colleges', label: 'Ten cadet colleges' },
-                                    { href: '/directory', label: 'Public directory' },
+                                    { href: '/directory', label: 'Member directory (login)' },
                                     { href: '/committee', label: 'Executive committee' },
                                 ]}
                             />
@@ -110,7 +110,7 @@ export default function Marketing({ page, colleges = [], committee = null }: Pro
                                 title="Connect with your college chapter"
                                 description="Search verified batchmates by college and house, or submit your 1997 intake roll for verification."
                                 links={[
-                                    { href: '/directory', label: 'Public directory' },
+                                    { href: '/directory', label: 'Member directory (login)' },
                                     { href: '/committee', label: 'Executive committee' },
                                     { href: '/about', label: 'Our story' },
                                 ]}
@@ -146,7 +146,7 @@ export default function Marketing({ page, colleges = [], committee = null }: Pro
                                 title="Participate in association governance"
                                 description="Verify your 1997 intake roll to vote in executive elections, join regional chapters, or contact the Secretariat."
                                 links={[
-                                    { href: '/directory', label: 'Public directory' },
+                                    { href: '/directory', label: 'Member directory (login)' },
                                     { href: '/colleges', label: 'Ten cadet colleges' },
                                     { href: '/contact', label: 'Contact secretariat' },
                                 ]}
@@ -182,7 +182,7 @@ export default function Marketing({ page, colleges = [], committee = null }: Pro
                                 links={[
                                     { href: '/contact', label: 'Contact secretariat' },
                                     { href: '/committee', label: 'Trustees & council' },
-                                    { href: '/directory', label: 'Public directory' },
+                                    { href: '/directory', label: 'Member directory (login)' },
                                 ]}
                             />
                         </>
@@ -218,7 +218,7 @@ export default function Marketing({ page, colleges = [], committee = null }: Pro
                                 title="Ready to verify your batch roll?"
                                 description="Apply for verified membership in the 1997 intake network or browse our constituent cadet colleges."
                                 links={[
-                                    { href: '/directory', label: 'Public directory' },
+                                    { href: '/directory', label: 'Member directory (login)' },
                                     { href: '/colleges', label: 'Ten cadet colleges' },
                                     { href: '/about', label: 'Our story' },
                                 ]}

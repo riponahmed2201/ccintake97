@@ -5,7 +5,7 @@ import { ShieldCheck, UserRound, BadgeCheck } from 'lucide-react';
 
 const STEPS = [
     { icon: UserRound, title: 'Create your account', text: 'Name, email and a password. That is all for now.' },
-    { icon: BadgeCheck, title: 'Complete your profile', text: 'College, roll number and contact details after you sign in.' },
+    { icon: BadgeCheck, title: 'Complete your profile', text: 'College, cadet number and contact details after you sign in.' },
     { icon: ShieldCheck, title: 'Get verified', text: 'A college batch representative confirms you are on the roll.' },
 ];
 

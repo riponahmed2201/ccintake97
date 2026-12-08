@@ -27,6 +27,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { Calendar, Edit2, Mail, MoreHorizontal, Plus, Save, Trash2 } from 'lucide-react';
+import { checkImageSize } from '@/lib/utils';
 
 interface Milestone {
     id: number;
@@ -326,7 +327,7 @@ export default function CmsSections({
                                         <label className={labelClass}>Mosaic Photo {item.idx} Caption</label>
                                         <Input className={fieldClass} value={item.cap} onChange={(e) => item.setCap(e.target.value)} required />
                                     </div>
-                                    <input type="file" accept="image/*" onChange={(e) => item.setFile(e.target.files?.[0] || null)} className="block w-full text-[11.5px] text-[#4B5675] file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-[#F1F6FF] file:px-2.5 file:py-1.5 file:font-semibold file:text-[#1B84FF]" />
+                                    <input type="file" accept="image/*" onChange={(e) => item.setFile(checkImageSize(e.target.files?.[0]))} className="block w-full text-[11.5px] text-[#4B5675] file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-[#F1F6FF] file:px-2.5 file:py-1.5 file:font-semibold file:text-[#1B84FF]" />
                                 </div>
                             ))}
                         </div>
@@ -440,7 +441,7 @@ export default function CmsSections({
                             </div>
                             <div>
                                 <label className={labelClass}>Replace Background Photo (Optional)</label>
-                                <input type="file" accept="image/*" onChange={(e) => setRImage(e.target.files?.[0] || null)} className="block w-full pt-1 text-[12.5px] text-[#4B5675] file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[#F1F6FF] file:px-3 file:py-2 file:font-semibold file:text-[#1B84FF]" />
+                                <input type="file" accept="image/*" onChange={(e) => setRImage(checkImageSize(e.target.files?.[0]))} className="block w-full pt-1 text-[12.5px] text-[#4B5675] file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[#F1F6FF] file:px-3 file:py-2 file:font-semibold file:text-[#1B84FF]" />
                             </div>
                         </div>
                         <div className="flex justify-end border-t border-[#F1F1F4] pt-4">

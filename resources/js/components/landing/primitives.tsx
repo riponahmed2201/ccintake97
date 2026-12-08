@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from '@inertiajs/react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 
@@ -34,6 +34,80 @@ export function Reveal({ children, className = '', delay = 0 }: { children: Reac
         >
             {children}
         </div>
+    );
+}
+
+/**
+ * Counts the first number inside `value` up from zero when it scrolls into view, keeping any
+ * prefix/suffix ("৳42M+", "12,000+"). Values without a number ("—", "Alumni") render as-is.
+ * Honours prefers-reduced-motion and shows the final value if animation can't run.
+ */
+export function CountUp({ value, duration = 1600, className }: { value: string; duration?: number; className?: string }) {
+    const match = value.match(/\d[\d,]*(?:\.\d+)?/);
+    const ref = useRef<HTMLSpanElement>(null);
+    const [shown, setShown] = useState<number | null>(null);
+
+    const raw = match?.[0] ?? '';
+    const target = match ? parseFloat(raw.replace(/,/g, '')) : 0;
+    const decimals = raw.includes('.') ? raw.split('.')[1].length : 0;
+    const useCommas = raw.includes(',');
+
+    useLayoutEffect(() => {
+        if (!raw || typeof IntersectionObserver === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        setShown(0);
+    }, [raw]);
+
+    useEffect(() => {
+        const node = ref.current;
+        if (!raw || shown === null || !node) return;
+
+        let frame = 0;
+        const run = () => {
+            const start = performance.now();
+            const tick = (now: number) => {
+                const t = Math.min((now - start) / duration, 1);
+                setShown(target * (1 - Math.pow(1 - t, 3)));
+                if (t < 1) frame = requestAnimationFrame(tick);
+            };
+            frame = requestAnimationFrame(tick);
+        };
+
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    observer.disconnect();
+                    run();
+                }
+            },
+            { threshold: 0.4 },
+        );
+        observer.observe(node);
+
+        return () => {
+            observer.disconnect();
+            cancelAnimationFrame(frame);
+        };
+        // Start once, after the layout effect has reset the number to zero.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [shown === null, target, duration]);
+
+    if (!match) {
+        return <span className={className}>{value}</span>;
+    }
+
+    const current = shown ?? target;
+    const formatted = current.toLocaleString('en-US', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+        useGrouping: useCommas,
+    });
+
+    return (
+        <span ref={ref} className={className} aria-label={value}>
+            {value.slice(0, match.index)}
+            {formatted}
+            {value.slice((match.index ?? 0) + raw.length)}
+        </span>
     );
 }
 
@@ -137,7 +211,9 @@ export function CollegeEmblem({ logo, code, name, size = 88 }: { logo?: string |
                 {Array.from({ length: 48 }).map((_, i) => {
                     const a = (i * 7.5 * Math.PI) / 180;
                     const r2 = i % 4 === 0 ? 44 : 45.5;
-                    return <line key={i} x1={50 + 47 * Math.cos(a)} y1={50 + 47 * Math.sin(a)} x2={50 + r2 * Math.cos(a)} y2={50 + r2 * Math.sin(a)} stroke="#450D15" strokeWidth="0.6" opacity="0.6" />;
+                    // Rounded so server and browser Math.sin/cos agree on the printed value (hydration-safe).
+                    const pt = (radius: number, fn: (n: number) => number) => (50 + radius * fn(a)).toFixed(3);
+                    return <line key={i} x1={pt(47, Math.cos)} y1={pt(47, Math.sin)} x2={pt(r2, Math.cos)} y2={pt(r2, Math.sin)} stroke="#450D15" strokeWidth="0.6" opacity="0.6" />;
                 })}
             </svg>
             <div

@@ -28,6 +28,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { Edit2, Image as ImageIcon, MoreHorizontal, Plus, Save, Sparkles, Trash2, Upload } from 'lucide-react';
+import { checkImageSize } from '@/lib/utils';
 
 interface HeroSlide {
     id: number;
@@ -394,7 +395,7 @@ export default function CmsHero({ slides, heroConfig, banners }: CmsHeroProps) {
                             </div>
                             <div>
                                 <label className={labelClass}>Replace Banner Image (Optional)</label>
-                                <input type="file" accept="image/*" onChange={(e) => setBannerImage(e.target.files?.[0] || null)} className="block w-full text-[12.5px] text-[#4B5675] file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[#F1F6FF] file:px-3 file:py-2 file:text-[12px] file:font-semibold file:text-[#1B84FF]" />
+                                <input type="file" accept="image/*" onChange={(e) => setBannerImage(checkImageSize(e.target.files?.[0]))} className="block w-full text-[12.5px] text-[#4B5675] file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[#F1F6FF] file:px-3 file:py-2 file:text-[12px] file:font-semibold file:text-[#1B84FF]" />
                             </div>
                             <div className="flex justify-end border-t border-[#F1F1F4] pt-4">
                                 <Button type="submit" disabled={savingBanner} className="h-9 cursor-pointer rounded-lg bg-[#1B84FF] px-4 text-[13px] font-semibold text-white hover:bg-[#1B84FF]/90">
@@ -450,7 +451,7 @@ export default function CmsHero({ slides, heroConfig, banners }: CmsHeroProps) {
                                 <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#DBDFE9] bg-[#FCFCFC] p-4 text-[12.5px] font-medium text-[#4B5675] hover:border-[#1B84FF] hover:text-[#1B84FF]">
                                     <Upload className="size-4" />
                                     <span>{slideImage ? slideImage.name : 'Choose high-resolution landscape photo (max 5MB)'}</span>
-                                    <input type="file" accept="image/*" className="hidden" onChange={(e) => setSlideImage(e.target.files?.[0] || null)} required={!editingSlide} />
+                                    <input type="file" accept="image/*" className="hidden" onChange={(e) => setSlideImage(checkImageSize(e.target.files?.[0]))} required={!editingSlide} />
                                 </label>
                             </div>
                             <label className="flex cursor-pointer items-center gap-2.5 text-[13px] font-semibold text-[#071437]">

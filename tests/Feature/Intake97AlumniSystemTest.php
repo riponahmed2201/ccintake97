@@ -54,7 +54,7 @@ class Intake97AlumniSystemTest extends TestCase
         $member = Member::where('user_id', $user->id)->first();
 
         $this->assertNull($member->college_id);
-        $this->assertNull($member->college_roll_no);
+        $this->assertNull($member->college_cadet_no);
         $this->assertSame(1997, $member->intake_year);
         $this->assertDatabaseMissing('membership_applications', ['member_id' => $member->id]);
     }
@@ -76,7 +76,7 @@ class Intake97AlumniSystemTest extends TestCase
 
         $cadet = $this->actingAs($user)->put('/member/profile/cadet', [
             'college_id' => $fcc->id,
-            'college_roll_no' => '721',
+            'college_cadet_no' => '721',
             'phone' => '+8801711000097',
         ]);
 
@@ -84,7 +84,7 @@ class Intake97AlumniSystemTest extends TestCase
 
         $member = $user->fresh()->member;
         $this->assertSame($fcc->id, $member->college_id);
-        $this->assertSame('721', $member->college_roll_no);
+        $this->assertSame('721', $member->college_cadet_no);
 
         $application = MembershipApplication::where('member_id', $member->id)->first();
         $this->assertNotNull($application);
@@ -104,7 +104,7 @@ class Intake97AlumniSystemTest extends TestCase
         $candidateMember = Member::create([
             'user_id' => $candidateUser->id,
             'college_id' => $fcc->id,
-            'college_roll_no' => '1088',
+            'college_cadet_no' => '1088',
             'intake_year' => 1997,
             'membership_status' => 'pending',
             'verification_status' => 'unverified',
@@ -114,7 +114,7 @@ class Intake97AlumniSystemTest extends TestCase
             'application_no' => 'APP97-0099',
             'member_id' => $candidateMember->id,
             'declared_college_id' => $fcc->id,
-            'declared_roll_no' => '1088',
+            'declared_cadet_no' => '1088',
             'status' => 'submitted',
             'submitted_at' => now(),
         ]);
@@ -146,7 +146,7 @@ class Intake97AlumniSystemTest extends TestCase
         $member = Member::create([
             'user_id' => $user->id,
             'college_id' => $fcc->id,
-            'college_roll_no' => '1099',
+            'college_cadet_no' => '1099',
             'intake_year' => 1997,
             'membership_status' => 'approved',
             'verification_status' => 'unverified', // Unverified!
@@ -170,7 +170,7 @@ class Intake97AlumniSystemTest extends TestCase
         $targetMember = Member::create([
             'user_id' => $targetUser->id,
             'college_id' => $fcc->id,
-            'college_roll_no' => '1044',
+            'college_cadet_no' => '1044',
             'intake_year' => 1997,
             'membership_status' => 'approved',
             'verification_status' => 'verified',
@@ -194,7 +194,7 @@ class Intake97AlumniSystemTest extends TestCase
         Member::create([
             'user_id' => $viewerUser->id,
             'college_id' => $fcc->id,
-            'college_roll_no' => '1045',
+            'college_cadet_no' => '1045',
             'intake_year' => 1997,
             'membership_status' => 'approved',
             'verification_status' => 'verified',
@@ -241,7 +241,7 @@ class Intake97AlumniSystemTest extends TestCase
         $member = Member::create([
             'user_id' => $user->id,
             'college_id' => $fcc->id,
-            'college_roll_no' => '1022',
+            'college_cadet_no' => '1022',
             'intake_year' => 1997,
             'membership_status' => 'approved',
             'verification_status' => 'verified',

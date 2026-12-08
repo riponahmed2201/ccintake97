@@ -21,6 +21,7 @@ export function LandingFooter() {
                                 <div className="mt-0.5 text-[11px] tracking-[0.26em] text-white/60 uppercase">
                                     Cadet College Alumni Association
                                 </div>
+                                <div className="mt-1 font-serif text-[13px] text-[#F4C2C7] italic">Friends Forever</div>
                             </div>
                         </div>
                         <p className="mt-7 max-w-sm text-[14.5px] leading-relaxed text-white/75">
@@ -34,7 +35,7 @@ export function LandingFooter() {
                         </Link>
                     </div>
                     {[
-                        { h: 'Association', links: [['/about', 'About'], ['/colleges', 'Colleges'], ['/directory', 'Directory'], ['/gallery', 'Gallery']] },
+                        { h: 'Association', links: [['/about', 'About'], ['/colleges', 'Colleges'], ['/gallery', 'Gallery']] },
                         { h: 'Activities', links: [['/#news', 'News & ventures'], ['/#constitution', 'Charter'], ['/#reunion', 'Reunion 2027']] },
                     ].map((col) => (
                         <div key={col.h} className="md:col-span-2">

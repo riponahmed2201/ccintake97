@@ -13,8 +13,6 @@ Route::get('/committee', [Public\MarketingPageController::class, 'committee'])->
 Route::get('/welfare', [Public\MarketingPageController::class, 'welfare'])->name('welfare');
 Route::get('/gallery', [Public\MarketingPageController::class, 'gallery'])->name('gallery');
 Route::get('/contact', [Public\MarketingPageController::class, 'contact'])->name('contact');
-Route::get('/directory', [Public\DirectoryController::class, 'index'])->name('directory.public');
-Route::get('/directory/{id}', [Public\DirectoryController::class, 'show'])->whereNumber('id')->name('directory.public.show');
 Route::get('/news', [Public\ArticleController::class, 'index'])->name('news.index');
 Route::get('/news/{slug}', [Public\ArticleController::class, 'show'])->name('news.show');
 Route::get('/register-alumni', [Public\RegistrationController::class, 'create'])->name('register.alumni');
@@ -22,6 +20,12 @@ Route::post('/register-alumni', [Public\RegistrationController::class, 'store'])
 Route::post('/contact', [Public\ContactController::class, 'store'])
     ->middleware('throttle:5,1')
     ->name('contact.store');
+
+// The directory is for authenticated members only; guests are sent to login first.
+Route::middleware(['auth'])->group(function () {
+    Route::get('/directory', fn (\Illuminate\Http\Request $r) => redirect()->route('member.directory.index', $r->query()))->name('directory.public');
+    Route::get('/directory/{id}', fn (int $id) => redirect()->route('member.directory.show', $id))->whereNumber('id')->name('directory.public.show');
+});
 
 // Smart Dashboard Redirection
 Route::middleware(['auth'])->get('/dashboard', function () {

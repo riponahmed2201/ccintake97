@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowRight, Menu, UserRound, X } from 'lucide-react';
+import { ArrowRight, Home, GraduationCap, Images, Mail, Menu, UserRound, X } from 'lucide-react';
 import BrandMark from '@/components/brand-mark';
 import { LANDING_CONTAINER } from '@/components/landing/layout';
 import { NAV_LINKS } from '@/components/landing/nav-links';
@@ -74,6 +74,22 @@ export function SiteHeader({
                       : 'border-b border-transparent bg-transparent'
               }`
             : 'fixed inset-x-0 top-0 z-50 border-b border-brand-navy/[0.06] bg-white/95 shadow-[0_1px_24px_-12px_rgba(11,18,32,0.14)] backdrop-blur-xl';
+
+    // Phones get an app-style bottom tab bar; reserve space for it so the footer is never covered.
+    useEffect(() => {
+        document.body.classList.add('has-bottom-nav');
+        return () => document.body.classList.remove('has-bottom-nav');
+    }, []);
+
+    const tabs = [
+        { href: '/', label: 'Home', icon: Home },
+        { href: '/colleges', label: 'Colleges', icon: GraduationCap },
+        { href: '/gallery', label: 'Gallery', icon: Images },
+        { href: '/contact', label: 'Contact', icon: Mail },
+        auth?.user
+            ? { href: '/dashboard', label: 'Portal', icon: UserRound }
+            : { href: '/login', label: 'Sign in', icon: UserRound },
+    ];
 
     const closeMobile = () => setMobileMenuOpen(false);
     const { openSignup } = useSignupDialog();
@@ -151,14 +167,14 @@ export function SiteHeader({
                     {auth?.user ? (
                         <Link
                             href="/dashboard"
-                            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#6E1622] via-[#450D15] to-[#5E121D] px-5 py-2.5 font-nav text-[15px] font-medium text-white shadow-[0_10px_24px_-8px_rgba(94,18,29,0.5)] transition-all duration-300 hover:brightness-110"
+                            className="hidden items-center gap-2 rounded-full bg-gradient-to-r from-[#6E1622] via-[#450D15] to-[#5E121D] px-5 py-2.5 font-nav md:inline-flex text-[15px] font-medium text-white shadow-[0_10px_24px_-8px_rgba(94,18,29,0.5)] transition-all duration-300 hover:brightness-110"
                         >
                             Member Portal <ArrowRight className="h-3.5 w-3.5 text-white" />
                         </Link>
                     ) : (
                         <Link
                             href="/login"
-                            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#6E1622] via-[#450D15] to-[#5E121D] px-5 py-2.5 font-nav text-[15px] font-medium text-white shadow-[0_10px_24px_-8px_rgba(94,18,29,0.5)] transition-all duration-300 hover:brightness-110"
+                            className="hidden items-center gap-2 rounded-full bg-gradient-to-r from-[#6E1622] via-[#450D15] to-[#5E121D] px-5 py-2.5 font-nav md:inline-flex text-[15px] font-medium text-white shadow-[0_10px_24px_-8px_rgba(94,18,29,0.5)] transition-all duration-300 hover:brightness-110"
                         >
                             <UserRound className="h-4 w-4 text-white" />
                             <span>Sign in</span>
@@ -222,6 +238,34 @@ export function SiteHeader({
                 </div>
             )}
         </header>
+
+        <nav
+            aria-label="App navigation"
+            className="fixed inset-x-0 bottom-0 z-50 border-t border-brand-navy/10 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-12px_rgba(11,18,32,0.18)] backdrop-blur-xl md:hidden"
+        >
+            <ul className="grid h-16 grid-cols-5">
+                {tabs.map((t) => {
+                    const active = linkActive(t.href) || (t.label === 'Sign in' && path === '/login');
+                    const Icon = t.icon;
+                    return (
+                        <li key={t.href}>
+                            <Link
+                                href={t.href}
+                                aria-current={active ? 'page' : undefined}
+                                className={`flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
+                                    active ? 'text-[#5E121D]' : 'text-[#6B7280] active:text-[#5E121D]'
+                                }`}
+                            >
+                                <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${active ? 'bg-[#5E121D]/10' : ''}`}>
+                                    <Icon className="h-[22px] w-[22px]" strokeWidth={active ? 2.2 : 1.75} />
+                                </span>
+                                {t.label}
+                            </Link>
+                        </li>
+                    );
+                })}
+            </ul>
+        </nav>
         {variant !== 'hero' && <div className="h-[77px] shrink-0" aria-hidden="true" />}
         </>
     );

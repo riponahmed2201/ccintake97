@@ -8,7 +8,6 @@ import { LandingAbout } from '@/components/landing/LandingAbout';
 import { LandingColleges } from '@/components/landing/LandingColleges';
 import { LandingTimeline } from '@/components/landing/LandingTimeline';
 import { LandingCampusLife } from '@/components/landing/LandingCampusLife';
-import { LandingDirectory } from '@/components/landing/LandingDirectory';
 import { LandingSectors } from '@/components/landing/LandingSectors';
 import { LandingEvents } from '@/components/landing/LandingEvents';
 // import { LandingCommittee } from '@/components/landing/LandingCommittee';
@@ -31,7 +30,6 @@ export function LandingPage({
     committee,
     businesses = [],
     metrics = DEFAULT_METRICS,
-    directoryPreview = [],
     cms,
 }: WelcomeProps) {
     const landing = useLandingPage(colleges);
@@ -77,18 +75,6 @@ export function LandingPage({
                 />
                 <LandingTimeline milestones={cms?.milestones} />
                 <LandingCampusLife galleryItems={cms?.galleryItems} />
-                <LandingDirectory
-                    directoryPreview={directoryPreview}
-                    mergedColleges={landing.mergedColleges}
-                    metrics={metrics}
-                    spotlightRef={landing.spotlightRef}
-                    spotlightPaused={landing.spotlightPaused}
-                    setSpotlightPaused={landing.setSpotlightPaused}
-                    scrollSpotlight={landing.scrollSpotlight}
-                    directorySearch={landing.directorySearch}
-                    setDirectorySearch={landing.setDirectorySearch}
-                    submitDirectorySearch={landing.submitDirectorySearch}
-                />
                 <LandingSectors />
                 <LandingEvents events={events} />
                 {/* <LandingCommittee committee={committee} mergedColleges={landing.mergedColleges} /> */}

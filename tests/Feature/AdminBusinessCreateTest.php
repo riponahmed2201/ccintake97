@@ -32,7 +32,7 @@ class AdminBusinessCreateTest extends TestCase
         return Member::create([
             'user_id' => $user->id,
             'college_id' => College::where('short_name', 'FCC')->value('id'),
-            'college_roll_no' => '1001',
+            'college_cadet_no' => '1001',
             'intake_year' => 1997,
             'membership_status' => 'approved',
             'verification_status' => 'verified',

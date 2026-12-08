@@ -172,7 +172,7 @@ export function AlumniSignupForm({
             {compact && (
                 <div className="space-y-2 pt-1 text-center">
                     <p className="text-[12px] leading-relaxed text-[#091324]/50">
-                        College and roll number can be added after you sign in.
+                        College and cadet number can be added after you sign in.
                     </p>
                     <p className="text-[13px] text-[#4A4F5C]">
                         Already a member?{' '}

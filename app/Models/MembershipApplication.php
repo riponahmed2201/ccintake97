@@ -15,7 +15,7 @@ class MembershipApplication extends Model
         'application_no',
         'member_id',
         'declared_college_id',
-        'declared_roll_no',
+        'declared_cadet_no',
         'reference_name',
         'reference_phone',
         'proof_documents',

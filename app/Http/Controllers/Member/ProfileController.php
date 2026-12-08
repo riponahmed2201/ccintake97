@@ -32,7 +32,8 @@ class ProfileController extends Controller
         return Inertia::render('member/profile/edit', [
             'member' => $member,
             'colleges' => $colleges,
-            'houses' => CadetProfileOptions::HOUSES,
+            'houses' => CadetProfileOptions::housesByCollege(),
+            'houseColorMap' => CadetProfileOptions::houseColorMap(),
             'houseColors' => CadetProfileOptions::HOUSE_COLORS,
             'bloodGroups' => CadetProfileOptions::BLOOD_GROUPS,
             'jobTypes' => CadetProfileOptions::JOB_TYPES,
@@ -54,7 +55,7 @@ class ProfileController extends Controller
             'address', 'city', 'country_code', 'present_address_line', 'present_area', 'present_postal_code',
             'permanent_address_line', 'permanent_area', 'permanent_city', 'permanent_postal_code', 'permanent_country_code',
             'house_name', 'house_color', 'job_type', 'organization', 'designation',
-            'office_address', 'office_phone', 'facebook_url', 'linkedin_url', 'remarks', 'college_roll_no',
+            'office_address', 'office_phone', 'facebook_url', 'linkedin_url', 'remarks', 'college_cadet_no',
         ] as $field) {
             if ($request->input($field) === '') {
                 $request->merge([$field => null]);
@@ -85,9 +86,9 @@ class ProfileController extends Controller
             'permanent_postal_code' => 'nullable|string|max:30',
             'permanent_country_code' => 'nullable|string|max:5',
             'college_id' => 'required|exists:colleges,id',
-            'college_roll_no' => 'required|string|max:50',
-            'intake_year' => 'required|integer|min:1950|max:2035',
-            'house_name' => 'nullable|string|max:100',
+            'college_cadet_no' => 'required|string|max:50',
+            'intake_year' => 'required|integer|in:1997',
+            'house_name' => ['nullable', 'string', 'max:100', CadetProfileOptions::houseRule($request->integer('college_id') ?: null, $member->house_name)],
             'house_color' => ['nullable', Rule::in(CadetProfileOptions::HOUSE_COLORS)],
             'job_type' => ['nullable', Rule::in(CadetProfileOptions::JOB_TYPES)],
             'organization' => 'nullable|string|max:150',
@@ -98,6 +99,8 @@ class ProfileController extends Controller
             'linkedin_url' => 'nullable|url|max:255',
             'remarks' => 'nullable|string|max:2000',
             'photo' => 'nullable|image|max:5120',
+        ], [
+            'photo.max' => 'The photo is larger than 5 MB. Please choose a smaller image.',
         ]);
 
         $children = collect($validated['children_names'] ?? [])
@@ -122,7 +125,7 @@ class ProfileController extends Controller
 
             $member->update([
                 'college_id' => $validated['college_id'],
-                'college_roll_no' => $validated['college_roll_no'],
+                'college_cadet_no' => $validated['college_cadet_no'],
                 'intake_year' => $validated['intake_year'],
                 'house_name' => $validated['house_name'],
                 'house_color' => $validated['house_color'],
@@ -185,6 +188,8 @@ class ProfileController extends Controller
     {
         $validated = $request->validate([
             'photo' => 'required|image|max:5120',
+        ], [
+            'photo.max' => 'The photo is larger than 5 MB. Please choose a smaller image.',
         ]);
 
         $user = $request->user();
@@ -238,7 +243,7 @@ class ProfileController extends Controller
 
         $validated = $request->validate([
             'college_id' => 'required|exists:colleges,id',
-            'college_roll_no' => 'required|string|max:50',
+            'college_cadet_no' => 'required|string|max:50',
             'reference_name' => 'nullable|string|max:150',
             'reference_phone' => 'nullable|string|max:50',
             'phone' => 'nullable|string|max:30',
@@ -251,7 +256,7 @@ class ProfileController extends Controller
 
             $member->update([
                 'college_id' => $validated['college_id'],
-                'college_roll_no' => $validated['college_roll_no'],
+                'college_cadet_no' => $validated['college_cadet_no'],
             ]);
 
             $this->submitApplicationIfMissing($member->fresh(), $validated['reference_name'] ?? null, $validated['reference_phone'] ?? null);
@@ -269,7 +274,7 @@ class ProfileController extends Controller
 
     private function submitApplicationIfMissing($member, ?string $referenceName = null, ?string $referencePhone = null): void
     {
-        if (! $member->college_id || ! $member->college_roll_no) {
+        if (! $member->college_id || ! $member->college_cadet_no) {
             return;
         }
 
@@ -281,7 +286,7 @@ class ProfileController extends Controller
             'application_no' => SequenceService::next('application_no'),
             'member_id' => $member->id,
             'declared_college_id' => $member->college_id,
-            'declared_roll_no' => $member->college_roll_no,
+            'declared_cadet_no' => $member->college_cadet_no,
             'reference_name' => $referenceName,
             'reference_phone' => $referencePhone,
             'status' => 'submitted',
@@ -298,7 +303,7 @@ class ProfileController extends Controller
         if ($member->college_id) {
             $score += 15;
         }
-        if ($member->college_roll_no) {
+        if ($member->college_cadet_no) {
             $score += 5;
         }
         if ($member->house_name) {

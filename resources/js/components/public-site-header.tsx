@@ -6,7 +6,6 @@ export default function PublicSiteHeader({ active, surface = 'white' }: { active
         Home: 'home',
         About: 'about',
         Colleges: 'colleges',
-        Directory: 'directory',
         Gallery: 'gallery',
         // Committee: 'committee',
         // Welfare: 'welfare',

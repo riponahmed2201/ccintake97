@@ -11,7 +11,7 @@ use App\Models\MemberPrivacySetting;
 use App\Models\MemberProfile;
 use App\Models\MembershipVerification;
 use App\Models\User;
-use App\Services\SequenceService;
+use App\Services\MemberCodeService;
 use App\Support\CadetProfileOptions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,7 +32,7 @@ class MemberController extends Controller
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
                 $q->where('member_code', 'like', "%{$search}%")
-                  ->orWhere('college_roll_no', 'like', "%{$search}%")
+                  ->orWhere('college_cadet_no', 'like', "%{$search}%")
                   ->orWhereHas('user', function ($uq) use ($search) {
                       $uq->where('name', 'like', "%{$search}%")
                          ->orWhere('email', 'like', "%{$search}%");
@@ -72,7 +72,7 @@ class MemberController extends Controller
             'members' => $members,
             'colleges' => $colleges,
             'industries' => $industries,
-            'houses' => CadetProfileOptions::HOUSES,
+            'houses' => CadetProfileOptions::housesByCollege(),
             'filters' => array_merge(
                 $request->only(['search', 'college_id', 'membership_status', 'verification_status', 'industry_id']),
                 ['per_page' => (string) $perPage]
@@ -82,7 +82,7 @@ class MemberController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        foreach (['phone', 'college_id', 'college_roll_no', 'house_name'] as $field) {
+        foreach (['phone', 'college_id', 'college_cadet_no', 'house_name'] as $field) {
             if ($request->input($field) === '') {
                 $request->merge([$field => null]);
             }
@@ -94,9 +94,9 @@ class MemberController extends Controller
             'phone' => 'nullable|string|max:30',
             'password' => 'required|string|min:8',
             'college_id' => 'nullable|exists:colleges,id',
-            'college_roll_no' => 'nullable|string|max:50',
-            'intake_year' => 'nullable|integer|min:1950|max:2035',
-            'house_name' => 'nullable|string|max:100',
+            'college_cadet_no' => 'nullable|string|max:50',
+            'intake_year' => 'nullable|integer|in:1997',
+            'house_name' => ['nullable', 'string', 'max:100', CadetProfileOptions::houseRule($request->integer('college_id') ?: null)],
             'membership_status' => 'required|in:pending,approved',
             'verification_status' => 'required|in:unverified,verified',
         ]);
@@ -122,9 +122,9 @@ class MemberController extends Controller
 
             $member = Member::create([
                 'user_id' => $user->id,
-                'member_code' => $isApproved ? SequenceService::next('member_code') : null,
+                'member_code' => null,
                 'college_id' => $validated['college_id'] ?? null,
-                'college_roll_no' => $validated['college_roll_no'] ?? null,
+                'college_cadet_no' => $validated['college_cadet_no'] ?? null,
                 'intake_year' => $validated['intake_year'] ?? 1997,
                 'house_name' => $validated['house_name'] ?? null,
                 'membership_status' => $membershipStatus,
@@ -132,6 +132,10 @@ class MemberController extends Controller
                 'approved_at' => $isApproved ? now() : null,
                 'verified_at' => $isVerified ? now() : null,
             ]);
+
+            if ($isApproved) {
+                $member->update(['member_code' => MemberCodeService::generate($member)]);
+            }
 
             MemberProfile::create([
                 'member_id' => $member->id,
@@ -161,7 +165,8 @@ class MemberController extends Controller
             'member' => $member,
             'colleges' => College::where('is_participating', true)->orderBy('display_order')->get(['id', 'name', 'short_name']),
             'industries' => Industry::orderBy('name')->get(['id', 'name']),
-            'houses' => CadetProfileOptions::HOUSES,
+            'houses' => CadetProfileOptions::housesByCollege(),
+            'houseColorMap' => CadetProfileOptions::houseColorMap(),
             'houseColors' => CadetProfileOptions::HOUSE_COLORS,
             'bloodGroups' => CadetProfileOptions::BLOOD_GROUPS,
             'jobTypes' => CadetProfileOptions::JOB_TYPES,
@@ -174,7 +179,7 @@ class MemberController extends Controller
         $previousState = $member->toArray();
 
         foreach ([
-            'phone', 'password', 'member_code', 'college_id', 'college_roll_no', 'house_name', 'house_color',
+            'phone', 'password', 'member_code', 'college_id', 'college_cadet_no', 'house_name', 'house_color',
             'cadet_name', 'cccl_life_member_no', 'gender', 'date_of_birth', 'blood_group',
             'spouse_name', 'spouse_occupation', 'spouse_job_location',
             'present_address_line', 'present_area', 'city', 'present_postal_code', 'country_code',
@@ -197,9 +202,9 @@ class MemberController extends Controller
             'membership_status' => 'required|in:pending,approved,rejected,suspended',
             'verification_status' => 'required|in:unverified,pending,verified,rejected',
             'college_id' => 'nullable|exists:colleges,id',
-            'college_roll_no' => 'nullable|string|max:50',
-            'intake_year' => 'nullable|integer|min:1950|max:2035',
-            'house_name' => 'nullable|string|max:100',
+            'college_cadet_no' => 'nullable|string|max:50',
+            'intake_year' => 'nullable|integer|in:1997',
+            'house_name' => ['nullable', 'string', 'max:100', CadetProfileOptions::houseRule($request->integer('college_id') ?: null, $member->house_name)],
             'house_color' => ['nullable', \Illuminate\Validation\Rule::in(CadetProfileOptions::HOUSE_COLORS)],
             'cadet_name' => 'nullable|string|max:255',
             'cccl_life_member_no' => 'nullable|string|max:100',
@@ -257,10 +262,6 @@ class MemberController extends Controller
             $isApproved = $validated['membership_status'] === 'approved';
             $isVerified = $validated['verification_status'] === 'verified';
             $memberCode = $validated['member_code'] ?? $member->member_code;
-            if (! $memberCode && ($isApproved || $isVerified)) {
-                $memberCode = SequenceService::next('member_code');
-            }
-
             $member->update([
                 'member_code' => $memberCode,
                 'membership_status' => $validated['membership_status'],
@@ -268,11 +269,15 @@ class MemberController extends Controller
                 'approved_at' => $isApproved ? ($member->approved_at ?? now()) : null,
                 'verified_at' => $isVerified ? ($member->verified_at ?? now()) : null,
                 'college_id' => $validated['college_id'] ?? null,
-                'college_roll_no' => $validated['college_roll_no'] ?? null,
+                'college_cadet_no' => $validated['college_cadet_no'] ?? null,
                 'intake_year' => $validated['intake_year'] ?? $member->intake_year ?? 1997,
                 'house_name' => $validated['house_name'] ?? null,
                 'house_color' => $validated['house_color'] ?? null,
             ]);
+
+            if (! $member->member_code && ($isApproved || $isVerified)) {
+                $member->update(['member_code' => MemberCodeService::generate($member)]);
+            }
 
             if (! $member->user->hasAnyRole(['super_admin', 'association_admin', 'college_admin'])) {
                 $member->user->syncRoles([$isVerified ? 'verified_member' : 'regular_member']);
@@ -365,7 +370,7 @@ class MemberController extends Controller
 
         DB::transaction(function () use ($member) {
             if (! $member->member_code) {
-                $member->member_code = SequenceService::next('member_code');
+                $member->member_code = MemberCodeService::generate($member);
             }
             $member->membership_status = 'approved';
             $member->approved_at = now();
@@ -395,7 +400,7 @@ class MemberController extends Controller
                 $member->approved_at = now();
             }
             if (! $member->member_code) {
-                $member->member_code = SequenceService::next('member_code');
+                $member->member_code = MemberCodeService::generate($member);
             }
 
             $member->verification_status = 'verified';
@@ -464,7 +469,7 @@ class MemberController extends Controller
             return back()->with('error', 'Member code is already assigned.');
         }
 
-        $code = SequenceService::next('member_code');
+        $code = MemberCodeService::generate($member);
         $member->update(['member_code' => $code]);
 
         AuditLog::log('member.code_assigned', 'members', $member->id, null, ['member_code' => $code]);
@@ -483,7 +488,7 @@ class MemberController extends Controller
 
         return response()->stream(function () use ($members) {
             $handle = fopen('php://output', 'w');
-            fputcsv($handle, ['Member ID', 'Name', 'Email', 'Cadet College', 'Roll No', 'Membership Status', 'Verification Status', 'Designation', 'Organization']);
+            fputcsv($handle, ['Member ID', 'Name', 'Email', 'Cadet College', 'Cadet Number', 'Membership Status', 'Verification Status', 'Designation', 'Organization']);
 
             foreach ($members as $m) {
                 fputcsv($handle, [
@@ -491,7 +496,7 @@ class MemberController extends Controller
                     $m->user->name ?? '',
                     $m->user->email ?? '',
                     $m->college->name ?? '',
-                    $m->college_roll_no ?? '',
+                    $m->college_cadet_no ?? '',
                     $m->membership_status,
                     $m->verification_status,
                     $m->profile->designation ?? '',

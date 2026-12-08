@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Member;
 use App\Models\MemberPrivacySetting;
 use App\Models\MemberProfile;
+use App\Models\SystemSetting;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,6 +25,10 @@ class RegistrationController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        if (SystemSetting::get('registration_open', true) === false) {
+            return back()->withErrors(['email' => 'Registration is currently closed.']);
+        }
+
         // Registration collects only the essentials; professional details,
         // location and references are completed later from the member profile.
         $validated = $request->validate([
@@ -51,7 +56,7 @@ class RegistrationController extends Controller
             $member = Member::create([
                 'user_id' => $user->id,
                 'college_id' => null,
-                'college_roll_no' => null,
+                'college_cadet_no' => null,
                 'intake_year' => 1997,
                 'membership_status' => 'pending',
                 'verification_status' => 'unverified',
@@ -78,6 +83,6 @@ class RegistrationController extends Controller
 
         Auth::login($user);
 
-        return redirect()->route('member.dashboard')->with('success', 'Welcome! Complete your profile—including cadet college and roll number—to submit your membership application.');
+        return redirect()->route('member.dashboard')->with('success', 'Welcome! Complete your profile—including cadet college and cadet number—to submit your membership application.');
     }
 }

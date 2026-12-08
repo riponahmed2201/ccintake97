@@ -76,7 +76,7 @@ export function LandingColleges({
                                         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
                                             <div className="max-w-2xl">
                                                 <p className="text-[11px] font-medium tracking-[0.26em] text-[#5E121D] uppercase">
-                                                    Constituent Network
+                                                    Different Cadet Colleges Intake
                                                 </p>
                                                 <h2 className="mt-4 font-serif text-5xl leading-[1.02] font-medium tracking-[-0.01em] text-[#091324] lg:text-[3.75rem]">
                                                     Ten colleges. <em className="font-normal italic text-[#5E121D]">Equal voice.</em>
@@ -105,13 +105,14 @@ export function LandingColleges({
                                                     <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_75%_30%,rgba(200,162,82,0.25),transparent_55%)]" />
                                                 )}
                                             </div>
-                                            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+                                            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/55 to-black/30 lg:from-black/85 lg:via-black/35 lg:to-black/5" />
+                                            <div className="absolute inset-x-0 top-0 -z-10 h-28 bg-gradient-to-b from-black/45 to-transparent" />
         
                                             <div className="flex min-h-[500px] flex-col justify-between p-6 sm:p-10 lg:min-h-[600px] lg:p-12">
                                                 <div className="flex items-start justify-between text-[11px] tracking-[0.2em] uppercase">
-                                                    <span className="text-[#F4C2C7]">
+                                                    <span className="text-white">
                                                         <span className="font-serif text-lg tracking-normal normal-case italic">{String(CADET_COLLEGES_DATA.findIndex((c) => c.short_name === activeCollege.short_name) + 1).padStart(2, '0')}</span>
-                                                        <span className="text-[#F7F3EA]/45"> / {CADET_COLLEGES_DATA.length}</span>
+                                                        <span className="text-[#F7F3EA]/75"> / {CADET_COLLEGES_DATA.length}</span>
                                                     </span>
                                                     <span className="text-[#F7F3EA]/70">Est. {activeCollege.established}</span>
                                                 </div>
@@ -132,8 +133,9 @@ export function LandingColleges({
                                                                 { k: 'Location', v: activeCollege.location },
                                                                 { k: 'Region', v: activeCollege.region },
                                                                 { k: 'Intake ’97', v: activeCollege.cohort },
+                                                                { k: 'Houses', v: activeCollege.houses, wide: true },
                                                             ].map((d) => (
-                                                                <div key={d.k}>
+                                                                <div key={d.k} className={d.wide ? 'col-span-3' : undefined}>
                                                                     <dt className="text-[10.5px] tracking-[0.2em] text-[#F7F3EA]/50 uppercase">{d.k}</dt>
                                                                     <dd className="mt-1 text-[14px] font-medium">{d.v}</dd>
                                                                 </div>
@@ -148,9 +150,14 @@ export function LandingColleges({
                                                                     <ArrowRight className="h-4 w-4" />
                                                                 </button>
                                                             </div>
-                                                            {activeCollege.website && (
-                                                                <ExploreLink href={activeCollege.website} light>Official website</ExploreLink>
-                                                            )}
+                                                            <div className="flex flex-col items-end gap-2">
+                                                                {activeCollege.website && (
+                                                                    <ExploreLink href={activeCollege.website} light>Official website</ExploreLink>
+                                                                )}
+                                                                {activeCollege.association_url && (
+                                                                    <ExploreLink href={activeCollege.association_url} light>Ex-Cadet Association</ExploreLink>
+                                                                )}
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -173,9 +180,11 @@ export function LandingColleges({
                                                         {photo ? (
                                                             <img src={photo} alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110" />
                                                         ) : (
-                                                            <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_70%_25%,rgba(201,165,92,0.3),transparent_60%)]" />
+                                                            <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_70%_25%,rgba(201,165,92,0.35),transparent_60%),linear-gradient(135deg,#450D15,#1B0A10)]">
+                                                                <span className="absolute -top-2 right-3 font-serif text-6xl font-semibold text-white/10">{col.short_name}</span>
+                                                            </div>
                                                         )}
-                                                        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                                                        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
                                                         <div className={`absolute inset-0 transition-all duration-300 ${active ? 'ring-[3px] ring-[#450D15] ring-inset' : ''}`} />
                                                         <div className="absolute inset-x-0 bottom-0 flex items-center gap-2.5 p-3 sm:p-4">
                                                             <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-white/50">

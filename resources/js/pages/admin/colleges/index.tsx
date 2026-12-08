@@ -75,6 +75,10 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
     const [formYear, setFormYear] = useState('');
     const [formLocation, setFormLocation] = useState('');
     const [formDescription, setFormDescription] = useState('');
+    const [formTagline, setFormTagline] = useState('');
+    const [formIntakeNumber, setFormIntakeNumber] = useState('');
+    const [formAssociationUrl, setFormAssociationUrl] = useState('');
+    const [formHouses, setFormHouses] = useState<{ name: string; color: string }[]>([]);
     const [logoUploading, setLogoUploading] = useState(false);
     const [logoError, setLogoError] = useState<string | null>(null);
     const logoInput = useRef<HTMLInputElement>(null);
@@ -123,6 +127,10 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
         setFormYear(c.established_year ? String(c.established_year) : '');
         setFormLocation(c.location || '');
         setFormDescription(c.description || '');
+        setFormTagline(c.tagline || '');
+        setFormIntakeNumber(c.intake_number ? String(c.intake_number) : '');
+        setFormAssociationUrl(c.ex_cadet_association_url || '');
+        setFormHouses((c.houses ?? []).map((h) => ({ name: h.name, color: h.color || '' })));
     };
 
     const resetForm = () => {
@@ -132,20 +140,30 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
         setFormYear('');
         setFormLocation('');
         setFormDescription('');
+        setFormTagline('');
+        setFormIntakeNumber('');
+        setFormAssociationUrl('');
+        setFormHouses([]);
     };
+
+    const collegePayload = () => ({
+        name: formName,
+        short_name: formShortName,
+        website: formWebsite,
+        established_year: formYear ? parseInt(formYear) : null,
+        location: formLocation,
+        description: formDescription,
+        tagline: formTagline,
+        intake_number: formIntakeNumber ? parseInt(formIntakeNumber) : null,
+        ex_cadet_association_url: formAssociationUrl,
+        houses: formHouses.filter((h) => h.name.trim() !== ''),
+    });
 
     const handleCreateSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         router.post(
             '/admin/colleges',
-            {
-                name: formName,
-                short_name: formShortName,
-                website: formWebsite,
-                established_year: formYear ? parseInt(formYear) : null,
-                location: formLocation,
-                description: formDescription,
-            },
+            collegePayload(),
             {
                 onSuccess: () => {
                     setCreateOpen(false);
@@ -160,14 +178,7 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
         if (!editCollege) return;
         router.put(
             `/admin/colleges/${editCollege.id}`,
-            {
-                name: formName,
-                short_name: formShortName,
-                website: formWebsite,
-                established_year: formYear ? parseInt(formYear) : null,
-                location: formLocation,
-                description: formDescription,
-            },
+            collegePayload(),
             {
                 onSuccess: () => {
                     setEditCollege(null);
@@ -425,7 +436,7 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
 
             {/* Create Dialog */}
             <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-                <DialogContent className="rounded-2xl border-[#F1F1F4] !bg-white p-0 !text-[#071437] shadow-[0_20px_50px_-12px_rgba(7,20,55,0.18)] sm:max-w-lg">
+                <DialogContent className="rounded-2xl border-[#F1F1F4] !bg-white p-0 !text-[#071437] shadow-[0_20px_50px_-12px_rgba(7,20,55,0.18)] max-h-[90vh] overflow-y-auto sm:max-w-lg">
                     <DialogHeader className="border-b border-[#F1F1F4] px-6 py-5">
                         <DialogTitle className="text-[16px] font-bold text-[#071437]">
                             Add Cadet College
@@ -482,6 +493,37 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
                                 />
                             </div>
                         </div>
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div>
+                                <label className={labelClass}>Tagline</label>
+                                <input className={fieldClass} value={formTagline} onChange={(e) => setFormTagline(e.target.value)} />
+                            </div>
+                            <div>
+                                <label className={labelClass}>Intake Number (for Member ID)</label>
+                                <input type="number" min={1} className={fieldClass} value={formIntakeNumber} onChange={(e) => setFormIntakeNumber(e.target.value)} placeholder="e.g. 23" />
+                            </div>
+                        </div>
+                        <div>
+                            <label className={labelClass}>Ex-Cadet Association Link</label>
+                            <input className={fieldClass} value={formAssociationUrl} onChange={(e) => setFormAssociationUrl(e.target.value)} placeholder="https://" />
+                        </div>
+                        <div>
+                            <label className={labelClass}>Houses</label>
+                            <div className="space-y-2">
+                                {formHouses.map((h, i) => (
+                                    <div key={i} className="flex gap-2">
+                                        <input className={fieldClass} placeholder="House name" value={h.name} onChange={(e) => setFormHouses(formHouses.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
+                                        <input className={fieldClass} placeholder="Color" value={h.color} onChange={(e) => setFormHouses(formHouses.map((x, j) => (j === i ? { ...x, color: e.target.value } : x)))} />
+                                        <Button type="button" variant="outline" size="icon" onClick={() => setFormHouses(formHouses.filter((_, j) => j !== i))} aria-label="Remove house">
+                                            <Trash2 className="size-4" />
+                                        </Button>
+                                    </div>
+                                ))}
+                                <Button type="button" variant="outline" size="sm" onClick={() => setFormHouses([...formHouses, { name: '', color: '' }])}>
+                                    <Plus className="size-4" /> Add house
+                                </Button>
+                            </div>
+                        </div>
                         <div>
                             <label className={labelClass}>Description</label>
                             <textarea
@@ -513,7 +555,7 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
 
             {/* Edit Dialog */}
             <Dialog open={!!editCollege} onOpenChange={(open) => !open && setEditCollege(null)}>
-                <DialogContent className="rounded-2xl border-[#F1F1F4] !bg-white p-0 !text-[#071437] shadow-[0_20px_50px_-12px_rgba(7,20,55,0.18)] sm:max-w-lg">
+                <DialogContent className="rounded-2xl border-[#F1F1F4] !bg-white p-0 !text-[#071437] shadow-[0_20px_50px_-12px_rgba(7,20,55,0.18)] max-h-[90vh] overflow-y-auto sm:max-w-lg">
                     <DialogHeader className="border-b border-[#F1F1F4] px-6 py-5">
                         <DialogTitle className="text-[16px] font-bold text-[#071437]">
                             Edit College Details
@@ -621,6 +663,37 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
                                         value={formWebsite}
                                         onChange={(e) => setFormWebsite(e.target.value)}
                                     />
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <div>
+                                    <label className={labelClass}>Tagline</label>
+                                    <input className={fieldClass} value={formTagline} onChange={(e) => setFormTagline(e.target.value)} />
+                                </div>
+                                <div>
+                                    <label className={labelClass}>Intake Number (for Member ID)</label>
+                                    <input type="number" min={1} className={fieldClass} value={formIntakeNumber} onChange={(e) => setFormIntakeNumber(e.target.value)} placeholder="e.g. 23" />
+                                </div>
+                            </div>
+                            <div>
+                                <label className={labelClass}>Ex-Cadet Association Link</label>
+                                <input className={fieldClass} value={formAssociationUrl} onChange={(e) => setFormAssociationUrl(e.target.value)} placeholder="https://" />
+                            </div>
+                            <div>
+                                <label className={labelClass}>Houses</label>
+                                <div className="space-y-2">
+                                    {formHouses.map((h, i) => (
+                                        <div key={i} className="flex gap-2">
+                                            <input className={fieldClass} placeholder="House name" value={h.name} onChange={(e) => setFormHouses(formHouses.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
+                                            <input className={fieldClass} placeholder="Color" value={h.color} onChange={(e) => setFormHouses(formHouses.map((x, j) => (j === i ? { ...x, color: e.target.value } : x)))} />
+                                            <Button type="button" variant="outline" size="icon" onClick={() => setFormHouses(formHouses.filter((_, j) => j !== i))} aria-label="Remove house">
+                                                <Trash2 className="size-4" />
+                                            </Button>
+                                        </div>
+                                    ))}
+                                    <Button type="button" variant="outline" size="sm" onClick={() => setFormHouses([...formHouses, { name: '', color: '' }])}>
+                                        <Plus className="size-4" /> Add house
+                                    </Button>
                                 </div>
                             </div>
                             <div>

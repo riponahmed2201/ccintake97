@@ -9,7 +9,6 @@ use App\Models\College;
 use App\Models\Committee;
 use App\Models\Event;
 use App\Models\Member;
-use App\Support\PublicMemberPresenter;
 use App\Support\WebsiteCmsData;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -21,6 +20,7 @@ class HomeController extends Controller
         // All colleges are listed on the homepage (with their crests); the
         // participation flag only drives the headline metric.
         $colleges = College::withCount('members')
+            ->with('houses')
             ->orderBy('display_order')
             ->get();
 
@@ -35,7 +35,7 @@ class HomeController extends Controller
         $latestArticles = Article::with('category')
             ->where('status', 'published')
             ->latest('published_at')
-            ->limit(3)
+            ->limit(4)
             ->get();
 
         $executiveCommittee = Committee::with(['members.member.user', 'members.member.college'])
@@ -55,15 +55,7 @@ class HomeController extends Controller
             'intake_year' => 1997,
         ];
 
-        $directoryPreview = PublicMemberPresenter::query()
-            ->latest('verified_at')
-            ->limit(12)
-            ->get()
-            ->map(fn ($m) => PublicMemberPresenter::present($m))
-            ->values();
-
         return Inertia::render('welcome', [
-            'directoryPreview' => $directoryPreview,
             'colleges' => $colleges,
             'events' => $featuredEvents,
             'articles' => $latestArticles,

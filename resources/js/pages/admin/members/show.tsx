@@ -221,7 +221,7 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
                             <span>{member.college?.name || 'College not selected'}</span>
                         </div>
                         <div className="mt-1 text-[12px] text-[#4B5675]">
-                            Cadet Roll #{member.college_roll_no || 'N/A'} · Intake {member.intake_year || '1997'}
+                            Cadet Number: {member.college_cadet_no || 'N/A'} · Intake {member.intake_year || '1997'}
                         </div>
                         <div className="mt-1 text-[11.5px] text-[#99A1B7]">
                             Profile Completion: {member.profile?.profile_completion || 0}%
@@ -354,7 +354,7 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
                                                     </span>
                                                 </div>
                                                 <div className="mt-1 text-[12px] text-[#78829D]">
-                                                    Declared: {app.declared_college?.name} (Roll #{app.declared_roll_no}) · Submitted:{' '}
+                                                    Declared: {app.declared_college?.name} (Cadet No. {app.declared_cadet_no}) · Submitted:{' '}
                                                     {new Date(app.submitted_at).toLocaleDateString('en-US')}
                                                 </div>
                                             </div>
@@ -476,7 +476,7 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
                                 </SelectTrigger>
                                 <SelectContent className={selectMenuClass}>
                                     <SelectItem value="committee_manual" className={selectItemClass}>Committee Manual Verification</SelectItem>
-                                    <SelectItem value="college_record" className={selectItemClass}>Cadet College Roll / Official Archive Record</SelectItem>
+                                    <SelectItem value="college_record" className={selectItemClass}>Cadet College Record / Official Archive Record</SelectItem>
                                     <SelectItem value="alumni_reference" className={selectItemClass}>Batchmate Reference</SelectItem>
                                     <SelectItem value="document_proof" className={selectItemClass}>Documentary Proof</SelectItem>
                                 </SelectContent>

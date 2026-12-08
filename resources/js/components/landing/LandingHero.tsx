@@ -1,6 +1,6 @@
 import { PrimaryCta } from '@/components/landing/cta';
 import { LANDING_CONTAINER, LANDING_HERO_INNER } from '@/components/landing/layout';
-import { ExploreLink, Reveal } from '@/components/landing/primitives';
+import { CountUp, ExploreLink, Reveal } from '@/components/landing/primitives';
 import { useSignupDialog } from '@/contexts/signup-dialog-context';
 import { HERO_INTERVAL, HERO_SLIDES } from '@/components/landing/constants';
 import type { CmsData, CmsSlideItem, MergedCollege, WelcomeMetrics } from '@/components/landing/types';
@@ -110,8 +110,13 @@ export function LandingHero({
                     </div>
                 );
             })}
+            <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/30 to-black/10 sm:from-black/55 sm:via-transparent sm:to-transparent" />
             <div className={`${LANDING_CONTAINER} ${LANDING_HERO_INNER}`}>
                 <Reveal>
+                    <p className="mb-5 inline-flex items-center gap-3 rounded-full border border-white/25 bg-black/40 px-4 py-1.5 text-[11px] font-semibold tracking-[0.3em] text-white uppercase backdrop-blur-md sm:mb-6 sm:text-xs">
+                        <span className="h-1.5 w-1.5 rounded-full bg-brand-gold-bright" />
+                        Friends Forever
+                    </p>
                     <h1 className="max-w-4xl font-serif text-[3rem] leading-[0.98] font-semibold tracking-[-0.02em] drop-shadow-[0_2px_14px_rgba(0,0,0,0.55)] sm:text-6xl lg:text-[6.25rem]">
                         {heroConfig?.headline || 'Different colleges.'}
                         <br />
@@ -145,7 +150,9 @@ export function LandingHero({
                         { v: String(metrics.intake_year), l: 'Intake' },
                     ].map((st) => (
                         <div key={st.l} title={st.title}>
-                            <dd className="font-sans text-3xl font-bold tracking-tight text-white tabular-nums sm:text-4xl">{st.v}</dd>
+                            <dd className="font-sans text-3xl font-bold tracking-tight text-white tabular-nums sm:text-4xl">
+                                {st.l === 'Intake' ? st.v : <CountUp value={st.v} />}
+                            </dd>
                             <dt className="mt-1 text-[11px] font-medium tracking-[0.24em] text-[#F4C2C7]/85 uppercase">{st.l}</dt>
                         </div>
                     ))}

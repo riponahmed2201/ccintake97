@@ -92,17 +92,6 @@ export const TIMELINE_MILESTONES = [
     { year: '2027', title: 'Reunion', tagline: 'Planned · Dhaka', description: 'Thirty years after induction — a gathering of batchmates, families and faculty, planned for 2027 in Dhaka.' },
 ];
 
-export const SAMPLE_VERIFIED_MEMBERS = [
-    { name: 'Brig. Gen. K. M. Tanvir', post: 'ndc, psc', code: 'JCC ’97', role: 'Central Executive President', location: 'Dhaka', initials: 'KT' },
-    { name: 'Dr. Nusrat Ahmed', post: 'FRCS', code: 'MGCC ’97', role: 'Associate Professor of Surgery', location: 'London', initials: 'NA' },
-    { name: 'Tariq Hasan', post: 'M.Sc.', code: 'FCC ’97', role: 'VP, Cloud Infrastructure & AI', location: 'Austin, TX', initials: 'TH' },
-    { name: 'Barrister Navid Huq', post: '', code: 'MCC ’97', role: 'Advocate, Supreme Court', location: 'Dhaka', initials: 'NH' },
-    { name: 'Cdre. Shafiqul Islam', post: 'psc, BN', code: 'CCC ’97', role: 'Commodore, Bangladesh Navy', location: 'Chattogram', initials: 'SI' },
-    { name: 'Farzana Rahman', post: 'CFA', code: 'MGCC ’97', role: 'Managing Director, Private Equity', location: 'Singapore', initials: 'FR' },
-    { name: 'Mahmud Karim', post: '', code: 'RCC ’97', role: 'Counsellor, Ministry of Foreign Affairs', location: 'Geneva', initials: 'MK' },
-    { name: 'Dr. Ashraf Uddin', post: 'MRCP', code: 'SCC ’97', role: 'Consultant Cardiologist', location: 'Manchester', initials: 'AU' },
-];
-
 export const FALLBACK_COMMITTEE = [
     { title: 'President', name: 'Brig. Gen. (Retd.) K. M. Tanvir', college: 'JCC ’97', role: 'Strategic Advisor & Trustee' },
     { title: 'Vice President', name: 'Cdre. Shafiqul Islam, BN', college: 'CCC ’97', role: 'Maritime & Strategic Command' },

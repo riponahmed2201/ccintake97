@@ -35,6 +35,7 @@ export default function AuthSimpleLayout({ children, title, description }: AuthL
                         <h2 className="max-w-lg font-serif text-5xl leading-[1.06] font-medium tracking-[-0.02em] xl:text-[3.5rem]">
                             Ten Cadet Colleges.
                             <span className="mt-1 block text-[#F4C2C7]">One verified portal.</span>
+                            <span className="mt-3 block text-lg font-normal italic text-[#F7F3EA]/70">Friends Forever</span>
                         </h2>
                         <p className="mt-5 max-w-md text-[15.5px] leading-relaxed text-[#F7F3EA]/65">
                             Access the alumni directory, batch events, and member services for the 1997 Cadet College intake.

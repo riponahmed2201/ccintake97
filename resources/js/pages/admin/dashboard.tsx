@@ -244,7 +244,7 @@ export default function AdminDashboard({
                                                     </span>
                                                 </div>
                                                 <div className="text-[12px] text-[#78829D]">
-                                                    {app.declared_college?.short_name || app.declared_college?.name} · Roll #{app.declared_roll_no}
+                                                    {app.declared_college?.short_name || app.declared_college?.name} · Cadet No. {app.declared_cadet_no}
                                                 </div>
                                             </div>
                                             <div className="flex shrink-0 items-center gap-3">

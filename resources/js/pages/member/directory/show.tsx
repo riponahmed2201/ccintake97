@@ -156,9 +156,9 @@ export default function DirectoryShow({
                                 </span>
                             </div>
                             <div className="flex items-center justify-between py-3">
-                                <span className="text-[#78829D]">College Roll #</span>
+                                <span className="text-[#78829D]">Cadet Number</span>
                                 <span className="font-mono font-semibold text-[#071437]">
-                                    {member.college_roll_no || 'N/A'}
+                                    {member.college_cadet_no || 'N/A'}
                                 </span>
                             </div>
                             {member.profile?.blood_group && (

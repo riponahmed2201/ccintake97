@@ -48,11 +48,11 @@ class MemberProfileDetailsTest extends TestCase
             'children_names' => ['Ayaan', '', 'Zara'],
             'address' => 'House 4, Rangpur',
             'college_id' => $ccr->id,
-            'college_roll_no' => '441',
+            'college_cadet_no' => '441',
             'intake_year' => 1997,
             'house_name' => 'Teesta',
             'house_color' => 'Green',
-            'job_type' => 'Engineer',
+            'job_type' => 'Engineering & Technology',
             'organization' => 'Northern Grid',
             'designation' => 'Executive Engineer',
             'office_address' => 'Station Road, Rangpur',
@@ -67,7 +67,7 @@ class MemberProfileDetailsTest extends TestCase
 
         $member = Member::where('user_id', $user->id)->first();
         $this->assertSame($ccr->id, $member->college_id);
-        $this->assertSame('441', $member->college_roll_no);
+        $this->assertSame('441', $member->college_cadet_no);
         $this->assertSame(1997, $member->intake_year);
         $this->assertSame('Teesta', $member->house_name);
         $this->assertSame('Green', $member->house_color);
@@ -79,7 +79,7 @@ class MemberProfileDetailsTest extends TestCase
         $this->assertSame('Teacher', $profile->spouse_occupation);
         $this->assertSame('Rangpur', $profile->spouse_job_location);
         $this->assertSame(['Ayaan', 'Zara'], $profile->children_names);
-        $this->assertSame('Engineer', $profile->job_type);
+        $this->assertSame('Engineering & Technology', $profile->job_type);
         $this->assertSame('Station Road, Rangpur', $profile->office_address);
         $this->assertSame('Prefers evening calls.', $profile->remarks);
 
@@ -110,10 +110,41 @@ class MemberProfileDetailsTest extends TestCase
             'name' => 'Nabil Hasan',
             'phone' => '+8801711000297',
             'college_id' => $fcc->id,
-            'college_roll_no' => '210',
+            'college_cadet_no' => '210',
             'intake_year' => 1997,
             'job_type' => 'Software ninja',
             'photo' => UploadedFile::fake()->image('huge.jpg')->size(6000),
-        ])->assertSessionHasErrors(['job_type', 'photo']);
+        ])->assertSessionHasErrors([
+            'job_type',
+            'photo' => 'The photo is larger than 5 MB. Please choose a smaller image.',
+        ]);
+    }
+
+    public function test_house_must_belong_to_the_selected_college(): void
+    {
+        $ccr = College::where('short_name', 'CCR')->first();
+
+        $this->post('/register-alumni', [
+            'name' => 'House Tester',
+            'email' => 'house.97@example.com',
+            'password' => 'SecurePass97!',
+            'password_confirmation' => 'SecurePass97!',
+        ]);
+
+        $user = User::where('email', 'house.97@example.com')->first();
+        $payload = [
+            'name' => 'House Tester',
+            'phone' => '+8801711000555',
+            'college_id' => $ccr->id,
+            'college_cadet_no' => '12',
+            'intake_year' => 1997,
+        ];
+
+        // "Babur" is an FCC house, not a CCR one.
+        $this->actingAs($user)->put('/member/profile', $payload + ['house_name' => 'Babur'])
+            ->assertSessionHasErrors('house_name');
+
+        $this->actingAs($user)->put('/member/profile', $payload + ['house_name' => 'Teesta'])
+            ->assertSessionHasNoErrors();
     }
 }

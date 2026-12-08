@@ -240,7 +240,7 @@ export default function DirectoryIndex({
                                             {m.user?.name}
                                         </Link>
                                         <div className="text-[11px] text-slate-500">
-                                            {m.college?.name} · Roll #{m.college_roll_no}
+                                            {m.college?.name} · Cadet No. {m.college_cadet_no}
                                         </div>
                                     </div>
                                 </div>

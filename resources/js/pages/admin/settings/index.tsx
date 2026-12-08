@@ -37,7 +37,7 @@ const labelClass = 'mb-1.5 block text-[12.5px] font-semibold text-[#071437]';
 export default function SettingsIndex({ settings }: SettingsIndexProps) {
     const [siteName, setSiteName] = useState(settings.site_name || 'CCINTAKE97.COM');
     const [siteTagline, setSiteTagline] = useState(
-        settings.site_tagline || 'Cadet College 1997 Intake Alumni Community',
+        settings.site_tagline || 'Friends Forever',
     );
     const [contactEmail, setContactEmail] = useState(settings.contact_email || 'contact@intake97.com');
     const [contactPhone, setContactPhone] = useState(settings.contact_phone || '+880 1711 000097');

@@ -1,6 +1,6 @@
 import { ShieldCheck } from 'lucide-react';
 import { LANDING_CONTAINER, LANDING_SECTION, LANDING_SECTION_BODY } from '@/components/landing/layout';
-import { ExploreLink, Reveal } from '@/components/landing/primitives';
+import { CountUp, ExploreLink, Reveal } from '@/components/landing/primitives';
 import { WELFARE_PILLARS } from '@/components/landing/constants';
 
 export function LandingWelfare({ omitHeading = false, className = '' }: { omitHeading?: boolean; className?: string }) {
@@ -41,7 +41,7 @@ export function LandingWelfare({ omitHeading = false, className = '' }: { omitHe
                                                 </span>
                                                 <span className="text-[10.5px] font-semibold tracking-[0.18em] text-[#5E121D] uppercase">{w.label}</span>
                                             </div>
-                                            <div className="mt-6 font-sans text-3xl font-bold tracking-tight text-[#091324] tabular-nums">{w.figure}</div>
+                                            <div className="mt-6 font-sans text-3xl font-bold tracking-tight text-[#091324] tabular-nums"><CountUp value={w.figure} /></div>
                                             <h3 className="mt-2 text-[17px] font-semibold text-[#091324]">{w.title}</h3>
                                             <p className="mt-2.5 text-[14px] leading-relaxed text-[#4A4F5C]">{w.description}</p>
                                         </div>
@@ -86,7 +86,7 @@ export function LandingWelfare({ omitHeading = false, className = '' }: { omitHe
                                                             </span>
                                                             <span className="text-[10.5px] font-semibold tracking-[0.16em] text-[#F4C2C7] uppercase">{w.label}</span>
                                                         </div>
-                                                        <div className="mt-6 font-sans text-3xl font-bold tracking-tight text-white tabular-nums">{w.figure}</div>
+                                                        <div className="mt-6 font-sans text-3xl font-bold tracking-tight text-white tabular-nums"><CountUp value={w.figure} /></div>
                                                         <h3 className="mt-2 text-[17px] font-semibold text-white">{w.title}</h3>
                                                         <p className="mt-2 text-[14px] leading-relaxed text-white/75">{w.description}</p>
                                                     </div>

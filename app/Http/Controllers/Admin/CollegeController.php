@@ -17,6 +17,7 @@ class CollegeController extends Controller
     public function index(Request $request): Response
     {
         $query = College::withCount('members')
+            ->with('houses')
             ->orderBy('display_order');
 
         if ($search = $request->input('search')) {
@@ -60,13 +61,23 @@ class CollegeController extends Controller
             'established_year' => 'nullable|integer|min:1900|max:2099',
             'location' => 'nullable|string|max:255',
             'description' => 'nullable|string',
+            'tagline' => 'nullable|string|max:255',
+            'intake_number' => 'nullable|integer|min:1|max:200',
+            'ex_cadet_association_url' => 'nullable|url|max:255',
+            'houses' => 'nullable|array|max:20',
+            'houses.*.name' => 'required|string|max:100|distinct',
+            'houses.*.color' => 'nullable|string|max:50',
             'is_participating' => 'boolean',
             'display_order' => 'integer',
         ]);
 
         $validated['slug'] = Str::slug($validated['name']);
 
+        $houses = $validated['houses'] ?? null;
+        unset($validated['houses']);
+
         $college = College::create($validated);
+        $this->syncHouses($college, $houses);
         AuditLog::log('college.created', 'colleges', $college->id, null, $college->toArray());
 
         return back()->with('success', "College {$college->name} added successfully.");
@@ -75,7 +86,7 @@ class CollegeController extends Controller
     public function update(Request $request, int $id): RedirectResponse
     {
         $college = College::findOrFail($id);
-        $previous = $college->toArray();
+        $previous = $college->load('houses')->toArray();
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -84,12 +95,22 @@ class CollegeController extends Controller
             'established_year' => 'nullable|integer|min:1900|max:2099',
             'location' => 'nullable|string|max:255',
             'description' => 'nullable|string',
+            'tagline' => 'nullable|string|max:255',
+            'intake_number' => 'nullable|integer|min:1|max:200',
+            'ex_cadet_association_url' => 'nullable|url|max:255',
+            'houses' => 'nullable|array|max:20',
+            'houses.*.name' => 'required|string|max:100|distinct',
+            'houses.*.color' => 'nullable|string|max:50',
             'is_participating' => 'boolean',
             'display_order' => 'integer',
         ]);
 
+        $houses = $validated['houses'] ?? null;
+        unset($validated['houses']);
+
         $college->update($validated);
-        AuditLog::log('college.updated', 'colleges', $college->id, $previous, $college->fresh()->toArray());
+        $this->syncHouses($college, $houses);
+        AuditLog::log('college.updated', 'colleges', $college->id, $previous, $college->fresh('houses')->toArray());
 
         return back()->with('success', "College {$college->name} updated.");
     }
@@ -139,5 +160,27 @@ class CollegeController extends Controller
         }
 
         return back()->with('success', "Logo removed for {$college->name}.");
+    }
+
+    /**
+     * Replace the college's houses with the submitted list. A null list leaves them untouched.
+     *
+     * @param  array<int, array{name: string, color?: string|null}>|null  $houses
+     */
+    private function syncHouses(College $college, ?array $houses): void
+    {
+        if ($houses === null) {
+            return;
+        }
+
+        $college->houses()->delete();
+
+        foreach (array_values($houses) as $order => $house) {
+            $college->houses()->create([
+                'name' => trim($house['name']),
+                'color' => $house['color'] ?? null,
+                'display_order' => $order + 1,
+            ]);
+        }
     }
 }

@@ -15,9 +15,12 @@ class College extends Model
         'short_name',
         'slug',
         'website',
+        'ex_cadet_association_url',
         'established_year',
         'location',
         'description',
+        'tagline',
+        'intake_number',
         'logo_path',
         'cover_image_path',
         'is_participating',
@@ -29,6 +32,7 @@ class College extends Model
     protected $casts = [
         'is_participating' => 'boolean',
         'established_year' => 'integer',
+        'intake_number' => 'integer',
         'display_order' => 'integer',
     ];
 
@@ -39,6 +43,11 @@ class College extends Model
     public function getLogoUrlAttribute(): ?string
     {
         return $this->logo_path ? asset('storage/'.ltrim($this->logo_path, '/')) : null;
+    }
+
+    public function houses(): HasMany
+    {
+        return $this->hasMany(CollegeHouse::class)->orderBy('display_order')->orderBy('id');
     }
 
     public function members(): HasMany

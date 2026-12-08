@@ -17,7 +17,7 @@ class Member extends Model
         'user_id',
         'member_code',
         'college_id',
-        'college_roll_no',
+        'college_cadet_no',
         'intake_year',
         'house_name',
         'house_color',

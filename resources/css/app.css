@@ -176,8 +176,42 @@
         background-color: #94a3b8;
     }
 
+    html {
+        scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+    }
+
+    ::selection {
+        background-color: #450d15;
+        color: #fff;
+    }
+
+    :focus-visible {
+        outline: 2px solid #c8a252;
+        outline-offset: 3px;
+    }
+
     body {
         @apply bg-background text-foreground;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Public site on phones: leave room for the fixed bottom tab bar (see SiteHeader). */
+    @media (max-width: 767px) {
+        body.has-bottom-nav {
+            padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+        }
+    }
+
+    a,
+    button,
+    [role='button'] {
+        touch-action: manipulation;
     }
 
     button,

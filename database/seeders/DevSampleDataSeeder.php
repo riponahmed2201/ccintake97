@@ -147,7 +147,7 @@ class DevSampleDataSeeder extends Seeder
             [
                 'member_code' => SequenceService::next('member_code'),
                 'college_id' => $fcc->id,
-                'college_roll_no' => '1942',
+                'college_cadet_no' => '1942',
                 'intake_year' => 1997,
                 'membership_status' => 'approved',
                 'verification_status' => 'verified',
@@ -162,7 +162,7 @@ class DevSampleDataSeeder extends Seeder
             [
                 'member_code' => null,
                 'college_id' => $mcc->id,
-                'college_roll_no' => '1815',
+                'college_cadet_no' => '1815',
                 'intake_year' => 1997,
                 'membership_status' => 'pending',
                 'verification_status' => 'unverified',
@@ -175,7 +175,7 @@ class DevSampleDataSeeder extends Seeder
             [
                 'member_code' => null,
                 'college_id' => $mgcc->id,
-                'college_roll_no' => '0612',
+                'college_cadet_no' => '0612',
                 'intake_year' => 1997,
                 'membership_status' => 'under_review',
                 'verification_status' => 'pending',
@@ -188,7 +188,7 @@ class DevSampleDataSeeder extends Seeder
             [
                 'member_code' => null,
                 'college_id' => $rcc->id,
-                'college_roll_no' => '1528',
+                'college_cadet_no' => '1528',
                 'intake_year' => 1997,
                 'membership_status' => 'rejected',
                 'verification_status' => 'rejected',
@@ -200,7 +200,7 @@ class DevSampleDataSeeder extends Seeder
             [
                 'member_code' => SequenceService::next('member_code'),
                 'college_id' => $pcc->id,
-                'college_roll_no' => '1205',
+                'college_cadet_no' => '1205',
                 'intake_year' => 1997,
                 'membership_status' => 'approved',
                 'verification_status' => 'verified',
@@ -215,7 +215,7 @@ class DevSampleDataSeeder extends Seeder
             [
                 'member_code' => null,
                 'college_id' => $scc->id,
-                'college_roll_no' => '1106',
+                'college_cadet_no' => '1106',
                 'intake_year' => 1997,
                 'membership_status' => 'suspended',
                 'verification_status' => 'unverified',
@@ -229,7 +229,7 @@ class DevSampleDataSeeder extends Seeder
             [
                 'member_code' => SequenceService::next('member_code'),
                 'college_id' => $jcc->id,
-                'college_roll_no' => '2109',
+                'college_cadet_no' => '2109',
                 'intake_year' => 1997,
                 'membership_status' => 'approved',
                 'verification_status' => 'verified',
@@ -244,7 +244,7 @@ class DevSampleDataSeeder extends Seeder
             [
                 'member_code' => SequenceService::next('member_code'),
                 'college_id' => $ccr->id,
-                'college_roll_no' => '0944',
+                'college_cadet_no' => '0944',
                 'intake_year' => 1997,
                 'membership_status' => 'approved',
                 'verification_status' => 'verified',
@@ -278,7 +278,7 @@ class DevSampleDataSeeder extends Seeder
                 'spouse_job_location' => 'Dhaka',
                 'children_names' => ['Zayan Ahmed', 'Aaira Ahmed'],
                 'designation' => 'Principal Software Architect',
-                'job_type' => 'Private Sector',
+                'job_type' => 'Private Service',
                 'organization' => 'Apex Cloud Systems Ltd.',
                 'office_address' => 'Level 9, Gulshan Avenue, Dhaka 1212',
                 'office_phone' => '+88029881122',
@@ -303,7 +303,7 @@ class DevSampleDataSeeder extends Seeder
                 'present_area' => 'Nasirabad',
                 'present_postal_code' => '4000',
                 'designation' => 'Senior Structural Engineer',
-                'job_type' => 'Private Sector',
+                'job_type' => 'Private Service',
                 'organization' => 'Delta Infrastructure Builders',
                 'industry_id' => $eng->id,
                 'professional_bio' => 'Specializing in bridge and commercial high-rise structural engineering.',
@@ -324,7 +324,7 @@ class DevSampleDataSeeder extends Seeder
                 'present_area' => 'Kensington',
                 'present_postal_code' => 'W8 4PT',
                 'designation' => 'Consultant Physician (Internal Medicine)',
-                'job_type' => 'Healthcare',
+                'job_type' => 'Medical & Healthcare',
                 'organization' => 'St. Mary’s NHS Trust',
                 'industry_id' => $med->id,
                 'professional_bio' => 'Alumna of MGCC 97, serving as consultant physician in London.',
@@ -369,7 +369,7 @@ class DevSampleDataSeeder extends Seeder
                 'present_area' => 'Dhanmondi',
                 'present_postal_code' => '1205',
                 'designation' => 'Advocate, Supreme Court of Bangladesh',
-                'job_type' => 'Legal Practice',
+                'job_type' => 'Legal Profession',
                 'organization' => 'Haque & Associates Chambers',
                 'industry_id' => $law->id,
                 'professional_bio' => 'Corporate and constitutional law practitioner advising alumni enterprises.',
@@ -390,7 +390,7 @@ class DevSampleDataSeeder extends Seeder
                 'present_area' => 'Baridhara',
                 'present_postal_code' => '1206',
                 'designation' => 'Associate Professor of Pediatrics',
-                'job_type' => 'Healthcare',
+                'job_type' => 'Medical & Healthcare',
                 'organization' => 'Dhaka Medical College Hospital',
                 'industry_id' => $med->id,
                 'professional_bio' => 'Leading CCINTAKE 97 medical camp and child health outreach initiatives.',
@@ -424,7 +424,7 @@ class DevSampleDataSeeder extends Seeder
             ['member' => $memberAlpha, 'college' => $fcc, 'roll' => '1942', 'status' => 'approved', 'decided' => true, 'note' => null],
             ['member' => $memberBravo, 'college' => $mcc, 'roll' => '1815', 'status' => 'submitted', 'decided' => false, 'note' => null],
             ['member' => $memberCharlie, 'college' => $mgcc, 'roll' => '0612', 'status' => 'under_review', 'decided' => false, 'note' => null],
-            ['member' => $memberDelta, 'college' => $rcc, 'roll' => '1528', 'status' => 'rejected', 'decided' => true, 'note' => 'Cadet roll number mismatch with 1997 intake register'],
+            ['member' => $memberDelta, 'college' => $rcc, 'roll' => '1528', 'status' => 'rejected', 'decided' => true, 'note' => 'Cadet number mismatch with 1997 intake register'],
             ['member' => $memberEcho, 'college' => $pcc, 'roll' => '1205', 'status' => 'approved', 'decided' => true, 'note' => null],
             ['member' => $memberZahid, 'college' => $jcc, 'roll' => '2109', 'status' => 'approved', 'decided' => true, 'note' => null],
             ['member' => $memberNusrat, 'college' => $ccr, 'roll' => '0944', 'status' => 'approved', 'decided' => true, 'note' => null],
@@ -436,7 +436,7 @@ class DevSampleDataSeeder extends Seeder
                 [
                     'application_no' => SequenceService::next('application_no'),
                     'declared_college_id' => $app['college']->id,
-                    'declared_roll_no' => $app['roll'],
+                    'declared_cadet_no' => $app['roll'],
                     'status' => $app['status'],
                     'submitted_at' => now()->subDays(rand(5, 60)),
                     'decided_at' => $app['decided'] ? now()->subDays(rand(1, 4)) : null,
@@ -832,7 +832,7 @@ class DevSampleDataSeeder extends Seeder
         SupportTicketMessage::updateOrCreate(
             ['ticket_id' => $ticket2->id, 'sender_id' => $users['charlie@example.test']->id],
             [
-                'message' => 'Assalamu Alaikum, I have updated my cadet roll number (#0612). Kindly review my application.',
+                'message' => 'Assalamu Alaikum, I have updated my cadet number (#0612). Kindly review my application.',
                 'is_internal_note' => false,
             ]
         );

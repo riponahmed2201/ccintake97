@@ -148,7 +148,7 @@ export default function EventRegistrations({ event, registrations }: Registratio
                                         Alumnus Name & Email
                                     </TableHead>
                                     <TableHead className="px-4 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">
-                                        Cadet College & Roll
+                                        Cadet College & Cadet Number
                                     </TableHead>
                                     <TableHead className="px-4 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">
                                         Additional Guests
@@ -190,7 +190,7 @@ export default function EventRegistrations({ event, registrations }: Registratio
                                                     {reg.member?.college?.name}
                                                 </div>
                                                 <div className="text-[11px] text-[#99A1B7]">
-                                                    Roll #{reg.member?.college_roll_no}
+                                                    Cadet No. {reg.member?.college_cadet_no}
                                                 </div>
                                             </TableCell>
                                             <TableCell className="px-4 py-3.5">

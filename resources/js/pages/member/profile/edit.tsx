@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { checkImageSize } from '@/lib/utils';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import MemberLayout from '@/layouts/member-layout';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,7 @@ interface ProfileEditProps {
     colleges: College[];
     houses: Record<string, string[]>;
     houseColors: string[];
+    houseColorMap: Record<string, Record<string, string>>;
     bloodGroups: string[];
     jobTypes: string[];
     photoUrl?: string | null;
@@ -111,7 +113,7 @@ const STEPS = [
     { key: 'basic', label: 'Basic Info', title: 'Basic & personal information', hint: 'Update your photo, contact details, and family information.' },
     { key: 'college', label: 'College', title: 'College information', hint: 'Pick the college. Do not type a passing-out year beside it.' },
     { key: 'address', label: 'Address', title: 'Address information', hint: 'Where you can be reached at home.' },
-    { key: 'career', label: 'Career', title: 'Professional information', hint: 'Job type is a fixed list. Office address sits with the occupation.' },
+    { key: 'career', label: 'Job Description', title: 'Professional information', hint: 'Profession category is a fixed list. Office address sits with the occupation.' },
     { key: 'more', label: 'More', title: 'Additional information', hint: 'Links and remarks can be left blank.' },
 ] as const;
 
@@ -126,7 +128,7 @@ const STEP_FIELDS: Record<string, number> = {
     spouse_job_location: 0,
     children_names: 0,
     college_id: 1,
-    college_roll_no: 1,
+    college_cadet_no: 1,
     intake_year: 1,
     house_name: 1,
     house_color: 1,
@@ -194,7 +196,7 @@ function InfoRow({ label, value }: { label: string; value?: React.ReactNode }) {
     );
 }
 
-export default function ProfileEdit({ member, colleges, houses, houseColors, bloodGroups, jobTypes, photoUrl }: ProfileEditProps) {
+export default function ProfileEdit({ member, colleges, houses, houseColors, houseColorMap, bloodGroups, jobTypes, photoUrl }: ProfileEditProps) {
     const storedChildren = member.profile?.children_names ?? [];
     const [editing, setEditing] = useState(false);
     const [overviewTab, setOverviewTab] = useState<'basic' | 'college' | 'career' | 'address' | 'privacy'>('basic');
@@ -228,8 +230,8 @@ export default function ProfileEdit({ member, colleges, houses, houseColors, blo
         permanent_postal_code: member.profile?.permanent_postal_code || '',
         permanent_country_code: member.profile?.permanent_country_code || 'BD',
         college_id: member.college_id ? String(member.college_id) : '',
-        college_roll_no: member.college_roll_no || '',
-        intake_year: member.intake_year ? String(member.intake_year) : '1997',
+        college_cadet_no: member.college_cadet_no || '',
+        intake_year: '1997',
         house_name: member.house_name || '',
         house_color: member.house_color || '',
         cccl_life_member_no: member.profile?.cccl_life_member_no || '',
@@ -267,7 +269,7 @@ export default function ProfileEdit({ member, colleges, houses, houseColors, blo
         if (!form.data.name.trim() || !form.data.phone.trim()) {
             return 0;
         }
-        if (!form.data.college_id || !form.data.college_roll_no.trim() || !form.data.intake_year) {
+        if (!form.data.college_id || !form.data.college_cadet_no.trim() || !form.data.intake_year) {
             return 1;
         }
 
@@ -390,7 +392,7 @@ export default function ProfileEdit({ member, colleges, houses, houseColors, blo
                                 </div>
                                 <div className="flex flex-wrap items-center gap-3 text-[12px] text-[#78829D]">
                                     {member.profile?.cadet_name && <span>Cadet {member.profile.cadet_name}</span>}
-                                    {member.college_roll_no && <span>Roll #{member.college_roll_no}</span>}
+                                    {member.college_cadet_no && <span>Cadet No. {member.college_cadet_no}</span>}
                                     {member.member_code && <span className="font-mono font-semibold text-[#1B84FF]">ID · {member.member_code}</span>}
                                 </div>
                             </div>
@@ -482,7 +484,7 @@ export default function ProfileEdit({ member, colleges, houses, houseColors, blo
                                 </h2>
                                 <dl className="mt-2 divide-y divide-[#F1F1F4]">
                                     <InfoRow label="College name" value={member.college?.name} />
-                                    <InfoRow label="Cadet number" value={member.college_roll_no} />
+                                    <InfoRow label="Cadet number" value={member.college_cadet_no} />
                                     <InfoRow label="Intake number" value={member.intake_year ? String(member.intake_year) : '1997'} />
                                     <InfoRow label="House name" value={member.house_name} />
                                     <InfoRow
@@ -759,6 +761,10 @@ export default function ProfileEdit({ member, colleges, houses, houseColors, blo
                                     className="hidden"
                                     onChange={(event) => {
                                         const file = event.target.files?.[0] ?? null;
+                                        if (file && !checkImageSize(file)) {
+                                            event.target.value = '';
+                                            return;
+                                        }
                                         form.setData('photo', file);
                                         setPreview(file ? URL.createObjectURL(file) : photoUrl || null);
                                     }}
@@ -897,12 +903,12 @@ export default function ProfileEdit({ member, colleges, houses, houseColors, blo
                         </div>
                         <div>
                             <Label required>Cadet number</Label>
-                            <Input required value={form.data.college_roll_no} onChange={(event) => form.setData('college_roll_no', event.target.value)} className={fieldClass} placeholder="Enter cadet roll number" />
-                            <ErrorText message={form.errors.college_roll_no} />
+                            <Input required value={form.data.college_cadet_no} onChange={(event) => form.setData('college_cadet_no', event.target.value)} className={fieldClass} placeholder="Enter cadet number" />
+                            <ErrorText message={form.errors.college_cadet_no} />
                         </div>
                         <div>
                             <Label required>Intake number</Label>
-                            <Input required type="number" min={1950} max={2035} value={form.data.intake_year} onChange={(event) => form.setData('intake_year', event.target.value)} className={fieldClass} placeholder="Enter intake year (e.g. 1997)" />
+                            <Input required type="number" value="1997" readOnly disabled className={fieldClass} />
                             <ErrorText message={form.errors.intake_year} />
                         </div>
                         <div>
@@ -912,7 +918,10 @@ export default function ProfileEdit({ member, colleges, houses, houseColors, blo
                                 placeholder={form.data.college_id ? 'Select house' : 'Select a college first'}
                                 disabled={!form.data.college_id}
                                 clearable
-                                onChange={(house) => form.setData('house_name', house)}
+                                onChange={(house) => {
+                                    const autoColor = selectedCollege?.short_name ? houseColorMap[selectedCollege.short_name]?.[house] : undefined;
+                                    form.setData((current) => ({ ...current, house_name: house, house_color: autoColor ?? current.house_color }));
+                                }}
                                 options={houseChoices.map((house) => ({ value: house, label: house }))}
                             />
                             <ErrorText message={form.errors.house_name} />
@@ -1088,10 +1097,10 @@ export default function ProfileEdit({ member, colleges, houses, houseColors, blo
                 <Section title={STEPS[3].title} hint={STEPS[3].hint}>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
-                            <Label optional>Job type</Label>
+                            <Label optional>Profession Category</Label>
                             <FieldSelect
                                 value={form.data.job_type}
-                                placeholder="Select job type"
+                                placeholder="Select profession category"
                                 clearable
                                 onChange={(type) => form.setData('job_type', type)}
                                 options={jobTypes.map((type) => ({ value: type, label: type }))}
@@ -1099,7 +1108,7 @@ export default function ProfileEdit({ member, colleges, houses, houseColors, blo
                             <ErrorText message={form.errors.job_type} />
                         </div>
                         <div>
-                            <Label optional>Designation</Label>
+                            <Label optional>Designation / Current Position</Label>
                             <Input value={form.data.designation} onChange={(event) => form.setData('designation', event.target.value)} className={fieldClass} placeholder="Enter current designation" />
                             <ErrorText message={form.errors.designation} />
                         </div>

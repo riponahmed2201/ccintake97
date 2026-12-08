@@ -28,6 +28,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { Edit2, MoreHorizontal, Plus, Search, Trash2, Upload } from 'lucide-react';
+import { checkImageSize } from '@/lib/utils';
 
 interface GalleryItem {
     id: number;
@@ -351,7 +352,7 @@ export default function GalleryIndex({ items, filters }: GalleryIndexProps) {
                                 <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#DBDFE9] bg-[#FCFCFC] p-4 text-[12.5px] font-medium text-[#4B5675] hover:border-[#1B84FF] hover:text-[#1B84FF]">
                                     <Upload className="size-4" />
                                     <span>{image ? image.name : 'Choose image file (max 5MB)'}</span>
-                                    <input type="file" accept="image/*" className="hidden" onChange={(e) => setImage(e.target.files?.[0] || null)} required={!editing} />
+                                    <input type="file" accept="image/*" className="hidden" onChange={(e) => setImage(checkImageSize(e.target.files?.[0]))} required={!editing} />
                                 </label>
                             </div>
                             <label className="flex cursor-pointer items-center gap-2.5 text-[13px] font-semibold text-[#071437]">

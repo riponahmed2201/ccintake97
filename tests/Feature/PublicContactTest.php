@@ -20,7 +20,7 @@ class PublicContactTest extends TestCase
             'name' => 'Test Batchmate',
             'email' => 'batchmate@example.test',
             'subject' => 'Membership question',
-            'message' => 'How do I verify my college roll number?',
+            'message' => 'How do I verify my cadet number?',
         ]);
 
         $response->assertRedirect();

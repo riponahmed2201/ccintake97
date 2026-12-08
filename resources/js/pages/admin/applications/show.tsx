@@ -182,9 +182,9 @@ export default function ApplicationShow({ application }: ApplicationShowProps) {
                                     </div>
                                 </div>
                                 <div>
-                                    <div className="text-[11.5px] text-[#99A1B7]">Declared College Roll #</div>
+                                    <div className="text-[11.5px] text-[#99A1B7]">Declared Cadet Number</div>
                                     <div className="mt-0.5 text-[14px] font-semibold text-[#071437]">
-                                        {application.declared_roll_no}
+                                        {application.declared_cadet_no}
                                     </div>
                                 </div>
                                 <div>

@@ -34,7 +34,7 @@ class LandingMemberPhotoTest extends TestCase
         $member = Member::create([
             'user_id' => $user->id,
             'college_id' => College::where('short_name', 'FCC')->value('id'),
-            'college_roll_no' => (string) random_int(1000, 9999),
+            'college_cadet_no' => (string) random_int(1000, 9999),
             'intake_year' => 1997,
             'membership_status' => 'approved',
             'verification_status' => 'verified',
@@ -46,7 +46,7 @@ class LandingMemberPhotoTest extends TestCase
         return $member;
     }
 
-    public function test_photo_uploaded_by_member_appears_on_landing_when_public(): void
+    public function test_uploaded_photo_is_replaced_with_a_new_path(): void
     {
         $member = $this->verifiedMember('Photo Public', 'public');
 
@@ -58,31 +58,19 @@ class LandingMemberPhotoTest extends TestCase
         $this->assertNotNull($path);
         Storage::disk('public')->assertExists($path);
 
-        $this->get('/')->assertOk()->assertInertia(fn (Assert $page) => $page
-            ->where('directoryPreview.0.name', 'Photo Public')
-            ->where('directoryPreview.0.photo_url', fn ($url) => str_ends_with((string) $url, '/storage/'.$path)));
-
         // A replacement photo gets a new URL, so browsers never show the stale one.
         $this->actingAs($member->user)->post('/member/profile/photo', ['photo' => UploadedFile::fake()->image('new.jpg', 600, 600)]);
-        $newPath = $member->user->fresh()->avatar_path;
-        $this->assertNotSame($path, $newPath);
+        $this->assertNotSame($path, $member->user->fresh()->avatar_path);
         Storage::disk('public')->assertMissing($path);
-        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('directoryPreview.0.photo_url', fn ($url) => str_ends_with((string) $url, '/storage/'.$newPath)));
     }
 
-    public function test_photo_stays_hidden_until_member_makes_it_public(): void
+    public function test_homepage_does_not_expose_any_member_directory_data(): void
     {
-        $member = $this->verifiedMember('Photo Private', 'verified_members');
+        $member = $this->verifiedMember('Photo Public', 'public');
         $this->actingAs($member->user)->post('/member/profile/photo', ['photo' => UploadedFile::fake()->image('me.jpg')]);
+        auth()->logout();
 
-        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('directoryPreview.0.photo_url', null));
-
-        $this->actingAs($member->user)
-            ->put('/member/privacy', ['settings' => ['photo' => 'public']])
-            ->assertSessionHasNoErrors();
-
-        $this->get('/')->assertInertia(fn (Assert $page) => $page
-            ->where('directoryPreview.0.photo_url', fn ($url) => str_ends_with((string) $url, '/storage/'.$member->user->fresh()->avatar_path)));
+        $this->get('/')->assertOk()->assertInertia(fn (Assert $page) => $page->missing('directoryPreview'));
     }
 
     public function test_committee_member_photo_shows_on_landing(): void

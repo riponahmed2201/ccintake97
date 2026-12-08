@@ -58,7 +58,7 @@ export function SignupDialogProvider({ children }: { children: React.ReactNode }
                                 Join <em className="font-normal italic text-[#F4C2C7]">CCINTAKE 97</em>
                             </DialogTitle>
                             <DialogDescription id="signup-dialog-desc" className="mt-1.5 text-[13.5px] leading-relaxed text-[#F8F5EE]/70">
-                                Create your member account, then complete your cadet college and roll details inside your portal.
+                                Create your member account, then complete your cadet college and cadet number details inside your portal.
                             </DialogDescription>
                         </DialogHeader>
                     </div>

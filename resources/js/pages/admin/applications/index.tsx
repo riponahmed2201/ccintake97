@@ -187,7 +187,7 @@ export default function ApplicationsIndex({
                                 <TableHead className="w-14 px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">SL</TableHead>
                                 <TableHead className="px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">Application #</TableHead>
                                 <TableHead className="px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">Applicant</TableHead>
-                                <TableHead className="px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">Declared College &amp; Roll</TableHead>
+                                <TableHead className="px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">Declared College &amp; Cadet Number</TableHead>
                                 <TableHead className="px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">Status</TableHead>
                                 <TableHead className="px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">Submitted</TableHead>
                                 <TableHead className="px-5 py-3.5 text-right text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">Action</TableHead>
@@ -222,7 +222,7 @@ export default function ApplicationsIndex({
                                                 {app.declared_college?.name || 'Not assigned'}
                                             </div>
                                             <div className="text-[11px] text-[#99A1B7]">
-                                                {app.declared_roll_no ? `Roll #${app.declared_roll_no} (Intake 1997)` : 'Intake 1997'}
+                                                {app.declared_cadet_no ? `Cadet No. ${app.declared_cadet_no} (Intake 1997)` : 'Intake 1997'}
                                             </div>
                                         </TableCell>
                                         <TableCell className="px-5 py-3.5">

@@ -139,7 +139,7 @@ export default function IdCardPage({ member, photoUrl, qrPayload }: IdCardPagePr
                                             <span className="truncate">{member.college?.name || 'College not selected'}</span>
                                         </div>
                                         <div className="text-[12px] font-medium text-slate-300">
-                                            Cadet Roll #{member.college_roll_no || 'N/A'} · Intake {member.intake_year || '1997'}
+                                            Cadet Number: {member.college_cadet_no || 'N/A'} · Intake {member.intake_year || '1997'}
                                         </div>
                                         {member.profile?.designation && (
                                             <div className="truncate text-[12px] text-slate-300/80">
@@ -196,7 +196,7 @@ export default function IdCardPage({ member, photoUrl, qrPayload }: IdCardPagePr
                                 </div>
                                 <div className="flex items-center justify-between py-2.5">
                                     <dt className="text-[#78829D]">Cadet Number</dt>
-                                    <dd className="font-medium text-[#071437]">{member.college_roll_no || '—'}</dd>
+                                    <dd className="font-medium text-[#071437]">{member.college_cadet_no || '—'}</dd>
                                 </div>
                                 <div className="flex items-center justify-between py-2.5">
                                     <dt className="text-[#78829D]">House</dt>

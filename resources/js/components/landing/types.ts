@@ -7,17 +7,6 @@ export interface WelcomeMetrics {
     intake_year: number;
 }
 
-export interface DirectoryPreviewMember {
-    id: number;
-    name: string;
-    initials: string;
-    college: { short_name?: string; name: string; logo_url?: string | null } | null;
-    photo_url: string | null;
-    designation: string | null;
-    organization: string | null;
-    city: string | null;
-}
-
 export interface CmsSlideItem {
     src: string;
     college: string;
@@ -60,7 +49,6 @@ export interface WelcomeProps {
     committee: Committee | null;
     businesses?: Business[];
     metrics: WelcomeMetrics;
-    directoryPreview?: DirectoryPreviewMember[];
     cms?: CmsData;
 }
 
@@ -76,5 +64,6 @@ export type MergedCollege = {
     id: number | string;
     members_count: number;
     website: string;
+    association_url: string;
     logo_url: string | null;
 };

@@ -73,6 +73,7 @@ class MarketingPageController extends Controller
     private function collegeList()
     {
         return College::withCount('members')
+            ->with('houses')
             ->orderBy('display_order')
             ->get();
     }

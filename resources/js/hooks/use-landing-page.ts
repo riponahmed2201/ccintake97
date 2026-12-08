@@ -16,9 +16,6 @@ export function useLandingPage(colleges: WelcomeProps['colleges'] = []) {
     const [heroSlide, setHeroSlide] = useState(0);
     const [heroPaused, setHeroPaused] = useState(false);
 
-    const spotlightRef = useRef<HTMLDivElement>(null);
-    const [spotlightPaused, setSpotlightPaused] = useState(false);
-    const [directorySearch, setDirectorySearch] = useState('');
     const [contactSubmitted, setContactSubmitted] = useState(false);
     const [contactForm, setContactForm] = useState({ name: '', email: '', subject: '', message: '' });
 
@@ -33,22 +30,6 @@ export function useLandingPage(colleges: WelcomeProps['colleges'] = []) {
         document.addEventListener('visibilitychange', onVis);
         return () => document.removeEventListener('visibilitychange', onVis);
     }, []);
-
-    const scrollSpotlight = useCallback((dir: 1 | -1) => {
-        const el = spotlightRef.current;
-        if (!el) return;
-        const card = el.querySelector<HTMLElement>('[data-card]');
-        const step = (card?.offsetWidth ?? 300) + 16;
-        const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
-        if (dir === 1 && atEnd) el.scrollTo({ left: 0, behavior: 'smooth' });
-        else el.scrollBy({ left: dir * step, behavior: 'smooth' });
-    }, []);
-
-    useEffect(() => {
-        if (spotlightPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const t = window.setInterval(() => scrollSpotlight(1), 4500);
-        return () => window.clearInterval(t);
-    }, [spotlightPaused, scrollSpotlight]);
 
     useEffect(() => {
         const onScroll = () => setScrolled(window.scrollY > 24);
@@ -66,6 +47,9 @@ export function useLandingPage(colleges: WelcomeProps['colleges'] = []) {
             );
             return {
                 ...canonical,
+                tagline: dbMatch?.tagline || canonical.tagline,
+                houses: dbMatch?.houses?.length ? `${dbMatch.houses.map((h) => h.name).join(', ')} Houses` : canonical.houses,
+                association_url: dbMatch?.ex_cadet_association_url || '',
                 id: dbMatch?.id ?? canonical.short_name,
                 members_count: dbMatch?.members_count ?? (parseInt(canonical.cohort, 10) || 52),
                 website: dbMatch?.website || '',
@@ -118,15 +102,6 @@ export function useLandingPage(colleges: WelcomeProps['colleges'] = []) {
         [contactForm],
     );
 
-    const submitDirectorySearch = useCallback(
-        (e?: FormEvent) => {
-            e?.preventDefault();
-            const q = directorySearch.trim();
-            router.get(q ? `/directory?search=${encodeURIComponent(q)}` : '/directory');
-        },
-        [directorySearch],
-    );
-
     return {
         mobileMenuOpen,
         setMobileMenuOpen,
@@ -140,13 +115,6 @@ export function useLandingPage(colleges: WelcomeProps['colleges'] = []) {
         setHeroSlide,
         heroPaused,
         setHeroPaused,
-        spotlightRef,
-        spotlightPaused,
-        setSpotlightPaused,
-        scrollSpotlight,
-        directorySearch,
-        setDirectorySearch,
-        submitDirectorySearch,
         contactSubmitted,
         contactForm,
         setContactForm,

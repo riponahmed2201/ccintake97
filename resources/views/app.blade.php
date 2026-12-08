@@ -2,7 +2,12 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ($appearance ?? 'system') == 'dark'])>
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#450D15">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+        <meta name="apple-mobile-web-app-title" content="ccIntake97">
         <meta name="asset-url" content="{{ rtrim(asset(''), '/') }}">
 
         {{-- Inline script to detect system dark mode preference and apply it immediately --}}
@@ -50,8 +55,8 @@
         @php
             $appName = config('app.name');
             $defaultTitle = ($appName && $appName !== 'Laravel')
-                ? $appName.' — Cadet College Alumni Association · Class of 1997'
-                : 'CCINTAKE 97 — Cadet College Alumni Association · Class of 1997';
+                ? $appName.' — Friends Forever · Cadet College Alumni Association · Class of 1997'
+                : 'CCINTAKE 97 — Friends Forever · Cadet College Alumni Association · Class of 1997';
             $defaultDescription = 'The central alumni association for the 1997 intake across ten cadet colleges — directory, welfare, reunion, and fraternity.';
         @endphp
         <x-inertia::head>

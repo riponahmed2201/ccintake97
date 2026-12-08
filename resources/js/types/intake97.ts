@@ -1,3 +1,9 @@
+export interface CollegeHouse {
+    id: number;
+    name: string;
+    color?: string | null;
+}
+
 export interface College {
     id: number;
     name: string;
@@ -10,6 +16,10 @@ export interface College {
     logo_path?: string;
     logo_url?: string | null;
     cover_image_path?: string;
+    tagline?: string | null;
+    intake_number?: number | null;
+    ex_cadet_association_url?: string | null;
+    houses?: CollegeHouse[];
     is_participating: boolean;
     display_order: number;
     members_count?: number;
@@ -78,7 +88,7 @@ export interface Member {
     member_code?: string;
     college_id: number;
     college?: College;
-    college_roll_no?: string;
+    college_cadet_no?: string;
     intake_year: number;
     house_name?: string;
     house_color?: string;
@@ -136,7 +146,7 @@ export interface MembershipApplication {
     member?: Member;
     declared_college_id: number;
     declared_college?: College;
-    declared_roll_no: string;
+    declared_cadet_no: string;
     reference_name?: string;
     reference_phone?: string;
     proof_documents?: string[];

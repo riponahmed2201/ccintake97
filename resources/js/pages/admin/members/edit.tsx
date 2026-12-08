@@ -14,6 +14,7 @@ interface AdminMemberEditProps {
     industries: Industry[];
     houses: Record<string, string[]>;
     houseColors: string[];
+    houseColorMap: Record<string, Record<string, string>>;
     bloodGroups: string[];
     jobTypes: string[];
 }
@@ -22,7 +23,7 @@ const STEPS = [
     { key: 'basic', label: 'Basic & Account', title: 'Account & Personal Information', hint: 'Manage credentials, registry status, personal and family details.' },
     { key: 'college', label: 'College', title: 'College & Cadet Affiliation', hint: 'Cadet college, house, intake year, and CCCL life membership.' },
     { key: 'address', label: 'Address', title: 'Present & Permanent Address', hint: 'Residential contact details.' },
-    { key: 'career', label: 'Career', title: 'Professional Information', hint: 'Career, organization, industry, and office contact.' },
+    { key: 'career', label: 'Job Description', title: 'Professional Information', hint: 'Job description, organization, industry, and office contact.' },
     { key: 'more', label: 'More', title: 'Social Links & Remarks', hint: 'External links and additional notes.' },
 ] as const;
 
@@ -44,7 +45,7 @@ const STEP_FIELDS: Record<string, number> = {
     spouse_job_location: 0,
     children_names: 0,
     college_id: 1,
-    college_roll_no: 1,
+    college_cadet_no: 1,
     intake_year: 1,
     house_name: 1,
     house_color: 1,
@@ -150,6 +151,7 @@ export default function AdminMemberEdit({
     industries,
     houses,
     houseColors,
+    houseColorMap,
     bloodGroups,
     jobTypes,
 }: AdminMemberEditProps) {
@@ -167,8 +169,8 @@ export default function AdminMemberEdit({
         membership_status: member.membership_status || 'pending',
         verification_status: member.verification_status || 'unverified',
         college_id: member.college_id ? String(member.college_id) : '',
-        college_roll_no: member.college_roll_no || '',
-        intake_year: member.intake_year ? String(member.intake_year) : '1997',
+        college_cadet_no: member.college_cadet_no || '',
+        intake_year: '1997',
         house_name: member.house_name || '',
         house_color: member.house_color || '',
         cadet_name: member.profile?.cadet_name || '',
@@ -520,19 +522,26 @@ export default function AdminMemberEdit({
                                     <ErrorText message={form.errors.college_id} />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>Cadet Roll No</FieldLabel>
-                                    <Input value={form.data.college_roll_no} onChange={(e) => form.setData('college_roll_no', e.target.value)} className={fieldClass} />
-                                    <ErrorText message={form.errors.college_roll_no} />
+                                    <FieldLabel optional>Cadet Number</FieldLabel>
+                                    <Input value={form.data.college_cadet_no} onChange={(e) => form.setData('college_cadet_no', e.target.value)} className={fieldClass} />
+                                    <ErrorText message={form.errors.college_cadet_no} />
                                 </div>
                                 <div>
                                     <FieldLabel optional>Intake Year</FieldLabel>
-                                    <Input type="number" min={1950} max={2035} value={form.data.intake_year} onChange={(e) => form.setData('intake_year', e.target.value)} className={fieldClass} />
+                                    <Input type="number" value="1997" readOnly disabled className={fieldClass} />
                                     <ErrorText message={form.errors.intake_year} />
                                 </div>
                                 <div>
                                     <FieldLabel optional>House Name</FieldLabel>
                                     {houseChoices.length > 0 ? (
-                                        <Select value={form.data.house_name || NONE} onValueChange={(v) => form.setData('house_name', v === NONE ? '' : v)}>
+                                        <Select
+                                            value={form.data.house_name || NONE}
+                                            onValueChange={(v) => {
+                                                const house = v === NONE ? '' : v;
+                                                const autoColor = selectedCollege?.short_name ? houseColorMap[selectedCollege.short_name]?.[house] : undefined;
+                                                form.setData((prev) => ({ ...prev, house_name: house, house_color: autoColor ?? prev.house_color }));
+                                            }}
+                                        >
                                             <SelectTrigger className={selectTriggerClass}><SelectValue placeholder="Select house" /></SelectTrigger>
                                             <SelectContent className={selectMenuClass}>
                                                 <SelectItem value={NONE} className={selectItemClass}>None</SelectItem>
@@ -655,9 +664,9 @@ export default function AdminMemberEdit({
                         <SectionCard title={STEPS[3].title} subtitle={STEPS[3].hint}>
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div>
-                                    <FieldLabel optional>Job Type</FieldLabel>
+                                    <FieldLabel optional>Profession Category</FieldLabel>
                                     <Select value={form.data.job_type || NONE} onValueChange={(v) => form.setData('job_type', v === NONE ? '' : v)}>
-                                        <SelectTrigger className={selectTriggerClass}><SelectValue placeholder="Select job type" /></SelectTrigger>
+                                        <SelectTrigger className={selectTriggerClass}><SelectValue placeholder="Select profession category" /></SelectTrigger>
                                         <SelectContent className={selectMenuClass}>
                                             <SelectItem value={NONE} className={selectItemClass}>None</SelectItem>
                                             {jobTypes.map((jt) => (

@@ -105,7 +105,7 @@ export default function MembersIndex({
         phone: '',
         password: '',
         college_id: '',
-        college_roll_no: '',
+        college_cadet_no: '',
         intake_year: '1997',
         house_name: '',
         membership_status: 'approved',
@@ -246,7 +246,7 @@ export default function MembersIndex({
                             {info.getValue() || info.row.original.college?.name || 'Not set'}
                         </div>
                         <div className="text-[11px] text-[#99A1B7]">
-                            Roll: {info.row.original.college_roll_no || 'N/A'} ({info.row.original.intake_year || '1997'})
+                            Cadet No.: {info.row.original.college_cadet_no || 'N/A'} ({info.row.original.intake_year || '1997'})
                         </div>
                     </div>
                 ),
@@ -426,7 +426,7 @@ export default function MembersIndex({
                         <form onSubmit={handleSearchSubmit} className="relative sm:col-span-2">
                             <Search className="absolute top-3 left-3 size-4 text-[#99A1B7]" />
                             <Input
-                                placeholder="Search by name, email, roll or ID..."
+                                placeholder="Search by name, email, cadet number or ID..."
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 className={`${fieldClass} pl-9`}
@@ -682,15 +682,15 @@ export default function MembersIndex({
                             </div>
                             <div>
                                 <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
-                                    Cadet Roll No
+                                    Cadet Number
                                 </label>
                                 <Input
-                                    value={registerForm.data.college_roll_no}
-                                    onChange={(e) => registerForm.setData('college_roll_no', e.target.value)}
+                                    value={registerForm.data.college_cadet_no}
+                                    onChange={(e) => registerForm.setData('college_cadet_no', e.target.value)}
                                     placeholder="e.g. 1997-042"
                                     className={fieldClass}
                                 />
-                                {registerForm.errors.college_roll_no && <p className="mt-1 text-[11.5px] text-[#F8285A]">{registerForm.errors.college_roll_no}</p>}
+                                {registerForm.errors.college_cadet_no && <p className="mt-1 text-[11.5px] text-[#F8285A]">{registerForm.errors.college_cadet_no}</p>}
                             </div>
                             <div>
                                 <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
@@ -800,7 +800,7 @@ export default function MembersIndex({
                             Verify 1997 Cadet Affiliation
                         </DialogTitle>
                         <DialogDescription className="mt-1 text-[12.5px] text-[#78829D]">
-                            Verify authentic membership for <strong className="text-[#071437]">{verifyMember?.user?.name}</strong> ({verifyMember?.college?.name}, Roll #{verifyMember?.college_roll_no}).
+                            Verify authentic membership for <strong className="text-[#071437]">{verifyMember?.user?.name}</strong> ({verifyMember?.college?.name}, Cadet No. {verifyMember?.college_cadet_no}).
                         </DialogDescription>
                     </DialogHeader>
                     <form onSubmit={handleVerifySubmit} className="space-y-4 px-6 py-5">
@@ -814,7 +814,7 @@ export default function MembersIndex({
                                 </SelectTrigger>
                                 <SelectContent className={selectMenuClass}>
                                     <SelectItem value="committee_manual" className={selectItemClass}>Manual Verification by Committee Member</SelectItem>
-                                    <SelectItem value="college_record" className={selectItemClass}>Cadet College Roll / Official Archive Record</SelectItem>
+                                    <SelectItem value="college_record" className={selectItemClass}>Cadet College Record / Official Archive Record</SelectItem>
                                     <SelectItem value="alumni_reference" className={selectItemClass}>Batchmate Alumnus Reference</SelectItem>
                                     <SelectItem value="document_proof" className={selectItemClass}>Supporting Documentary Proof</SelectItem>
                                 </SelectContent>
