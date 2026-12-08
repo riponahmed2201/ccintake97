@@ -1,8 +1,25 @@
 import { Link } from '@inertiajs/react';
-import { ArrowRight, BadgeCheck, CalendarDays, ChevronDown, HeartHandshake, IdCard, Medal, Network, Scale, ShieldCheck, UserPlus, Users } from 'lucide-react';
+import {
+    ArrowRight,
+    BadgeCheck,
+    CalendarDays,
+    ChevronDown,
+    HeartHandshake,
+    IdCard,
+    Medal,
+    Network,
+    Scale,
+    ShieldCheck,
+    UserPlus,
+    Users,
+} from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { PrimaryCta } from '@/components/landing/cta';
-import { LANDING_CONTAINER, LANDING_SECTION, LANDING_SECTION_BODY } from '@/components/landing/layout';
+import {
+    LANDING_CONTAINER,
+    LANDING_SECTION,
+    LANDING_SECTION_BODY,
+} from '@/components/landing/layout';
 import { Reveal, SectionHeading } from '@/components/landing/primitives';
 
 type Card = { icon: LucideIcon; title: string; text: string };
@@ -31,13 +48,29 @@ const WHAT_WE_DO: Card[] = [
 ];
 
 const VALUES: Card[] = [
-    { icon: Medal, title: 'Discipline & honor', text: 'Forged on the drill square. Reveille, prep and house life are habits we still share.' },
-    { icon: Scale, title: 'Equal parity', text: 'Ten colleges, one voice. Every college holds an equal seat in the Central Secretariat.' },
-    { icon: ShieldCheck, title: '1997 affinity', text: 'Verified batchmates only. Membership is exclusive to the 1997 intake.' },
+    {
+        icon: Medal,
+        title: 'Discipline & honor',
+        text: 'Forged on the drill square. Reveille, prep and house life are habits we still share.',
+    },
+    {
+        icon: Scale,
+        title: 'Equal parity',
+        text: 'Ten colleges, one voice. Every college holds an equal seat in the Central Secretariat.',
+    },
+    {
+        icon: ShieldCheck,
+        title: '1997 affinity',
+        text: 'Verified batchmates only. Membership is exclusive to the 1997 intake.',
+    },
 ];
 
 const STEPS: Card[] = [
-    { icon: UserPlus, title: 'Create your account', text: 'Sign up with your name, email and a password. It takes a minute.' },
+    {
+        icon: UserPlus,
+        title: 'Create your account',
+        text: 'Sign up with your name, email and a password. It takes a minute.',
+    },
     {
         icon: IdCard,
         title: 'Add your cadet details',
@@ -89,18 +122,27 @@ export function AboutWhatWeDo() {
                     eyebrow="What we do"
                     title={
                         <>
-                            One association, <em className="font-normal text-[#8B0505]">four promises.</em>
+                            One association,{' '}
+                            <em className="font-normal text-[#8B0505]">
+                                four promises.
+                            </em>
                         </>
                     }
                     intro="ccIntake97 exists so that a cohort scattered across professions and continents stays one cohort."
                 />
-                <div className={`grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 ${LANDING_SECTION_BODY}`}>
+                <div
+                    className={`grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 ${LANDING_SECTION_BODY}`}
+                >
                     {WHAT_WE_DO.map((c, i) => (
                         <Reveal key={c.title} delay={i * 70} className="h-full">
                             <article className="group flex h-full flex-col rounded-2xl border border-brand-navy/[0.08] bg-white p-7 shadow-[0_6px_24px_-14px_rgba(11,18,32,0.12)] transition-all duration-300 hover:-translate-y-1 hover:border-[#5E0A0A]/45 hover:shadow-[0_22px_48px_-22px_rgba(11,18,32,0.2)]">
                                 <IconTile icon={c.icon} />
-                                <h3 className="mt-6 text-lg font-semibold text-brand-navy">{c.title}</h3>
-                                <p className="mt-2 text-sm leading-relaxed text-[#4A4F5C]">{c.text}</p>
+                                <h3 className="mt-6 text-lg font-semibold text-brand-navy">
+                                    {c.title}
+                                </h3>
+                                <p className="mt-2 text-sm leading-relaxed text-[#4A4F5C]">
+                                    {c.text}
+                                </p>
                             </article>
                         </Reveal>
                     ))}
@@ -114,7 +156,9 @@ export function AboutWhatWeDo() {
 export function AboutStoryAside() {
     return (
         <div className="mt-8 border-t border-brand-navy/10 pt-6">
-            <p className="text-xs font-semibold tracking-[0.2em] text-[#8B0505] uppercase">What we stand for</p>
+            <p className="text-xs font-semibold tracking-[0.2em] text-[#8B0505] uppercase">
+                What we stand for
+            </p>
             <ul className="mt-4 space-y-4">
                 {VALUES.map((v) => {
                     const Icon = v.icon;
@@ -124,19 +168,31 @@ export function AboutStoryAside() {
                                 <Icon className="h-4 w-4" strokeWidth={1.7} />
                             </span>
                             <div>
-                                <h3 className="text-sm font-semibold text-brand-navy">{v.title}</h3>
-                                <p className="mt-0.5 text-sm leading-relaxed text-[#4A4F5C]">{v.text}</p>
+                                <h3 className="text-sm font-semibold text-brand-navy">
+                                    {v.title}
+                                </h3>
+                                <p className="mt-0.5 text-sm leading-relaxed text-[#4A4F5C]">
+                                    {v.text}
+                                </p>
                             </div>
                         </li>
                     );
                 })}
             </ul>
             <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-[#8B0505]">
-                <Link href="/colleges" className="group inline-flex items-center gap-1.5">
-                    Meet the ten colleges <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                <Link
+                    href="/colleges"
+                    className="group inline-flex items-center gap-1.5"
+                >
+                    Meet the ten colleges{' '}
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Link>
-                <Link href="/gallery" className="group inline-flex items-center gap-1.5">
-                    See the gallery <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                <Link
+                    href="/gallery"
+                    className="group inline-flex items-center gap-1.5"
+                >
+                    See the gallery{' '}
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Link>
             </div>
         </div>
@@ -152,25 +208,37 @@ export function AboutHowToJoin() {
                     align="center"
                     title={
                         <>
-                            Three steps to <em className="font-normal text-[#8B0505]">your place in the batch.</em>
+                            Three steps to{' '}
+                            <em className="font-normal text-[#8B0505]">
+                                your place in the batch.
+                            </em>
                         </>
                     }
                 />
-                <ol className={`grid grid-cols-1 gap-6 md:grid-cols-3 ${LANDING_SECTION_BODY}`}>
+                <ol
+                    className={`grid grid-cols-1 gap-6 md:grid-cols-3 ${LANDING_SECTION_BODY}`}
+                >
                     {STEPS.map((s, i) => (
                         <Reveal key={s.title} delay={i * 90} className="h-full">
                             <li className="relative h-full rounded-2xl border border-brand-navy/[0.08] bg-[#F8FAFC] p-7">
                                 <div className="flex items-center justify-between">
                                     <IconTile icon={s.icon} />
-                                    <span className="font-sans text-4xl font-bold text-[#8B0505]/15 tabular-nums" aria-hidden="true">
+                                    <span
+                                        className="font-sans text-4xl font-bold text-[#8B0505]/15 tabular-nums"
+                                        aria-hidden="true"
+                                    >
                                         {String(i + 1).padStart(2, '0')}
                                     </span>
                                 </div>
                                 <h3 className="mt-6 text-lg font-semibold text-brand-navy">
-                                    <span className="sr-only">Step {i + 1}: </span>
+                                    <span className="sr-only">
+                                        Step {i + 1}:{' '}
+                                    </span>
                                     {s.title}
                                 </h3>
-                                <p className="mt-2 text-sm leading-relaxed text-[#4A4F5C]">{s.text}</p>
+                                <p className="mt-2 text-sm leading-relaxed text-[#4A4F5C]">
+                                    {s.text}
+                                </p>
                             </li>
                         </Reveal>
                     ))}
@@ -187,14 +255,22 @@ export function AboutHowToJoin() {
 
 export function AboutFaq() {
     return (
-        <section id="faq" className={`${LANDING_SECTION} scroll-mt-20 bg-[#F8FAFC]`}>
-            <div className={`${LANDING_CONTAINER} grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16`}>
+        <section
+            id="faq"
+            className={`${LANDING_SECTION} scroll-mt-20 bg-[#F8FAFC]`}
+        >
+            <div
+                className={`${LANDING_CONTAINER} grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16`}
+            >
                 <div className="lg:col-span-4">
                     <SectionHeading
                         eyebrow="Questions"
                         title={
                             <>
-                                Good to <em className="font-normal text-[#8B0505]">know.</em>
+                                Good to{' '}
+                                <em className="font-normal text-[#8B0505]">
+                                    know.
+                                </em>
                             </>
                         }
                         intro="Short answers about membership, verification and privacy."
@@ -203,17 +279,29 @@ export function AboutFaq() {
                 <div className="lg:col-span-8">
                     <div className="divide-y divide-brand-navy/10 overflow-hidden rounded-2xl border border-brand-navy/[0.08] bg-white">
                         {ABOUT_FAQ.map((f) => (
-                            <details key={f.q} className="group px-6 py-5 open:bg-[#FAF5F6]">
+                            <details
+                                key={f.q}
+                                className="group px-6 py-5 open:bg-[#FAF5F6]"
+                            >
                                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-left text-base font-semibold text-brand-navy marker:content-none [&::-webkit-details-marker]:hidden">
                                     {f.q}
                                     <ChevronDown className="h-5 w-5 shrink-0 text-[#8B0505] transition-transform duration-300 group-open:rotate-180" />
                                 </summary>
-                                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#4A4F5C]">{f.a}</p>
+                                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#4A4F5C]">
+                                    {f.a}
+                                </p>
                             </details>
                         ))}
                     </div>
                     <p className="mt-5 flex items-center gap-2 text-sm text-[#4A4F5C]">
-                        <Users className="h-4 w-4 text-[#8B0505]" /> Still unsure? <a href="/contact" className="font-semibold text-[#8B0505] underline-offset-4 hover:underline">Contact the Secretariat</a>
+                        <Users className="h-4 w-4 text-[#8B0505]" /> Still
+                        unsure?{' '}
+                        <a
+                            href="/contact"
+                            className="font-semibold text-[#8B0505] underline-offset-4 hover:underline"
+                        >
+                            Contact the Secretariat
+                        </a>
                     </p>
                 </div>
             </div>

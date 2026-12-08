@@ -10,7 +10,13 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import {
     Table,
     TableBody,
@@ -19,7 +25,14 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Edit2, ExternalLink, ImagePlus, Plus, Search, Trash2 } from 'lucide-react';
+import {
+    Edit2,
+    ExternalLink,
+    ImagePlus,
+    Plus,
+    Search,
+    Trash2,
+} from 'lucide-react';
 import type { College } from '@/types';
 
 type CollegeRow = College & { members_count: number };
@@ -61,10 +74,15 @@ const textareaClass =
 
 const labelClass = 'mb-1.5 block text-[12.5px] font-semibold text-[#071437]';
 
-export default function CollegesIndex({ colleges, filters }: CollegesIndexProps) {
+export default function CollegesIndex({
+    colleges,
+    filters,
+}: CollegesIndexProps) {
     const [search, setSearch] = useState(filters?.search || '');
     const [selectedStatus, setSelectedStatus] = useState(filters?.status || '');
-    const [perPage, setPerPage] = useState(filters?.per_page || String(colleges.per_page || 10));
+    const [perPage, setPerPage] = useState(
+        filters?.per_page || String(colleges.per_page || 10),
+    );
 
     const [editCollege, setEditCollege] = useState<College | null>(null);
     const [createOpen, setCreateOpen] = useState(false);
@@ -79,12 +97,16 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
     const [formIntakeNumber, setFormIntakeNumber] = useState('');
     const [formCadetCount, setFormCadetCount] = useState('');
     const [formAssociationUrl, setFormAssociationUrl] = useState('');
-    const [formHouses, setFormHouses] = useState<{ name: string; color: string }[]>([]);
+    const [formHouses, setFormHouses] = useState<
+        { name: string; color: string }[]
+    >([]);
     const [logoUploading, setLogoUploading] = useState(false);
     const [logoError, setLogoError] = useState<string | null>(null);
     const logoInput = useRef<HTMLInputElement>(null);
 
-    const editing = editCollege ? colleges.data.find((c) => c.id === editCollege.id) ?? editCollege : null;
+    const editing = editCollege
+        ? (colleges.data.find((c) => c.id === editCollege.id) ?? editCollege)
+        : null;
 
     const applyFilter = (key: string, val: string) => {
         const query = {
@@ -93,7 +115,10 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
             per_page: perPage,
             [key]: val,
         };
-        router.get('/admin/colleges', query, { preserveState: true, replace: true });
+        router.get('/admin/colleges', query, {
+            preserveState: true,
+            replace: true,
+        });
     };
 
     const handleLogoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -116,7 +141,9 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
 
     const handleLogoRemove = () => {
         if (!editing) return;
-        router.delete(`/admin/colleges/${editing.id}/logo`, { preserveScroll: true });
+        router.delete(`/admin/colleges/${editing.id}/logo`, {
+            preserveScroll: true,
+        });
     };
 
     const openEdit = (c: College) => {
@@ -132,7 +159,12 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
         setFormIntakeNumber(c.intake_number ? String(c.intake_number) : '');
         setFormCadetCount(c.cadet_count ? String(c.cadet_count) : '');
         setFormAssociationUrl(c.ex_cadet_association_url || '');
-        setFormHouses((c.houses ?? []).map((h) => ({ name: h.name, color: h.color || '' })));
+        setFormHouses(
+            (c.houses ?? []).map((h) => ({
+                name: h.name,
+                color: h.color || '',
+            })),
+        );
     };
 
     const resetForm = () => {
@@ -165,31 +197,23 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
 
     const handleCreateSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        router.post(
-            '/admin/colleges',
-            collegePayload(),
-            {
-                onSuccess: () => {
-                    setCreateOpen(false);
-                    resetForm();
-                },
+        router.post('/admin/colleges', collegePayload(), {
+            onSuccess: () => {
+                setCreateOpen(false);
+                resetForm();
             },
-        );
+        });
     };
 
     const handleUpdateSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (!editCollege) return;
-        router.put(
-            `/admin/colleges/${editCollege.id}`,
-            collegePayload(),
-            {
-                onSuccess: () => {
-                    setEditCollege(null);
-                    resetForm();
-                },
+        router.put(`/admin/colleges/${editCollege.id}`, collegePayload(), {
+            onSuccess: () => {
+                setEditCollege(null);
+                resetForm();
             },
-        );
+        });
     };
 
     const handleToggle = (id: number) => {
@@ -210,7 +234,9 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
                             Participating Cadet Colleges Network
                         </h1>
                         <p className="mt-1 text-[13px] text-[#78829D]">
-                            Showing {colleges.from || 0} to {colleges.to || 0} of {colleges.total} Cadet Colleges represented in the 1997 intake association.
+                            Showing {colleges.from || 0} to {colleges.to || 0}{' '}
+                            of {colleges.total} Cadet Colleges represented in
+                            the 1997 intake association.
                         </p>
                     </div>
                     <Button
@@ -255,9 +281,24 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
                                 <SelectValue placeholder="All Statuses" />
                             </SelectTrigger>
                             <SelectContent className={selectMenuClass}>
-                                <SelectItem value={ALL} className={selectItemClass}>All Statuses</SelectItem>
-                                <SelectItem value="participating" className={selectItemClass}>Participating</SelectItem>
-                                <SelectItem value="inactive" className={selectItemClass}>Inactive</SelectItem>
+                                <SelectItem
+                                    value={ALL}
+                                    className={selectItemClass}
+                                >
+                                    All Statuses
+                                </SelectItem>
+                                <SelectItem
+                                    value="participating"
+                                    className={selectItemClass}
+                                >
+                                    Participating
+                                </SelectItem>
+                                <SelectItem
+                                    value="inactive"
+                                    className={selectItemClass}
+                                >
+                                    Inactive
+                                </SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
@@ -297,7 +338,10 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
                             <TableBody>
                                 {colleges.data.length === 0 ? (
                                     <TableRow className="hover:bg-transparent">
-                                        <TableCell colSpan={8} className="h-28 text-center text-[13px] text-[#99A1B7]">
+                                        <TableCell
+                                            colSpan={8}
+                                            className="h-28 text-center text-[13px] text-[#99A1B7]"
+                                        >
                                             No cadet colleges match your query.
                                         </TableCell>
                                     </TableRow>
@@ -311,75 +355,83 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
                                                 {(colleges.from || 1) + idx}
                                             </TableCell>
                                             <TableCell className="px-5 py-3.5">
-                                            <div className="flex items-center gap-3">
-                                                <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-amber-300/70 bg-white">
-                                                    {c.logo_url ? (
-                                                        <img
-                                                            src={c.logo_url}
-                                                            alt=""
-                                                            className="size-full object-contain p-0.5"
-                                                        />
-                                                    ) : (
-                                                        <span className="text-[10px] font-bold text-[#99A1B7]">
-                                                            {c.short_name || '—'}
-                                                        </span>
-                                                    )}
-                                                </span>
-                                                <div>
-                                                    <div className="text-[13px] font-semibold text-[#071437]">
-                                                        {c.name}
+                                                <div className="flex items-center gap-3">
+                                                    <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-amber-300/70 bg-white">
+                                                        {c.logo_url ? (
+                                                            <img
+                                                                src={c.logo_url}
+                                                                alt=""
+                                                                className="size-full object-contain p-0.5"
+                                                            />
+                                                        ) : (
+                                                            <span className="text-[10px] font-bold text-[#99A1B7]">
+                                                                {c.short_name ||
+                                                                    '—'}
+                                                            </span>
+                                                        )}
+                                                    </span>
+                                                    <div>
+                                                        <div className="text-[13px] font-semibold text-[#071437]">
+                                                            {c.name}
+                                                        </div>
+                                                        {c.website && (
+                                                            <a
+                                                                href={c.website}
+                                                                target="_blank"
+                                                                rel="noreferrer"
+                                                                className="mt-0.5 inline-flex items-center gap-1 text-[11.5px] text-[#1B84FF] hover:underline"
+                                                            >
+                                                                {c.website.replace(
+                                                                    'https://',
+                                                                    '',
+                                                                )}{' '}
+                                                                <ExternalLink className="size-3" />
+                                                            </a>
+                                                        )}
                                                     </div>
-                                                    {c.website && (
-                                                        <a
-                                                            href={c.website}
-                                                            target="_blank"
-                                                            rel="noreferrer"
-                                                            className="mt-0.5 inline-flex items-center gap-1 text-[11.5px] text-[#1B84FF] hover:underline"
-                                                        >
-                                                            {c.website.replace('https://', '')}{' '}
-                                                            <ExternalLink className="size-3" />
-                                                        </a>
-                                                    )}
                                                 </div>
-                                            </div>
-                                        </TableCell>
-                                        <TableCell className="px-4 py-3.5 font-mono text-[12.5px] font-semibold text-[#071437]">
-                                            {c.short_name || '—'}
-                                        </TableCell>
-                                        <TableCell className="px-4 py-3.5 text-[13px] text-[#4B5675]">
-                                            {c.location || '—'}
-                                        </TableCell>
-                                        <TableCell className="px-4 py-3.5 text-[13px] text-[#4B5675]">
-                                            {c.established_year || '—'}
-                                        </TableCell>
-                                        <TableCell className="px-4 py-3.5 text-[13px] font-bold text-[#071437]">
-                                            {c.members_count} members
-                                        </TableCell>
-                                        <TableCell className="px-4 py-3.5">
-                                            <button
-                                                type="button"
-                                                onClick={() => handleToggle(c.id)}
-                                                title="Click to toggle participating status"
-                                                className={`inline-flex cursor-pointer items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
-                                                    c.is_participating
-                                                        ? 'border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                                                        : 'border border-[#E5E7EB] bg-[#F9FAFB] text-[#78829D] hover:bg-[#F1F1F4]'
-                                                }`}
-                                            >
-                                                {c.is_participating ? 'Participating' : 'Inactive'}
-                                            </button>
-                                        </TableCell>
-                                        <TableCell className="px-5 py-3.5 text-right">
-                                            <button
-                                                type="button"
-                                                onClick={() => openEdit(c)}
-                                                className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-[#4B5675] transition-colors hover:bg-[#F1F6FF] hover:text-[#1B84FF]"
-                                                title="Edit College"
-                                            >
-                                                <Edit2 className="size-4" />
-                                            </button>
-                                        </TableCell>
-                                    </TableRow>
+                                            </TableCell>
+                                            <TableCell className="px-4 py-3.5 font-mono text-[12.5px] font-semibold text-[#071437]">
+                                                {c.short_name || '—'}
+                                            </TableCell>
+                                            <TableCell className="px-4 py-3.5 text-[13px] text-[#4B5675]">
+                                                {c.location || '—'}
+                                            </TableCell>
+                                            <TableCell className="px-4 py-3.5 text-[13px] text-[#4B5675]">
+                                                {c.established_year || '—'}
+                                            </TableCell>
+                                            <TableCell className="px-4 py-3.5 text-[13px] font-bold text-[#071437]">
+                                                {c.members_count} members
+                                            </TableCell>
+                                            <TableCell className="px-4 py-3.5">
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        handleToggle(c.id)
+                                                    }
+                                                    title="Click to toggle participating status"
+                                                    className={`inline-flex cursor-pointer items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                                                        c.is_participating
+                                                            ? 'border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                                                            : 'border border-[#E5E7EB] bg-[#F9FAFB] text-[#78829D] hover:bg-[#F1F1F4]'
+                                                    }`}
+                                                >
+                                                    {c.is_participating
+                                                        ? 'Participating'
+                                                        : 'Inactive'}
+                                                </button>
+                                            </TableCell>
+                                            <TableCell className="px-5 py-3.5 text-right">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => openEdit(c)}
+                                                    className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-[#4B5675] transition-colors hover:bg-[#F1F6FF] hover:text-[#1B84FF]"
+                                                    title="Edit College"
+                                                >
+                                                    <Edit2 className="size-4" />
+                                                </button>
+                                            </TableCell>
+                                        </TableRow>
                                     ))
                                 )}
                             </TableBody>
@@ -390,12 +442,25 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
                     <div className="flex flex-col items-center justify-between gap-3 border-t border-[#F1F1F4] px-5 py-3.5 text-[12.5px] text-[#78829D] sm:flex-row">
                         <div className="flex flex-wrap items-center gap-3">
                             <span>
-                                Showing <strong className="font-semibold text-[#071437]">{colleges.from || 0}</strong>–
-                                <strong className="font-semibold text-[#071437]">{colleges.to || 0}</strong> of{' '}
-                                <strong className="font-semibold text-[#071437]">{colleges.total}</strong> · Page {colleges.current_page} of {colleges.last_page}
+                                Showing{' '}
+                                <strong className="font-semibold text-[#071437]">
+                                    {colleges.from || 0}
+                                </strong>
+                                –
+                                <strong className="font-semibold text-[#071437]">
+                                    {colleges.to || 0}
+                                </strong>{' '}
+                                of{' '}
+                                <strong className="font-semibold text-[#071437]">
+                                    {colleges.total}
+                                </strong>{' '}
+                                · Page {colleges.current_page} of{' '}
+                                {colleges.last_page}
                             </span>
                             <div className="flex items-center gap-1.5">
-                                <span className="text-[12px] text-[#78829D]">Rows:</span>
+                                <span className="text-[12px] text-[#78829D]">
+                                    Rows:
+                                </span>
                                 <Select
                                     value={perPage}
                                     onValueChange={(val) => {
@@ -407,11 +472,17 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent className={selectMenuClass}>
-                                        {['10', '25', '50', '100'].map((size) => (
-                                            <SelectItem key={size} value={size} className={selectItemClass}>
-                                                {size}
-                                            </SelectItem>
-                                        ))}
+                                        {['10', '25', '50', '100'].map(
+                                            (size) => (
+                                                <SelectItem
+                                                    key={size}
+                                                    value={size}
+                                                    className={selectItemClass}
+                                                >
+                                                    {size}
+                                                </SelectItem>
+                                            ),
+                                        )}
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -423,7 +494,9 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
                                     href={link.url || '#'}
                                     preserveScroll
                                     disabled={!link.url}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                    dangerouslySetInnerHTML={{
+                                        __html: link.label,
+                                    }}
                                     className={`rounded-lg px-2.5 py-1 text-[12px] font-medium transition-colors ${
                                         link.active
                                             ? 'bg-[#1B84FF] font-semibold text-white'
@@ -440,13 +513,16 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
 
             {/* Create Dialog */}
             <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-                <DialogContent className="rounded-2xl border-[#F1F1F4] !bg-white p-0 !text-[#071437] shadow-[0_20px_50px_-12px_rgba(7,20,55,0.18)] max-h-[90vh] overflow-y-auto sm:max-w-lg">
+                <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl border-[#F1F1F4] !bg-white p-0 !text-[#071437] shadow-[0_20px_50px_-12px_rgba(7,20,55,0.18)] sm:max-w-lg">
                     <DialogHeader className="border-b border-[#F1F1F4] px-6 py-5">
                         <DialogTitle className="text-[16px] font-bold text-[#071437]">
                             Add Cadet College
                         </DialogTitle>
                     </DialogHeader>
-                    <form onSubmit={handleCreateSubmit} className="space-y-4 px-6 py-5">
+                    <form
+                        onSubmit={handleCreateSubmit}
+                        className="space-y-4 px-6 py-5"
+                    >
                         <div>
                             <label className={labelClass}>College Name *</label>
                             <input
@@ -458,76 +534,186 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
                         </div>
                         <div className="grid grid-cols-2 gap-3">
                             <div>
-                                <label className={labelClass}>Short Name / Code</label>
+                                <label className={labelClass}>
+                                    Short Name / Code
+                                </label>
                                 <input
                                     className={fieldClass}
                                     placeholder="e.g. FCC, MCC"
                                     value={formShortName}
-                                    onChange={(e) => setFormShortName(e.target.value)}
+                                    onChange={(e) =>
+                                        setFormShortName(e.target.value)
+                                    }
                                 />
                             </div>
                             <div>
-                                <label className={labelClass}>Established Year</label>
+                                <label className={labelClass}>
+                                    Established Year
+                                </label>
                                 <input
                                     type="number"
                                     className={fieldClass}
                                     placeholder="1958"
                                     value={formYear}
-                                    onChange={(e) => setFormYear(e.target.value)}
+                                    onChange={(e) =>
+                                        setFormYear(e.target.value)
+                                    }
                                 />
                             </div>
                         </div>
                         <div className="grid grid-cols-2 gap-3">
                             <div>
-                                <label className={labelClass}>Campus Location</label>
+                                <label className={labelClass}>
+                                    Campus Location
+                                </label>
                                 <input
                                     className={fieldClass}
                                     placeholder="City, Division"
                                     value={formLocation}
-                                    onChange={(e) => setFormLocation(e.target.value)}
+                                    onChange={(e) =>
+                                        setFormLocation(e.target.value)
+                                    }
                                 />
                             </div>
                             <div>
-                                <label className={labelClass}>Official Website</label>
+                                <label className={labelClass}>
+                                    Official Website
+                                </label>
                                 <input
                                     className={fieldClass}
                                     placeholder="https://..."
                                     value={formWebsite}
-                                    onChange={(e) => setFormWebsite(e.target.value)}
+                                    onChange={(e) =>
+                                        setFormWebsite(e.target.value)
+                                    }
                                 />
                             </div>
                         </div>
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div>
                                 <label className={labelClass}>Tagline</label>
-                                <input className={fieldClass} value={formTagline} onChange={(e) => setFormTagline(e.target.value)} />
+                                <input
+                                    className={fieldClass}
+                                    value={formTagline}
+                                    onChange={(e) =>
+                                        setFormTagline(e.target.value)
+                                    }
+                                />
                             </div>
                             <div>
-                                <label className={labelClass}>Intake Number (for Member ID)</label>
-                                <input type="number" min={1} className={fieldClass} value={formIntakeNumber} onChange={(e) => setFormIntakeNumber(e.target.value)} placeholder="e.g. 23" />
+                                <label className={labelClass}>
+                                    Intake Number (for Member ID)
+                                </label>
+                                <input
+                                    type="number"
+                                    min={1}
+                                    className={fieldClass}
+                                    value={formIntakeNumber}
+                                    onChange={(e) =>
+                                        setFormIntakeNumber(e.target.value)
+                                    }
+                                    placeholder="e.g. 23"
+                                />
                             </div>
                             <div>
-                                <label className={labelClass}>Cadets in 1997 intake</label>
-                                <input type="number" min={1} className={fieldClass} value={formCadetCount} onChange={(e) => setFormCadetCount(e.target.value)} placeholder="Leave empty until confirmed" />
+                                <label className={labelClass}>
+                                    Cadets in 1997 intake
+                                </label>
+                                <input
+                                    type="number"
+                                    min={1}
+                                    className={fieldClass}
+                                    value={formCadetCount}
+                                    onChange={(e) =>
+                                        setFormCadetCount(e.target.value)
+                                    }
+                                    placeholder="Leave empty until confirmed"
+                                />
                             </div>
                         </div>
                         <div>
-                            <label className={labelClass}>Ex-Cadet Association Link</label>
-                            <input className={fieldClass} value={formAssociationUrl} onChange={(e) => setFormAssociationUrl(e.target.value)} placeholder="https://" />
+                            <label className={labelClass}>
+                                Ex-Cadet Association Link
+                            </label>
+                            <input
+                                className={fieldClass}
+                                value={formAssociationUrl}
+                                onChange={(e) =>
+                                    setFormAssociationUrl(e.target.value)
+                                }
+                                placeholder="https://"
+                            />
                         </div>
                         <div>
                             <label className={labelClass}>Houses</label>
                             <div className="space-y-2">
                                 {formHouses.map((h, i) => (
                                     <div key={i} className="flex gap-2">
-                                        <input className={fieldClass} placeholder="House name" value={h.name} onChange={(e) => setFormHouses(formHouses.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
-                                        <input className={fieldClass} placeholder="Color" value={h.color} onChange={(e) => setFormHouses(formHouses.map((x, j) => (j === i ? { ...x, color: e.target.value } : x)))} />
-                                        <Button type="button" variant="outline" size="icon" onClick={() => setFormHouses(formHouses.filter((_, j) => j !== i))} aria-label="Remove house">
+                                        <input
+                                            className={fieldClass}
+                                            placeholder="House name"
+                                            value={h.name}
+                                            onChange={(e) =>
+                                                setFormHouses(
+                                                    formHouses.map((x, j) =>
+                                                        j === i
+                                                            ? {
+                                                                  ...x,
+                                                                  name: e.target
+                                                                      .value,
+                                                              }
+                                                            : x,
+                                                    ),
+                                                )
+                                            }
+                                        />
+                                        <input
+                                            className={fieldClass}
+                                            placeholder="Color"
+                                            value={h.color}
+                                            onChange={(e) =>
+                                                setFormHouses(
+                                                    formHouses.map((x, j) =>
+                                                        j === i
+                                                            ? {
+                                                                  ...x,
+                                                                  color: e
+                                                                      .target
+                                                                      .value,
+                                                              }
+                                                            : x,
+                                                    ),
+                                                )
+                                            }
+                                        />
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="icon"
+                                            onClick={() =>
+                                                setFormHouses(
+                                                    formHouses.filter(
+                                                        (_, j) => j !== i,
+                                                    ),
+                                                )
+                                            }
+                                            aria-label="Remove house"
+                                        >
                                             <Trash2 className="size-4" />
                                         </Button>
                                     </div>
                                 ))}
-                                <Button type="button" variant="outline" size="sm" onClick={() => setFormHouses([...formHouses, { name: '', color: '' }])}>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() =>
+                                        setFormHouses([
+                                            ...formHouses,
+                                            { name: '', color: '' },
+                                        ])
+                                    }
+                                >
                                     <Plus className="size-4" /> Add house
                                 </Button>
                             </div>
@@ -538,7 +724,9 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
                                 rows={2}
                                 className={textareaClass}
                                 value={formDescription}
-                                onChange={(e) => setFormDescription(e.target.value)}
+                                onChange={(e) =>
+                                    setFormDescription(e.target.value)
+                                }
                             />
                         </div>
                         <DialogFooter className="border-t border-[#F1F1F4] pt-4">
@@ -562,8 +750,11 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
             </Dialog>
 
             {/* Edit Dialog */}
-            <Dialog open={!!editCollege} onOpenChange={(open) => !open && setEditCollege(null)}>
-                <DialogContent className="rounded-2xl border-[#F1F1F4] !bg-white p-0 !text-[#071437] shadow-[0_20px_50px_-12px_rgba(7,20,55,0.18)] max-h-[90vh] overflow-y-auto sm:max-w-lg">
+            <Dialog
+                open={!!editCollege}
+                onOpenChange={(open) => !open && setEditCollege(null)}
+            >
+                <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl border-[#F1F1F4] !bg-white p-0 !text-[#071437] shadow-[0_20px_50px_-12px_rgba(7,20,55,0.18)] sm:max-w-lg">
                     <DialogHeader className="border-b border-[#F1F1F4] px-6 py-5">
                         <DialogTitle className="text-[16px] font-bold text-[#071437]">
                             Edit College Details
@@ -589,7 +780,8 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
                                     College logo / crest
                                 </div>
                                 <div className="text-[11.5px] text-[#78829D]">
-                                    PNG, JPG or WebP · max 2 MB · square, transparent background works best
+                                    PNG, JPG or WebP · max 2 MB · square,
+                                    transparent background works best
                                 </div>
                                 <div className="flex gap-2 pt-0.5">
                                     <input
@@ -605,10 +797,16 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
                                         variant="outline"
                                         className="h-8 rounded-lg border-[#DBDFE9] bg-white px-3 text-[12px] font-semibold text-[#4B5675] hover:bg-[#FCFCFC]"
                                         disabled={logoUploading}
-                                        onClick={() => logoInput.current?.click()}
+                                        onClick={() =>
+                                            logoInput.current?.click()
+                                        }
                                     >
                                         <ImagePlus className="mr-1.5 size-3.5" />
-                                        {logoUploading ? 'Uploading…' : editing?.logo_url ? 'Replace' : 'Upload'}
+                                        {logoUploading
+                                            ? 'Uploading…'
+                                            : editing?.logo_url
+                                              ? 'Replace'
+                                              : 'Upload'}
                                     </Button>
                                     {editing?.logo_url && (
                                         <Button
@@ -618,103 +816,234 @@ export default function CollegesIndex({ colleges, filters }: CollegesIndexProps)
                                             className="h-8 rounded-lg px-3 text-[12px] font-semibold text-rose-600 hover:bg-rose-50 hover:text-rose-700"
                                             onClick={handleLogoRemove}
                                         >
-                                            <Trash2 className="mr-1.5 size-3.5" /> Remove
+                                            <Trash2 className="mr-1.5 size-3.5" />{' '}
+                                            Remove
                                         </Button>
                                     )}
                                 </div>
-                                {logoError && <div className="text-[11.5px] text-rose-600">{logoError}</div>}
+                                {logoError && (
+                                    <div className="text-[11.5px] text-rose-600">
+                                        {logoError}
+                                    </div>
+                                )}
                             </div>
                         </div>
 
-                        <form onSubmit={handleUpdateSubmit} className="space-y-4">
+                        <form
+                            onSubmit={handleUpdateSubmit}
+                            className="space-y-4"
+                        >
                             <div>
-                                <label className={labelClass}>College Name *</label>
+                                <label className={labelClass}>
+                                    College Name *
+                                </label>
                                 <input
                                     required
                                     className={fieldClass}
                                     value={formName}
-                                    onChange={(e) => setFormName(e.target.value)}
+                                    onChange={(e) =>
+                                        setFormName(e.target.value)
+                                    }
                                 />
                             </div>
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label className={labelClass}>Short Name / Code</label>
+                                    <label className={labelClass}>
+                                        Short Name / Code
+                                    </label>
                                     <input
                                         className={fieldClass}
                                         value={formShortName}
-                                        onChange={(e) => setFormShortName(e.target.value)}
+                                        onChange={(e) =>
+                                            setFormShortName(e.target.value)
+                                        }
                                     />
                                 </div>
                                 <div>
-                                    <label className={labelClass}>Established Year</label>
+                                    <label className={labelClass}>
+                                        Established Year
+                                    </label>
                                     <input
                                         type="number"
                                         className={fieldClass}
                                         value={formYear}
-                                        onChange={(e) => setFormYear(e.target.value)}
+                                        onChange={(e) =>
+                                            setFormYear(e.target.value)
+                                        }
                                     />
                                 </div>
                             </div>
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label className={labelClass}>Campus Location</label>
+                                    <label className={labelClass}>
+                                        Campus Location
+                                    </label>
                                     <input
                                         className={fieldClass}
                                         value={formLocation}
-                                        onChange={(e) => setFormLocation(e.target.value)}
+                                        onChange={(e) =>
+                                            setFormLocation(e.target.value)
+                                        }
                                     />
                                 </div>
                                 <div>
-                                    <label className={labelClass}>Official Website</label>
+                                    <label className={labelClass}>
+                                        Official Website
+                                    </label>
                                     <input
                                         className={fieldClass}
                                         value={formWebsite}
-                                        onChange={(e) => setFormWebsite(e.target.value)}
+                                        onChange={(e) =>
+                                            setFormWebsite(e.target.value)
+                                        }
                                     />
                                 </div>
                             </div>
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div>
-                                    <label className={labelClass}>Tagline</label>
-                                    <input className={fieldClass} value={formTagline} onChange={(e) => setFormTagline(e.target.value)} />
+                                    <label className={labelClass}>
+                                        Tagline
+                                    </label>
+                                    <input
+                                        className={fieldClass}
+                                        value={formTagline}
+                                        onChange={(e) =>
+                                            setFormTagline(e.target.value)
+                                        }
+                                    />
                                 </div>
                                 <div>
-                                    <label className={labelClass}>Intake Number (for Member ID)</label>
-                                    <input type="number" min={1} className={fieldClass} value={formIntakeNumber} onChange={(e) => setFormIntakeNumber(e.target.value)} placeholder="e.g. 23" />
+                                    <label className={labelClass}>
+                                        Intake Number (for Member ID)
+                                    </label>
+                                    <input
+                                        type="number"
+                                        min={1}
+                                        className={fieldClass}
+                                        value={formIntakeNumber}
+                                        onChange={(e) =>
+                                            setFormIntakeNumber(e.target.value)
+                                        }
+                                        placeholder="e.g. 23"
+                                    />
                                 </div>
                                 <div>
-                                    <label className={labelClass}>Cadets in 1997 intake</label>
-                                    <input type="number" min={1} className={fieldClass} value={formCadetCount} onChange={(e) => setFormCadetCount(e.target.value)} placeholder="Leave empty until confirmed" />
+                                    <label className={labelClass}>
+                                        Cadets in 1997 intake
+                                    </label>
+                                    <input
+                                        type="number"
+                                        min={1}
+                                        className={fieldClass}
+                                        value={formCadetCount}
+                                        onChange={(e) =>
+                                            setFormCadetCount(e.target.value)
+                                        }
+                                        placeholder="Leave empty until confirmed"
+                                    />
                                 </div>
                             </div>
                             <div>
-                                <label className={labelClass}>Ex-Cadet Association Link</label>
-                                <input className={fieldClass} value={formAssociationUrl} onChange={(e) => setFormAssociationUrl(e.target.value)} placeholder="https://" />
+                                <label className={labelClass}>
+                                    Ex-Cadet Association Link
+                                </label>
+                                <input
+                                    className={fieldClass}
+                                    value={formAssociationUrl}
+                                    onChange={(e) =>
+                                        setFormAssociationUrl(e.target.value)
+                                    }
+                                    placeholder="https://"
+                                />
                             </div>
                             <div>
                                 <label className={labelClass}>Houses</label>
                                 <div className="space-y-2">
                                     {formHouses.map((h, i) => (
                                         <div key={i} className="flex gap-2">
-                                            <input className={fieldClass} placeholder="House name" value={h.name} onChange={(e) => setFormHouses(formHouses.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
-                                            <input className={fieldClass} placeholder="Color" value={h.color} onChange={(e) => setFormHouses(formHouses.map((x, j) => (j === i ? { ...x, color: e.target.value } : x)))} />
-                                            <Button type="button" variant="outline" size="icon" onClick={() => setFormHouses(formHouses.filter((_, j) => j !== i))} aria-label="Remove house">
+                                            <input
+                                                className={fieldClass}
+                                                placeholder="House name"
+                                                value={h.name}
+                                                onChange={(e) =>
+                                                    setFormHouses(
+                                                        formHouses.map(
+                                                            (x, j) =>
+                                                                j === i
+                                                                    ? {
+                                                                          ...x,
+                                                                          name: e
+                                                                              .target
+                                                                              .value,
+                                                                      }
+                                                                    : x,
+                                                        ),
+                                                    )
+                                                }
+                                            />
+                                            <input
+                                                className={fieldClass}
+                                                placeholder="Color"
+                                                value={h.color}
+                                                onChange={(e) =>
+                                                    setFormHouses(
+                                                        formHouses.map(
+                                                            (x, j) =>
+                                                                j === i
+                                                                    ? {
+                                                                          ...x,
+                                                                          color: e
+                                                                              .target
+                                                                              .value,
+                                                                      }
+                                                                    : x,
+                                                        ),
+                                                    )
+                                                }
+                                            />
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="icon"
+                                                onClick={() =>
+                                                    setFormHouses(
+                                                        formHouses.filter(
+                                                            (_, j) => j !== i,
+                                                        ),
+                                                    )
+                                                }
+                                                aria-label="Remove house"
+                                            >
                                                 <Trash2 className="size-4" />
                                             </Button>
                                         </div>
                                     ))}
-                                    <Button type="button" variant="outline" size="sm" onClick={() => setFormHouses([...formHouses, { name: '', color: '' }])}>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() =>
+                                            setFormHouses([
+                                                ...formHouses,
+                                                { name: '', color: '' },
+                                            ])
+                                        }
+                                    >
                                         <Plus className="size-4" /> Add house
                                     </Button>
                                 </div>
                             </div>
                             <div>
-                                <label className={labelClass}>Description</label>
+                                <label className={labelClass}>
+                                    Description
+                                </label>
                                 <textarea
                                     rows={2}
                                     className={textareaClass}
                                     value={formDescription}
-                                    onChange={(e) => setFormDescription(e.target.value)}
+                                    onChange={(e) =>
+                                        setFormDescription(e.target.value)
+                                    }
                                 />
                             </div>
                             <DialogFooter className="border-t border-[#F1F1F4] pt-4">

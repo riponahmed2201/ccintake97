@@ -44,7 +44,9 @@ class MentorshipController extends Controller
     public function updateProfile(Request $request): RedirectResponse
     {
         $member = $request->user()->member;
-        if (! $member) abort(403);
+        if (! $member) {
+            abort(403);
+        }
 
         $validated = $request->validate([
             'is_available' => 'required|boolean',
@@ -68,7 +70,9 @@ class MentorshipController extends Controller
     public function sendRequest(Request $request): RedirectResponse
     {
         $member = $request->user()->member;
-        if (! $member) abort(403);
+        if (! $member) {
+            abort(403);
+        }
 
         $validated = $request->validate([
             'mentor_id' => 'required|exists:members,id',

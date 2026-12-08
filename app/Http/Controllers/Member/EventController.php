@@ -53,7 +53,9 @@ class EventController extends Controller
     public function register(Request $request, string|int $id): RedirectResponse
     {
         $member = $request->user()->member;
-        if (! $member) abort(403);
+        if (! $member) {
+            abort(403);
+        }
 
         $event = is_numeric($id) ? Event::findOrFail((int) $id) : Event::where('slug', $id)->firstOrFail();
         if ($event->status !== 'published') {
@@ -78,7 +80,7 @@ class EventController extends Controller
         ]);
 
         DB::transaction(function () use ($event, $member, $validated) {
-            $qrToken = sha1("reg-{$event->id}-{$member->id}-" . microtime());
+            $qrToken = sha1("reg-{$event->id}-{$member->id}-".microtime());
 
             $reg = EventRegistration::create([
                 'event_id' => $event->id,

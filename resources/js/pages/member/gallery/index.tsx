@@ -13,8 +13,14 @@ interface GalleryItem {
     image_url: string;
 }
 
-export default function MemberGallery({ items = [] }: { items?: GalleryItem[] }) {
-    const [category, setCategory] = useState<'all' | 'campus_life' | 'reunion' | 'events'>('all');
+export default function MemberGallery({
+    items = [],
+}: {
+    items?: GalleryItem[];
+}) {
+    const [category, setCategory] = useState<
+        'all' | 'campus_life' | 'reunion' | 'events'
+    >('all');
     const [activePhoto, setActivePhoto] = useState<GalleryItem | null>(null);
 
     const galleryItems: GalleryItem[] = useMemo(() => {
@@ -29,12 +35,18 @@ export default function MemberGallery({ items = [] }: { items?: GalleryItem[] })
     }, [items]);
 
     const filtered = useMemo(
-        () => (category === 'all' ? galleryItems : galleryItems.filter((g) => g.category === category)),
+        () =>
+            category === 'all'
+                ? galleryItems
+                : galleryItems.filter((g) => g.category === category),
         [galleryItems, category],
     );
 
     return (
-        <MemberLayout title="Photo Gallery" breadcrumbs={[{ title: 'Gallery' }]}>
+        <MemberLayout
+            title="Photo Gallery"
+            breadcrumbs={[{ title: 'Gallery' }]}
+        >
             <Head title="Gallery - CCINTAKE97.COM" />
 
             <div className="w-full space-y-6">
@@ -44,7 +56,8 @@ export default function MemberGallery({ items = [] }: { items?: GalleryItem[] })
                             Campus &amp; Reunion Gallery
                         </h1>
                         <p className="mt-1 text-[13px] text-[#78829D]">
-                            Archive of cadet college campus memories, reunions, and batch events.
+                            Archive of cadet college campus memories, reunions,
+                            and batch events.
                         </p>
                     </div>
                 </div>
@@ -59,7 +72,9 @@ export default function MemberGallery({ items = [] }: { items?: GalleryItem[] })
                         <button
                             key={t.key}
                             type="button"
-                            onClick={() => setCategory(t.key as typeof category)}
+                            onClick={() =>
+                                setCategory(t.key as typeof category)
+                            }
                             className={`cursor-pointer rounded-lg px-3.5 py-2 text-[13px] font-semibold transition-colors ${
                                 category === t.key
                                     ? 'bg-[#1B84FF] text-white'
@@ -95,9 +110,13 @@ export default function MemberGallery({ items = [] }: { items?: GalleryItem[] })
                                 </div>
                                 <div className="flex items-center justify-between gap-2 p-4">
                                     <div className="min-w-0">
-                                        <div className="truncate text-[13.5px] font-semibold text-[#071437]">{item.title}</div>
+                                        <div className="truncate text-[13.5px] font-semibold text-[#071437]">
+                                            {item.title}
+                                        </div>
                                         {item.place_label && (
-                                            <div className="mt-0.5 text-[11.5px] font-medium text-[#78829D]">{item.place_label}</div>
+                                            <div className="mt-0.5 text-[11.5px] font-medium text-[#78829D]">
+                                                {item.place_label}
+                                            </div>
                                         )}
                                     </div>
                                     <span className="shrink-0 rounded-md bg-[#F1F6FF] px-2 py-0.5 text-[10.5px] font-semibold text-[#1B84FF] capitalize">
@@ -110,17 +129,30 @@ export default function MemberGallery({ items = [] }: { items?: GalleryItem[] })
                 )}
             </div>
 
-            <Dialog open={!!activePhoto} onOpenChange={(open) => !open && setActivePhoto(null)}>
+            <Dialog
+                open={!!activePhoto}
+                onOpenChange={(open) => !open && setActivePhoto(null)}
+            >
                 <DialogContent className="max-w-3xl overflow-hidden rounded-2xl border-[#F1F1F4] !bg-white p-0 !text-[#071437]">
-                    <DialogTitle className="sr-only">{activePhoto?.title}</DialogTitle>
+                    <DialogTitle className="sr-only">
+                        {activePhoto?.title}
+                    </DialogTitle>
                     {activePhoto && (
                         <div>
-                            <img src={activePhoto.image_url} alt={activePhoto.title} className="max-h-[72vh] w-full bg-[#071437] object-contain" />
+                            <img
+                                src={activePhoto.image_url}
+                                alt={activePhoto.title}
+                                className="max-h-[72vh] w-full bg-[#071437] object-contain"
+                            />
                             <div className="flex items-center justify-between px-6 py-4">
                                 <div>
-                                    <h3 className="text-[15px] font-bold text-[#071437]">{activePhoto.title}</h3>
+                                    <h3 className="text-[15px] font-bold text-[#071437]">
+                                        {activePhoto.title}
+                                    </h3>
                                     {activePhoto.place_label && (
-                                        <p className="text-[12px] text-[#78829D]">{activePhoto.place_label}</p>
+                                        <p className="text-[12px] text-[#78829D]">
+                                            {activePhoto.place_label}
+                                        </p>
                                     )}
                                 </div>
                                 <span className="rounded-full bg-[#F1F6FF] px-3 py-1 text-[11px] font-semibold text-[#1B84FF] capitalize">

@@ -73,7 +73,7 @@ class ArticleController extends Controller
             'seo_description' => 'nullable|string|max:500',
         ]);
 
-        $validated['slug'] = Str::slug($validated['title']) . '-' . Str::random(5);
+        $validated['slug'] = Str::slug($validated['title']).'-'.Str::random(5);
         $validated['author_id'] = auth()->id();
 
         if ($validated['status'] === 'published') {

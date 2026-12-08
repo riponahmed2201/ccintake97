@@ -2,15 +2,12 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class GalleryAlbum extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
         'title',
         'slug',
@@ -26,11 +23,13 @@ class GalleryAlbum extends Model
         'is_published' => 'boolean',
     ];
 
+    /** @return BelongsTo<Event, $this> */
     public function event(): BelongsTo
     {
         return $this->belongsTo(Event::class);
     }
 
+    /** @return HasMany<GalleryMedia, $this> */
     public function media(): HasMany
     {
         return $this->hasMany(GalleryMedia::class, 'album_id')->orderBy('display_order');

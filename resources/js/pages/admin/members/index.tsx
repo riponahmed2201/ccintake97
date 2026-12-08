@@ -17,7 +17,13 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import {
     Dialog,
     DialogContent,
@@ -93,10 +99,18 @@ export default function MembersIndex({
     filters,
 }: MembersPageProps) {
     const [search, setSearch] = useState(filters.search || '');
-    const [selectedCollege, setSelectedCollege] = useState(filters.college_id || '');
-    const [selectedStatus, setSelectedStatus] = useState(filters.membership_status || '');
-    const [selectedVerification, setSelectedVerification] = useState(filters.verification_status || '');
-    const [perPage, setPerPage] = useState(filters.per_page || String(members.per_page || 10));
+    const [selectedCollege, setSelectedCollege] = useState(
+        filters.college_id || '',
+    );
+    const [selectedStatus, setSelectedStatus] = useState(
+        filters.membership_status || '',
+    );
+    const [selectedVerification, setSelectedVerification] = useState(
+        filters.verification_status || '',
+    );
+    const [perPage, setPerPage] = useState(
+        filters.per_page || String(members.per_page || 10),
+    );
 
     const [registerOpen, setRegisterOpen] = useState(false);
     const registerForm = useForm({
@@ -112,8 +126,12 @@ export default function MembersIndex({
         verification_status: 'verified',
     });
 
-    const selectedRegCollege = colleges.find((c) => String(c.id) === registerForm.data.college_id);
-    const regHouseOptions = selectedRegCollege?.short_name ? houses?.[selectedRegCollege.short_name] ?? [] : [];
+    const selectedRegCollege = colleges.find(
+        (c) => String(c.id) === registerForm.data.college_id,
+    );
+    const regHouseOptions = selectedRegCollege?.short_name
+        ? (houses?.[selectedRegCollege.short_name] ?? [])
+        : [];
 
     const [verifyMember, setVerifyMember] = useState<Member | null>(null);
     const [verifyMethod, setVerifyMethod] = useState('committee_manual');
@@ -131,7 +149,10 @@ export default function MembersIndex({
             per_page: perPage,
             [key]: val,
         };
-        router.get('/admin/members', query, { preserveState: true, replace: true });
+        router.get('/admin/members', query, {
+            preserveState: true,
+            replace: true,
+        });
     };
 
     const handleRegisterSubmit = (e: React.FormEvent) => {
@@ -151,7 +172,11 @@ export default function MembersIndex({
     };
 
     const handleApprove = (id: number) => {
-        router.post(`/admin/members/${id}/approve`, {}, { preserveScroll: true });
+        router.post(
+            `/admin/members/${id}/approve`,
+            {},
+            { preserveScroll: true },
+        );
     };
 
     const handleVerifySubmit = (e: React.FormEvent) => {
@@ -169,7 +194,7 @@ export default function MembersIndex({
                     setVerifyMember(null);
                     setEvidenceNote('');
                 },
-            }
+            },
         );
     };
 
@@ -185,16 +210,24 @@ export default function MembersIndex({
                     setSuspendMember(null);
                     setSuspendReason('');
                 },
-            }
+            },
         );
     };
 
     const handleReactivate = (id: number) => {
-        router.post(`/admin/members/${id}/reactivate`, {}, { preserveScroll: true });
+        router.post(
+            `/admin/members/${id}/reactivate`,
+            {},
+            { preserveScroll: true },
+        );
     };
 
     const handleAssignCode = (id: number) => {
-        router.post(`/admin/members/${id}/assign-code`, {}, { preserveScroll: true });
+        router.post(
+            `/admin/members/${id}/assign-code`,
+            {},
+            { preserveScroll: true },
+        );
     };
 
     const columnHelper = createColumnHelper<Member>();
@@ -216,7 +249,9 @@ export default function MembersIndex({
                         {info.getValue() || (
                             <button
                                 type="button"
-                                onClick={() => handleAssignCode(info.row.original.id)}
+                                onClick={() =>
+                                    handleAssignCode(info.row.original.id)
+                                }
                                 className="inline-flex cursor-pointer items-center gap-1 text-[12px] font-semibold text-[#1B84FF] hover:text-[#006AE6]"
                             >
                                 <PlusCircle className="size-3.5" /> Assign ID
@@ -243,10 +278,14 @@ export default function MembersIndex({
                 cell: (info) => (
                     <div>
                         <div className="text-[12.5px] font-medium text-[#071437]">
-                            {info.getValue() || info.row.original.college?.name || 'Not set'}
+                            {info.getValue() ||
+                                info.row.original.college?.name ||
+                                'Not set'}
                         </div>
                         <div className="text-[11px] text-[#99A1B7]">
-                            Cadet No.: {info.row.original.college_cadet_no || 'N/A'} ({info.row.original.intake_year || '1997'})
+                            Cadet No.:{' '}
+                            {info.row.original.college_cadet_no || 'N/A'} (
+                            {info.row.original.intake_year || '1997'})
                         </div>
                     </div>
                 ),
@@ -259,7 +298,9 @@ export default function MembersIndex({
                             {info.getValue() || '—'}
                         </div>
                         <div className="text-[11.5px] text-[#78829D]">
-                            {info.row.original.profile?.organization || info.row.original.profile?.city || '—'}
+                            {info.row.original.profile?.organization ||
+                                info.row.original.profile?.city ||
+                                '—'}
                         </div>
                     </div>
                 ),
@@ -321,15 +362,26 @@ export default function MembersIndex({
                                         <MoreHorizontal className="size-4" />
                                     </button>
                                 </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end" className="w-52 rounded-xl border-[#F1F1F4] !bg-white p-1.5 !text-[#071437] shadow-[0_12px_32px_-8px_rgba(7,20,55,0.16)]">
-                                    <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#071437] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]">
+                                <DropdownMenuContent
+                                    align="end"
+                                    className="w-52 rounded-xl border-[#F1F1F4] !bg-white p-1.5 !text-[#071437] shadow-[0_12px_32px_-8px_rgba(7,20,55,0.16)]"
+                                >
+                                    <DropdownMenuItem
+                                        asChild
+                                        className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#071437] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]"
+                                    >
                                         <Link href={`/admin/members/${m.id}`}>
                                             <Eye className="size-4 text-[#78829D]" />
                                             View Profile
                                         </Link>
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#071437] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]">
-                                        <Link href={`/admin/members/${m.id}/edit`}>
+                                    <DropdownMenuItem
+                                        asChild
+                                        className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#071437] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]"
+                                    >
+                                        <Link
+                                            href={`/admin/members/${m.id}/edit`}
+                                        >
                                             <Pencil className="size-4 text-[#78829D]" />
                                             Edit Member
                                         </Link>
@@ -363,7 +415,9 @@ export default function MembersIndex({
                                         </DropdownMenuItem>
                                     ) : (
                                         <DropdownMenuItem
-                                            onSelect={() => handleReactivate(m.id)}
+                                            onSelect={() =>
+                                                handleReactivate(m.id)
+                                            }
                                             className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#B45309] focus:!bg-[#FFF8DD] focus:!text-[#B45309]"
                                         >
                                             <RotateCcw className="size-4 text-[#B45309]" />
@@ -377,7 +431,7 @@ export default function MembersIndex({
                 },
             }),
         ],
-        [members.from]
+        [members.from],
     );
 
     const table = useReactTable({
@@ -387,7 +441,10 @@ export default function MembersIndex({
     });
 
     return (
-        <AdminLayout title="Member Management" breadcrumbs={[{ title: 'Members' }]}>
+        <AdminLayout
+            title="Member Management"
+            breadcrumbs={[{ title: 'Members' }]}
+        >
             <Head title="Member Management - CCINTAKE 97 Admin" />
 
             <div className="w-full space-y-6">
@@ -398,7 +455,9 @@ export default function MembersIndex({
                             Alumni Member Registry
                         </h1>
                         <p className="mt-1 text-[13px] text-[#78829D]">
-                            Showing {members.from || 0} to {members.to || 0} of {members.total} registered alumni across participating Cadet Colleges.
+                            Showing {members.from || 0} to {members.to || 0} of{' '}
+                            {members.total} registered alumni across
+                            participating Cadet Colleges.
                         </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
@@ -423,7 +482,10 @@ export default function MembersIndex({
                 {/* Filter Toolbar */}
                 <div className="rounded-xl border border-[#F1F1F4] bg-white p-4 shadow-[0_3px_4px_0_rgba(0,0,0,0.03)]">
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-                        <form onSubmit={handleSearchSubmit} className="relative sm:col-span-2">
+                        <form
+                            onSubmit={handleSearchSubmit}
+                            className="relative sm:col-span-2"
+                        >
                             <Search className="absolute top-3 left-3 size-4 text-[#99A1B7]" />
                             <Input
                                 placeholder="Search by name, email, cadet number or ID..."
@@ -445,11 +507,18 @@ export default function MembersIndex({
                                 <SelectValue placeholder="All Cadet Colleges" />
                             </SelectTrigger>
                             <SelectContent className={selectMenuClass}>
-                                <SelectItem value={ALL} className={selectItemClass}>
+                                <SelectItem
+                                    value={ALL}
+                                    className={selectItemClass}
+                                >
                                     All Cadet Colleges
                                 </SelectItem>
                                 {colleges.map((c) => (
-                                    <SelectItem key={c.id} value={String(c.id)} className={selectItemClass}>
+                                    <SelectItem
+                                        key={c.id}
+                                        value={String(c.id)}
+                                        className={selectItemClass}
+                                    >
                                         {c.short_name || c.name}
                                     </SelectItem>
                                 ))}
@@ -468,12 +537,42 @@ export default function MembersIndex({
                                 <SelectValue placeholder="All Membership Status" />
                             </SelectTrigger>
                             <SelectContent className={selectMenuClass}>
-                                <SelectItem value={ALL} className={selectItemClass}>All Membership Status</SelectItem>
-                                <SelectItem value="pending" className={selectItemClass}>Pending</SelectItem>
-                                <SelectItem value="under_review" className={selectItemClass}>Under Review</SelectItem>
-                                <SelectItem value="approved" className={selectItemClass}>Approved</SelectItem>
-                                <SelectItem value="rejected" className={selectItemClass}>Rejected</SelectItem>
-                                <SelectItem value="suspended" className={selectItemClass}>Suspended</SelectItem>
+                                <SelectItem
+                                    value={ALL}
+                                    className={selectItemClass}
+                                >
+                                    All Membership Status
+                                </SelectItem>
+                                <SelectItem
+                                    value="pending"
+                                    className={selectItemClass}
+                                >
+                                    Pending
+                                </SelectItem>
+                                <SelectItem
+                                    value="under_review"
+                                    className={selectItemClass}
+                                >
+                                    Under Review
+                                </SelectItem>
+                                <SelectItem
+                                    value="approved"
+                                    className={selectItemClass}
+                                >
+                                    Approved
+                                </SelectItem>
+                                <SelectItem
+                                    value="rejected"
+                                    className={selectItemClass}
+                                >
+                                    Rejected
+                                </SelectItem>
+                                <SelectItem
+                                    value="suspended"
+                                    className={selectItemClass}
+                                >
+                                    Suspended
+                                </SelectItem>
                             </SelectContent>
                         </Select>
 
@@ -489,11 +588,36 @@ export default function MembersIndex({
                                 <SelectValue placeholder="All Verification Status" />
                             </SelectTrigger>
                             <SelectContent className={selectMenuClass}>
-                                <SelectItem value={ALL} className={selectItemClass}>All Verification Status</SelectItem>
-                                <SelectItem value="unverified" className={selectItemClass}>Unverified</SelectItem>
-                                <SelectItem value="pending" className={selectItemClass}>Pending</SelectItem>
-                                <SelectItem value="verified" className={selectItemClass}>Verified</SelectItem>
-                                <SelectItem value="rejected" className={selectItemClass}>Rejected</SelectItem>
+                                <SelectItem
+                                    value={ALL}
+                                    className={selectItemClass}
+                                >
+                                    All Verification Status
+                                </SelectItem>
+                                <SelectItem
+                                    value="unverified"
+                                    className={selectItemClass}
+                                >
+                                    Unverified
+                                </SelectItem>
+                                <SelectItem
+                                    value="pending"
+                                    className={selectItemClass}
+                                >
+                                    Pending
+                                </SelectItem>
+                                <SelectItem
+                                    value="verified"
+                                    className={selectItemClass}
+                                >
+                                    Verified
+                                </SelectItem>
+                                <SelectItem
+                                    value="rejected"
+                                    className={selectItemClass}
+                                >
+                                    Rejected
+                                </SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
@@ -504,13 +628,19 @@ export default function MembersIndex({
                     <Table>
                         <TableHeader className="bg-[#FCFCFC]">
                             {table.getHeaderGroups().map((headerGroup) => (
-                                <TableRow key={headerGroup.id} className="border-[#F1F1F4] hover:bg-transparent">
+                                <TableRow
+                                    key={headerGroup.id}
+                                    className="border-[#F1F1F4] hover:bg-transparent"
+                                >
                                     {headerGroup.headers.map((header) => (
                                         <TableHead
                                             key={header.id}
                                             className="px-4 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase"
                                         >
-                                            {flexRender(header.column.columnDef.header, header.getContext())}
+                                            {flexRender(
+                                                header.column.columnDef.header,
+                                                header.getContext(),
+                                            )}
                                         </TableHead>
                                     ))}
                                 </TableRow>
@@ -519,16 +649,29 @@ export default function MembersIndex({
                         <TableBody>
                             {table.getRowModel().rows.length === 0 ? (
                                 <TableRow className="hover:bg-transparent">
-                                    <TableCell colSpan={columns.length} className="h-28 text-center text-[13px] text-[#99A1B7]">
-                                        No alumni records found matching the active filters.
+                                    <TableCell
+                                        colSpan={columns.length}
+                                        className="h-28 text-center text-[13px] text-[#99A1B7]"
+                                    >
+                                        No alumni records found matching the
+                                        active filters.
                                     </TableCell>
                                 </TableRow>
                             ) : (
                                 table.getRowModel().rows.map((row) => (
-                                    <TableRow key={row.id} className="border-[#F1F1F4] hover:bg-[#FCFCFC]">
+                                    <TableRow
+                                        key={row.id}
+                                        className="border-[#F1F1F4] hover:bg-[#FCFCFC]"
+                                    >
                                         {row.getVisibleCells().map((cell) => (
-                                            <TableCell key={cell.id} className="px-4 py-3.5">
-                                                {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                            <TableCell
+                                                key={cell.id}
+                                                className="px-4 py-3.5"
+                                            >
+                                                {flexRender(
+                                                    cell.column.columnDef.cell,
+                                                    cell.getContext(),
+                                                )}
                                             </TableCell>
                                         ))}
                                     </TableRow>
@@ -541,12 +684,25 @@ export default function MembersIndex({
                     <div className="flex flex-col items-center justify-between gap-3 border-t border-[#F1F1F4] px-5 py-3.5 text-[12.5px] text-[#78829D] sm:flex-row">
                         <div className="flex flex-wrap items-center gap-3">
                             <span>
-                                Showing <strong className="font-semibold text-[#071437]">{members.from || 0}</strong>–
-                                <strong className="font-semibold text-[#071437]">{members.to || 0}</strong> of{' '}
-                                <strong className="font-semibold text-[#071437]">{members.total}</strong> · Page {members.current_page} of {members.last_page}
+                                Showing{' '}
+                                <strong className="font-semibold text-[#071437]">
+                                    {members.from || 0}
+                                </strong>
+                                –
+                                <strong className="font-semibold text-[#071437]">
+                                    {members.to || 0}
+                                </strong>{' '}
+                                of{' '}
+                                <strong className="font-semibold text-[#071437]">
+                                    {members.total}
+                                </strong>{' '}
+                                · Page {members.current_page} of{' '}
+                                {members.last_page}
                             </span>
                             <div className="flex items-center gap-1.5">
-                                <span className="text-[12px] text-[#78829D]">Rows:</span>
+                                <span className="text-[12px] text-[#78829D]">
+                                    Rows:
+                                </span>
                                 <Select
                                     value={perPage}
                                     onValueChange={(val) => {
@@ -558,11 +714,17 @@ export default function MembersIndex({
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent className={selectMenuClass}>
-                                        {['10', '25', '50', '100'].map((size) => (
-                                            <SelectItem key={size} value={size} className={selectItemClass}>
-                                                {size}
-                                            </SelectItem>
-                                        ))}
+                                        {['10', '25', '50', '100'].map(
+                                            (size) => (
+                                                <SelectItem
+                                                    key={size}
+                                                    value={size}
+                                                    className={selectItemClass}
+                                                >
+                                                    {size}
+                                                </SelectItem>
+                                            ),
+                                        )}
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -574,7 +736,9 @@ export default function MembersIndex({
                                     href={link.url || '#'}
                                     preserveScroll
                                     disabled={!link.url}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                    dangerouslySetInnerHTML={{
+                                        __html: link.label,
+                                    }}
                                     className={`rounded-lg px-2.5 py-1 text-[12px] font-medium transition-colors ${
                                         link.active
                                             ? 'bg-[#1B84FF] font-semibold text-white'
@@ -590,7 +754,13 @@ export default function MembersIndex({
             </div>
 
             {/* Register Member Dialog */}
-            <Dialog open={registerOpen} onOpenChange={(open) => { setRegisterOpen(open); if (!open) registerForm.clearErrors(); }}>
+            <Dialog
+                open={registerOpen}
+                onOpenChange={(open) => {
+                    setRegisterOpen(open);
+                    if (!open) registerForm.clearErrors();
+                }}
+            >
                 <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl border-[#F1F1F4] !bg-white p-0 !text-[#071437] shadow-[0_20px_50px_-12px_rgba(7,20,55,0.18)] sm:max-w-xl">
                     <DialogHeader className="border-b border-[#F1F1F4] px-6 py-5">
                         <DialogTitle className="flex items-center gap-2 text-[16px] font-semibold text-[#071437]">
@@ -598,37 +768,61 @@ export default function MembersIndex({
                             Register New Alumni Member
                         </DialogTitle>
                         <DialogDescription className="mt-1 text-[12.5px] text-[#78829D]">
-                            Create a new alumni member account directly from the admin registry.
+                            Create a new alumni member account directly from the
+                            admin registry.
                         </DialogDescription>
                     </DialogHeader>
-                    <form onSubmit={handleRegisterSubmit} className="space-y-4 px-6 py-5">
+                    <form
+                        onSubmit={handleRegisterSubmit}
+                        className="space-y-4 px-6 py-5"
+                    >
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div className="sm:col-span-2">
                                 <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
-                                    Full Name <span className="text-[#F8285A]">*</span>
+                                    Full Name{' '}
+                                    <span className="text-[#F8285A]">*</span>
                                 </label>
                                 <Input
                                     required
                                     value={registerForm.data.name}
-                                    onChange={(e) => registerForm.setData('name', e.target.value)}
+                                    onChange={(e) =>
+                                        registerForm.setData(
+                                            'name',
+                                            e.target.value,
+                                        )
+                                    }
                                     placeholder="e.g. Tariqul Islam"
                                     className={fieldClass}
                                 />
-                                {registerForm.errors.name && <p className="mt-1 text-[11.5px] text-[#F8285A]">{registerForm.errors.name}</p>}
+                                {registerForm.errors.name && (
+                                    <p className="mt-1 text-[11.5px] text-[#F8285A]">
+                                        {registerForm.errors.name}
+                                    </p>
+                                )}
                             </div>
                             <div>
                                 <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
-                                    Email Address <span className="text-[#F8285A]">*</span>
+                                    Email Address{' '}
+                                    <span className="text-[#F8285A]">*</span>
                                 </label>
                                 <Input
                                     required
                                     type="email"
                                     value={registerForm.data.email}
-                                    onChange={(e) => registerForm.setData('email', e.target.value)}
+                                    onChange={(e) =>
+                                        registerForm.setData(
+                                            'email',
+                                            e.target.value,
+                                        )
+                                    }
                                     placeholder="member@example.com"
                                     className={fieldClass}
                                 />
-                                {registerForm.errors.email && <p className="mt-1 text-[11.5px] text-[#F8285A]">{registerForm.errors.email}</p>}
+                                {registerForm.errors.email && (
+                                    <p className="mt-1 text-[11.5px] text-[#F8285A]">
+                                        {registerForm.errors.email}
+                                    </p>
+                                )}
                             </div>
                             <div>
                                 <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
@@ -637,26 +831,45 @@ export default function MembersIndex({
                                 <Input
                                     type="tel"
                                     value={registerForm.data.phone}
-                                    onChange={(e) => registerForm.setData('phone', e.target.value)}
+                                    onChange={(e) =>
+                                        registerForm.setData(
+                                            'phone',
+                                            e.target.value,
+                                        )
+                                    }
                                     placeholder="+88017..."
                                     className={fieldClass}
                                 />
-                                {registerForm.errors.phone && <p className="mt-1 text-[11.5px] text-[#F8285A]">{registerForm.errors.phone}</p>}
+                                {registerForm.errors.phone && (
+                                    <p className="mt-1 text-[11.5px] text-[#F8285A]">
+                                        {registerForm.errors.phone}
+                                    </p>
+                                )}
                             </div>
                             <div className="sm:col-span-2">
                                 <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
-                                    Initial Password <span className="text-[#F8285A]">*</span>
+                                    Initial Password{' '}
+                                    <span className="text-[#F8285A]">*</span>
                                 </label>
                                 <Input
                                     required
                                     type="password"
                                     minLength={8}
                                     value={registerForm.data.password}
-                                    onChange={(e) => registerForm.setData('password', e.target.value)}
+                                    onChange={(e) =>
+                                        registerForm.setData(
+                                            'password',
+                                            e.target.value,
+                                        )
+                                    }
                                     placeholder="Minimum 8 characters"
                                     className={fieldClass}
                                 />
-                                {registerForm.errors.password && <p className="mt-1 text-[11.5px] text-[#F8285A]">{registerForm.errors.password}</p>}
+                                {registerForm.errors.password && (
+                                    <p className="mt-1 text-[11.5px] text-[#F8285A]">
+                                        {registerForm.errors.password}
+                                    </p>
+                                )}
                             </div>
                             <div>
                                 <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
@@ -664,21 +877,44 @@ export default function MembersIndex({
                                 </label>
                                 <Select
                                     value={registerForm.data.college_id || ALL}
-                                    onValueChange={(val) => registerForm.setData((prev) => ({ ...prev, college_id: val === ALL ? '' : val, house_name: '' }))}
+                                    onValueChange={(val) =>
+                                        registerForm.setData((prev) => ({
+                                            ...prev,
+                                            college_id: val === ALL ? '' : val,
+                                            house_name: '',
+                                        }))
+                                    }
                                 >
-                                    <SelectTrigger className={selectTriggerClass}>
+                                    <SelectTrigger
+                                        className={selectTriggerClass}
+                                    >
                                         <SelectValue placeholder="Select college" />
                                     </SelectTrigger>
                                     <SelectContent className={selectMenuClass}>
-                                        <SelectItem value={ALL} className={selectItemClass}>Not assigned yet</SelectItem>
+                                        <SelectItem
+                                            value={ALL}
+                                            className={selectItemClass}
+                                        >
+                                            Not assigned yet
+                                        </SelectItem>
                                         {colleges.map((c) => (
-                                            <SelectItem key={c.id} value={String(c.id)} className={selectItemClass}>
-                                                {c.short_name ? `${c.short_name} — ${c.name}` : c.name}
+                                            <SelectItem
+                                                key={c.id}
+                                                value={String(c.id)}
+                                                className={selectItemClass}
+                                            >
+                                                {c.short_name
+                                                    ? `${c.short_name} — ${c.name}`
+                                                    : c.name}
                                             </SelectItem>
                                         ))}
                                     </SelectContent>
                                 </Select>
-                                {registerForm.errors.college_id && <p className="mt-1 text-[11.5px] text-[#F8285A]">{registerForm.errors.college_id}</p>}
+                                {registerForm.errors.college_id && (
+                                    <p className="mt-1 text-[11.5px] text-[#F8285A]">
+                                        {registerForm.errors.college_id}
+                                    </p>
+                                )}
                             </div>
                             <div>
                                 <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
@@ -686,11 +922,20 @@ export default function MembersIndex({
                                 </label>
                                 <Input
                                     value={registerForm.data.college_cadet_no}
-                                    onChange={(e) => registerForm.setData('college_cadet_no', e.target.value)}
+                                    onChange={(e) =>
+                                        registerForm.setData(
+                                            'college_cadet_no',
+                                            e.target.value,
+                                        )
+                                    }
                                     placeholder="e.g. 1997-042"
                                     className={fieldClass}
                                 />
-                                {registerForm.errors.college_cadet_no && <p className="mt-1 text-[11.5px] text-[#F8285A]">{registerForm.errors.college_cadet_no}</p>}
+                                {registerForm.errors.college_cadet_no && (
+                                    <p className="mt-1 text-[11.5px] text-[#F8285A]">
+                                        {registerForm.errors.college_cadet_no}
+                                    </p>
+                                )}
                             </div>
                             <div>
                                 <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
@@ -701,10 +946,19 @@ export default function MembersIndex({
                                     min={1950}
                                     max={2035}
                                     value={registerForm.data.intake_year}
-                                    onChange={(e) => registerForm.setData('intake_year', e.target.value)}
+                                    onChange={(e) =>
+                                        registerForm.setData(
+                                            'intake_year',
+                                            e.target.value,
+                                        )
+                                    }
                                     className={fieldClass}
                                 />
-                                {registerForm.errors.intake_year && <p className="mt-1 text-[11.5px] text-[#F8285A]">{registerForm.errors.intake_year}</p>}
+                                {registerForm.errors.intake_year && (
+                                    <p className="mt-1 text-[11.5px] text-[#F8285A]">
+                                        {registerForm.errors.intake_year}
+                                    </p>
+                                )}
                             </div>
                             <div>
                                 <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
@@ -712,28 +966,59 @@ export default function MembersIndex({
                                 </label>
                                 {regHouseOptions.length > 0 ? (
                                     <Select
-                                        value={registerForm.data.house_name || ALL}
-                                        onValueChange={(val) => registerForm.setData('house_name', val === ALL ? '' : val)}
+                                        value={
+                                            registerForm.data.house_name || ALL
+                                        }
+                                        onValueChange={(val) =>
+                                            registerForm.setData(
+                                                'house_name',
+                                                val === ALL ? '' : val,
+                                            )
+                                        }
                                     >
-                                        <SelectTrigger className={selectTriggerClass}>
+                                        <SelectTrigger
+                                            className={selectTriggerClass}
+                                        >
                                             <SelectValue placeholder="Select house" />
                                         </SelectTrigger>
-                                        <SelectContent className={selectMenuClass}>
-                                            <SelectItem value={ALL} className={selectItemClass}>None</SelectItem>
+                                        <SelectContent
+                                            className={selectMenuClass}
+                                        >
+                                            <SelectItem
+                                                value={ALL}
+                                                className={selectItemClass}
+                                            >
+                                                None
+                                            </SelectItem>
                                             {regHouseOptions.map((h) => (
-                                                <SelectItem key={h} value={h} className={selectItemClass}>{h}</SelectItem>
+                                                <SelectItem
+                                                    key={h}
+                                                    value={h}
+                                                    className={selectItemClass}
+                                                >
+                                                    {h}
+                                                </SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
                                 ) : (
                                     <Input
                                         value={registerForm.data.house_name}
-                                        onChange={(e) => registerForm.setData('house_name', e.target.value)}
+                                        onChange={(e) =>
+                                            registerForm.setData(
+                                                'house_name',
+                                                e.target.value,
+                                            )
+                                        }
                                         placeholder="House name"
                                         className={fieldClass}
                                     />
                                 )}
-                                {registerForm.errors.house_name && <p className="mt-1 text-[11.5px] text-[#F8285A]">{registerForm.errors.house_name}</p>}
+                                {registerForm.errors.house_name && (
+                                    <p className="mt-1 text-[11.5px] text-[#F8285A]">
+                                        {registerForm.errors.house_name}
+                                    </p>
+                                )}
                             </div>
                             <div>
                                 <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
@@ -741,14 +1026,31 @@ export default function MembersIndex({
                                 </label>
                                 <Select
                                     value={registerForm.data.membership_status}
-                                    onValueChange={(val) => registerForm.setData('membership_status', val)}
+                                    onValueChange={(val) =>
+                                        registerForm.setData(
+                                            'membership_status',
+                                            val,
+                                        )
+                                    }
                                 >
-                                    <SelectTrigger className={selectTriggerClass}>
+                                    <SelectTrigger
+                                        className={selectTriggerClass}
+                                    >
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent className={selectMenuClass}>
-                                        <SelectItem value="approved" className={selectItemClass}>Approved</SelectItem>
-                                        <SelectItem value="pending" className={selectItemClass}>Pending</SelectItem>
+                                        <SelectItem
+                                            value="approved"
+                                            className={selectItemClass}
+                                        >
+                                            Approved
+                                        </SelectItem>
+                                        <SelectItem
+                                            value="pending"
+                                            className={selectItemClass}
+                                        >
+                                            Pending
+                                        </SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -757,15 +1059,34 @@ export default function MembersIndex({
                                     Verification Status
                                 </label>
                                 <Select
-                                    value={registerForm.data.verification_status}
-                                    onValueChange={(val) => registerForm.setData('verification_status', val)}
+                                    value={
+                                        registerForm.data.verification_status
+                                    }
+                                    onValueChange={(val) =>
+                                        registerForm.setData(
+                                            'verification_status',
+                                            val,
+                                        )
+                                    }
                                 >
-                                    <SelectTrigger className={selectTriggerClass}>
+                                    <SelectTrigger
+                                        className={selectTriggerClass}
+                                    >
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent className={selectMenuClass}>
-                                        <SelectItem value="verified" className={selectItemClass}>Verified</SelectItem>
-                                        <SelectItem value="unverified" className={selectItemClass}>Unverified</SelectItem>
+                                        <SelectItem
+                                            value="verified"
+                                            className={selectItemClass}
+                                        >
+                                            Verified
+                                        </SelectItem>
+                                        <SelectItem
+                                            value="unverified"
+                                            className={selectItemClass}
+                                        >
+                                            Unverified
+                                        </SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -784,7 +1105,9 @@ export default function MembersIndex({
                                 disabled={registerForm.processing}
                                 className="h-9.5 rounded-lg bg-[#1B84FF] px-4 text-[12.5px] font-semibold text-white hover:bg-[#006AE6]"
                             >
-                                {registerForm.processing ? 'Registering...' : 'Register Member'}
+                                {registerForm.processing
+                                    ? 'Registering...'
+                                    : 'Register Member'}
                             </Button>
                         </DialogFooter>
                     </form>
@@ -792,7 +1115,10 @@ export default function MembersIndex({
             </Dialog>
 
             {/* Verification Dialog */}
-            <Dialog open={!!verifyMember} onOpenChange={(open) => !open && setVerifyMember(null)}>
+            <Dialog
+                open={!!verifyMember}
+                onOpenChange={(open) => !open && setVerifyMember(null)}
+            >
                 <DialogContent className="rounded-2xl border-[#F1F1F4] !bg-white p-0 !text-[#071437] shadow-[0_20px_50px_-12px_rgba(7,20,55,0.18)] sm:max-w-lg">
                     <DialogHeader className="border-b border-[#F1F1F4] px-6 py-5">
                         <DialogTitle className="flex items-center gap-2 text-[16px] font-semibold text-[#071437]">
@@ -800,36 +1126,72 @@ export default function MembersIndex({
                             Verify 1997 Cadet Affiliation
                         </DialogTitle>
                         <DialogDescription className="mt-1 text-[12.5px] text-[#78829D]">
-                            Verify authentic membership for <strong className="text-[#071437]">{verifyMember?.user?.name}</strong> ({verifyMember?.college?.name}, Cadet No. {verifyMember?.college_cadet_no}).
+                            Verify authentic membership for{' '}
+                            <strong className="text-[#071437]">
+                                {verifyMember?.user?.name}
+                            </strong>{' '}
+                            ({verifyMember?.college?.name}, Cadet No.{' '}
+                            {verifyMember?.college_cadet_no}).
                         </DialogDescription>
                     </DialogHeader>
-                    <form onSubmit={handleVerifySubmit} className="space-y-4 px-6 py-5">
+                    <form
+                        onSubmit={handleVerifySubmit}
+                        className="space-y-4 px-6 py-5"
+                    >
                         <div>
                             <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
-                                Verification Method <span className="text-[#F8285A]">*</span>
+                                Verification Method{' '}
+                                <span className="text-[#F8285A]">*</span>
                             </label>
-                            <Select value={verifyMethod} onValueChange={setVerifyMethod}>
+                            <Select
+                                value={verifyMethod}
+                                onValueChange={setVerifyMethod}
+                            >
                                 <SelectTrigger className={selectTriggerClass}>
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent className={selectMenuClass}>
-                                    <SelectItem value="committee_manual" className={selectItemClass}>Manual Verification by Committee Member</SelectItem>
-                                    <SelectItem value="college_record" className={selectItemClass}>Cadet College Record / Official Archive Record</SelectItem>
-                                    <SelectItem value="alumni_reference" className={selectItemClass}>Batchmate Alumnus Reference</SelectItem>
-                                    <SelectItem value="document_proof" className={selectItemClass}>Supporting Documentary Proof</SelectItem>
+                                    <SelectItem
+                                        value="committee_manual"
+                                        className={selectItemClass}
+                                    >
+                                        Manual Verification by Committee Member
+                                    </SelectItem>
+                                    <SelectItem
+                                        value="college_record"
+                                        className={selectItemClass}
+                                    >
+                                        Cadet College Record / Official Archive
+                                        Record
+                                    </SelectItem>
+                                    <SelectItem
+                                        value="alumni_reference"
+                                        className={selectItemClass}
+                                    >
+                                        Batchmate Alumnus Reference
+                                    </SelectItem>
+                                    <SelectItem
+                                        value="document_proof"
+                                        className={selectItemClass}
+                                    >
+                                        Supporting Documentary Proof
+                                    </SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
                         <div>
                             <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
-                                Verification Evidence Note <span className="text-[#F8285A]">*</span>
+                                Verification Evidence Note{' '}
+                                <span className="text-[#F8285A]">*</span>
                             </label>
                             <textarea
                                 required
                                 rows={3}
                                 placeholder="State clearly the verified record, committee member reference, or documentary basis..."
                                 value={evidenceNote}
-                                onChange={(e) => setEvidenceNote(e.target.value)}
+                                onChange={(e) =>
+                                    setEvidenceNote(e.target.value)
+                                }
                                 className={`${fieldClass} h-auto py-2.5`}
                             />
                         </div>
@@ -854,7 +1216,10 @@ export default function MembersIndex({
             </Dialog>
 
             {/* Suspension Dialog */}
-            <Dialog open={!!suspendMember} onOpenChange={(open) => !open && setSuspendMember(null)}>
+            <Dialog
+                open={!!suspendMember}
+                onOpenChange={(open) => !open && setSuspendMember(null)}
+            >
                 <DialogContent className="rounded-2xl border-[#F1F1F4] !bg-white p-0 !text-[#071437] shadow-[0_20px_50px_-12px_rgba(7,20,55,0.18)] sm:max-w-lg">
                     <DialogHeader className="border-b border-[#F1F1F4] px-6 py-5">
                         <DialogTitle className="flex items-center gap-2 text-[16px] font-semibold text-[#F8285A]">
@@ -862,20 +1227,31 @@ export default function MembersIndex({
                             Suspend Alumni Account
                         </DialogTitle>
                         <DialogDescription className="mt-1 text-[12.5px] text-[#78829D]">
-                            Suspend account for <strong className="text-[#071437]">{suspendMember?.user?.name}</strong>. The user will lose access to member-only directories and events.
+                            Suspend account for{' '}
+                            <strong className="text-[#071437]">
+                                {suspendMember?.user?.name}
+                            </strong>
+                            . The user will lose access to member-only
+                            directories and events.
                         </DialogDescription>
                     </DialogHeader>
-                    <form onSubmit={handleSuspendSubmit} className="space-y-4 px-6 py-5">
+                    <form
+                        onSubmit={handleSuspendSubmit}
+                        className="space-y-4 px-6 py-5"
+                    >
                         <div>
                             <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
-                                Suspension Reason <span className="text-[#F8285A]">*</span>
+                                Suspension Reason{' '}
+                                <span className="text-[#F8285A]">*</span>
                             </label>
                             <textarea
                                 required
                                 rows={3}
                                 placeholder="Document reason for suspension (e.g. policy violation, identity mismatch)..."
                                 value={suspendReason}
-                                onChange={(e) => setSuspendReason(e.target.value)}
+                                onChange={(e) =>
+                                    setSuspendReason(e.target.value)
+                                }
                                 className={`${fieldClass} h-auto py-2.5`}
                             />
                         </div>

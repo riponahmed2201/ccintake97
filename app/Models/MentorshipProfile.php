@@ -2,14 +2,11 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class MentorshipProfile extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
         'member_id',
         'is_available',
@@ -25,6 +22,7 @@ class MentorshipProfile extends Model
         'consent_given_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<Member, $this> */
     public function member(): BelongsTo
     {
         return $this->belongsTo(Member::class);

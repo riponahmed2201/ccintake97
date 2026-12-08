@@ -37,7 +37,8 @@ export default function DirectoryShow({
         ? `/storage/${member.user.avatar_path.replace(/^\/+/, '')}`
         : null;
 
-    const approvedBusinesses = member.businesses?.filter((b) => b.status === 'approved') ?? [];
+    const approvedBusinesses =
+        member.businesses?.filter((b) => b.status === 'approved') ?? [];
 
     return (
         <MemberLayout
@@ -104,18 +105,21 @@ export default function DirectoryShow({
                         <div className="self-start sm:self-center">
                             {isConnected ? (
                                 <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-[12.5px] font-semibold text-emerald-700">
-                                    <UserCheck className="size-4" /> Connected Peer
+                                    <UserCheck className="size-4" /> Connected
+                                    Peer
                                 </span>
                             ) : connectionStatus === 'pending' ? (
                                 <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2 text-[12.5px] font-semibold text-amber-700">
-                                    <Clock className="size-4" /> Connection Pending
+                                    <Clock className="size-4" /> Connection
+                                    Pending
                                 </span>
                             ) : (
                                 <Button
                                     onClick={handleConnect}
                                     className="h-10 rounded-lg bg-[#1B84FF] px-4 text-[13px] font-semibold text-white hover:bg-[#1B84FF]/90"
                                 >
-                                    <UserPlus className="mr-1.5 size-4" /> Send Connection Request
+                                    <UserPlus className="mr-1.5 size-4" /> Send
+                                    Connection Request
                                 </Button>
                             )}
                         </div>
@@ -136,34 +140,44 @@ export default function DirectoryShow({
                         </div>
                         <div className="divide-y divide-[#F1F1F4] px-6 py-2 text-[13px]">
                             <div className="flex items-center justify-between py-3">
-                                <span className="text-[#78829D]">Cadet College</span>
+                                <span className="text-[#78829D]">
+                                    Cadet College
+                                </span>
                                 <span className="font-semibold text-[#071437]">
                                     {member.college?.name || '—'}
                                 </span>
                             </div>
                             {member.profile?.cadet_name && (
                                 <div className="flex items-center justify-between py-3">
-                                    <span className="text-[#78829D]">Cadet Name</span>
+                                    <span className="text-[#78829D]">
+                                        Cadet Name
+                                    </span>
                                     <span className="font-semibold text-[#071437]">
                                         {member.profile.cadet_name}
                                     </span>
                                 </div>
                             )}
                             <div className="flex items-center justify-between py-3">
-                                <span className="text-[#78829D]">Intake Year</span>
+                                <span className="text-[#78829D]">
+                                    Intake Year
+                                </span>
                                 <span className="font-semibold text-[#071437]">
                                     {member.intake_year || 1997}
                                 </span>
                             </div>
                             <div className="flex items-center justify-between py-3">
-                                <span className="text-[#78829D]">Cadet Number</span>
+                                <span className="text-[#78829D]">
+                                    Cadet Number
+                                </span>
                                 <span className="font-mono font-semibold text-[#071437]">
                                     {member.college_cadet_no || 'N/A'}
                                 </span>
                             </div>
                             {member.profile?.blood_group && (
                                 <div className="flex items-center justify-between py-3">
-                                    <span className="text-[#78829D]">Blood Group</span>
+                                    <span className="text-[#78829D]">
+                                        Blood Group
+                                    </span>
                                     <span className="inline-flex items-center rounded-md border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11.5px] font-bold text-rose-700">
                                         {member.profile.blood_group}
                                     </span>
@@ -184,13 +198,17 @@ export default function DirectoryShow({
                         </div>
                         <div className="divide-y divide-[#F1F1F4] px-6 py-2 text-[13px]">
                             <div className="flex items-center justify-between py-3">
-                                <span className="text-[#78829D]">Designation</span>
+                                <span className="text-[#78829D]">
+                                    Designation
+                                </span>
                                 <span className="font-semibold text-[#071437]">
                                     {member.profile?.designation || '—'}
                                 </span>
                             </div>
                             <div className="flex items-center justify-between py-3">
-                                <span className="text-[#78829D]">Organization</span>
+                                <span className="text-[#78829D]">
+                                    Organization
+                                </span>
                                 <span className="font-semibold text-[#071437]">
                                     {member.profile?.organization || '—'}
                                 </span>
@@ -202,7 +220,9 @@ export default function DirectoryShow({
                                 </span>
                             </div>
                             <div className="flex items-center justify-between py-3">
-                                <span className="text-[#78829D]">City / Country</span>
+                                <span className="text-[#78829D]">
+                                    City / Country
+                                </span>
                                 <span className="inline-flex items-center gap-1 font-semibold text-[#071437]">
                                     <MapPin className="size-3.5 text-[#78829D]" />
                                     {member.profile?.city
@@ -210,28 +230,37 @@ export default function DirectoryShow({
                                         : member.profile?.country_code || '—'}
                                 </span>
                             </div>
-                            {(member.profile?.linkedin_url || member.profile?.website_url) && (
+                            {(member.profile?.linkedin_url ||
+                                member.profile?.website_url) && (
                                 <div className="flex items-center justify-between py-3">
-                                    <span className="text-[#78829D]">Links</span>
+                                    <span className="text-[#78829D]">
+                                        Links
+                                    </span>
                                     <div className="flex items-center gap-3">
                                         {member.profile?.linkedin_url && (
                                             <a
-                                                href={member.profile.linkedin_url}
+                                                href={
+                                                    member.profile.linkedin_url
+                                                }
                                                 target="_blank"
                                                 rel="noreferrer"
                                                 className="inline-flex items-center gap-1 font-semibold text-[#1B84FF] hover:underline"
                                             >
-                                                <Linkedin className="size-3.5" /> LinkedIn
+                                                <Linkedin className="size-3.5" />{' '}
+                                                LinkedIn
                                             </a>
                                         )}
                                         {member.profile?.website_url && (
                                             <a
-                                                href={member.profile.website_url}
+                                                href={
+                                                    member.profile.website_url
+                                                }
                                                 target="_blank"
                                                 rel="noreferrer"
                                                 className="inline-flex items-center gap-1 font-semibold text-[#1B84FF] hover:underline"
                                             >
-                                                <Globe className="size-3.5" /> Website
+                                                <Globe className="size-3.5" />{' '}
+                                                Website
                                             </a>
                                         )}
                                     </div>
@@ -254,7 +283,8 @@ export default function DirectoryShow({
                 )}
 
                 {/* Mentorship & Businesses */}
-                {(member.mentorship_profile?.is_available || approvedBusinesses.length > 0) && (
+                {(member.mentorship_profile?.is_available ||
+                    approvedBusinesses.length > 0) && (
                     <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                         {member.mentorship_profile?.is_available && (
                             <div className="rounded-xl border border-[#F1F1F4] bg-white p-6 shadow-[0_3px_4px_0_rgba(0,0,0,0.03)]">
@@ -264,14 +294,24 @@ export default function DirectoryShow({
                                 </h2>
                                 {member.mentorship_profile.expertise_areas && (
                                     <div className="text-[13px] text-[#4B5675]">
-                                        <span className="font-semibold text-[#071437]">Expertise: </span>
-                                        {member.mentorship_profile.expertise_areas}
+                                        <span className="font-semibold text-[#071437]">
+                                            Expertise:{' '}
+                                        </span>
+                                        {
+                                            member.mentorship_profile
+                                                .expertise_areas
+                                        }
                                     </div>
                                 )}
                                 {member.mentorship_profile.preferred_topics && (
                                     <div className="mt-1.5 text-[13px] text-[#4B5675]">
-                                        <span className="font-semibold text-[#071437]">Topics: </span>
-                                        {member.mentorship_profile.preferred_topics}
+                                        <span className="font-semibold text-[#071437]">
+                                            Topics:{' '}
+                                        </span>
+                                        {
+                                            member.mentorship_profile
+                                                .preferred_topics
+                                        }
                                     </div>
                                 )}
                             </div>

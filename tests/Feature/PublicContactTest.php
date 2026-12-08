@@ -5,9 +5,9 @@ namespace Tests\Feature;
 use App\Mail\ContactInquiryReceived;
 use App\Models\ContactInquiry;
 use App\Models\SystemSetting;
-use Inertia\Testing\AssertableInertia as Assert;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class PublicContactTest extends TestCase

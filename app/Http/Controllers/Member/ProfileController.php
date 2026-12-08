@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Member;
 
 use App\Http\Controllers\Controller;
 use App\Models\College;
+use App\Models\Member;
 use App\Models\MemberPrivacySetting;
 use App\Models\MemberProfile;
 use App\Models\MembershipApplication;
+use App\Models\User;
 use App\Services\SequenceService;
 use App\Support\CadetProfileOptions;
 use Illuminate\Http\RedirectResponse;
@@ -103,7 +105,7 @@ class ProfileController extends Controller
             'photo.max' => 'The photo is larger than 5 MB. Please choose a smaller image.',
         ]);
 
-        $children = collect($validated['children_names'] ?? [])
+        $children = collect($request->array('children_names'))
             ->map(fn ($name) => trim((string) $name))
             ->filter()
             ->values()
@@ -171,14 +173,14 @@ class ProfileController extends Controller
                 'remarks' => $validated['remarks'],
             ];
 
-            $profileData['profile_completion'] = $this->completionScore($user->fresh(), $member->fresh(), $profileData);
+            $profileData['profile_completion'] = $this->completionScore($user->refresh(), $member->refresh(), $profileData);
 
             MemberProfile::updateOrCreate(
                 ['member_id' => $member->id],
                 $profileData
             );
 
-            $this->submitApplicationIfMissing($member->fresh());
+            $this->submitApplicationIfMissing($member->refresh());
         });
 
         return back()->with('success', 'Profile updated successfully.');
@@ -202,8 +204,8 @@ class ProfileController extends Controller
         if ($user->member?->profile) {
             $user->member->profile->update([
                 'profile_completion' => $this->completionScore(
-                    $user->fresh(),
-                    $user->member->fresh(),
+                    $user->refresh(),
+                    $user->member->refresh(),
                     $user->member->profile->toArray()
                 ),
             ]);
@@ -259,7 +261,7 @@ class ProfileController extends Controller
                 'college_cadet_no' => $validated['college_cadet_no'],
             ]);
 
-            $this->submitApplicationIfMissing($member->fresh(), $validated['reference_name'] ?? null, $validated['reference_phone'] ?? null);
+            $this->submitApplicationIfMissing($member->refresh(), $validated['reference_name'] ?? null, $validated['reference_phone'] ?? null);
 
             $profile = $member->profile;
             if ($profile) {
@@ -272,7 +274,7 @@ class ProfileController extends Controller
         return back()->with('success', 'Your cadet college details have been saved and your membership application is submitted for verification.');
     }
 
-    private function submitApplicationIfMissing($member, ?string $referenceName = null, ?string $referencePhone = null): void
+    private function submitApplicationIfMissing(Member $member, ?string $referenceName = null, ?string $referencePhone = null): void
     {
         if (! $member->college_id || ! $member->college_cadet_no) {
             return;
@@ -297,7 +299,7 @@ class ProfileController extends Controller
     /**
      * @param  array<string, mixed>  $profile
      */
-    private function completionScore($user, $member, array $profile): int
+    private function completionScore(User $user, Member $member, array $profile): int
     {
         $score = 10;
         if ($member->college_id) {

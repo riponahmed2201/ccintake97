@@ -25,7 +25,9 @@ function showFlash(flash?: FlashProps) {
 export function useFlashToast(): void {
     useEffect(() => {
         const offFlash = router.on('flash', (event) => {
-            const flash = (event as CustomEvent).detail?.flash as FlashProps | undefined;
+            const flash = (event as CustomEvent).detail?.flash as
+                | FlashProps
+                | undefined;
             showFlash(flash);
         });
 

@@ -4,7 +4,13 @@ import AdminLayout from '@/layouts/admin-layout';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import {
     Dialog,
     DialogContent,
@@ -27,7 +33,14 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Edit2, MoreHorizontal, Plus, Search, Trash2, Upload } from 'lucide-react';
+import {
+    Edit2,
+    MoreHorizontal,
+    Plus,
+    Search,
+    Trash2,
+    Upload,
+} from 'lucide-react';
 import { checkImageSize } from '@/lib/utils';
 
 interface GalleryItem {
@@ -77,14 +90,20 @@ const labelClass = 'mb-1.5 block text-[12.5px] font-semibold text-[#071437]';
 
 export default function GalleryIndex({ items, filters }: GalleryIndexProps) {
     const [searchQuery, setSearchQuery] = useState(filters?.search || '');
-    const [selectedCategory, setSelectedCategory] = useState(filters?.category || '');
-    const [perPage, setPerPage] = useState(filters?.per_page || String(items.per_page || 20));
+    const [selectedCategory, setSelectedCategory] = useState(
+        filters?.category || '',
+    );
+    const [perPage, setPerPage] = useState(
+        filters?.per_page || String(items.per_page || 20),
+    );
 
     const [modalOpen, setModalOpen] = useState(false);
     const [editing, setEditing] = useState<GalleryItem | null>(null);
     const [title, setTitle] = useState('');
     const [placeLabel, setPlaceLabel] = useState('');
-    const [category, setCategory] = useState<'campus_life' | 'reunion' | 'events'>('campus_life');
+    const [category, setCategory] = useState<
+        'campus_life' | 'reunion' | 'events'
+    >('campus_life');
     const [order, setOrder] = useState('0');
     const [active, setActive] = useState(true);
     const [image, setImage] = useState<File | null>(null);
@@ -152,7 +171,13 @@ export default function GalleryIndex({ items, filters }: GalleryIndexProps) {
     };
 
     return (
-        <AdminLayout title="Campus Gallery" breadcrumbs={[{ title: 'Website & CMS' }, { title: 'Campus Gallery' }]}>
+        <AdminLayout
+            title="Campus Gallery"
+            breadcrumbs={[
+                { title: 'Website & CMS' },
+                { title: 'Campus Gallery' },
+            ]}
+        >
             <Head title="Campus Gallery - CCINTAKE 97 Admin" />
 
             <div className="w-full space-y-6">
@@ -162,10 +187,15 @@ export default function GalleryIndex({ items, filters }: GalleryIndexProps) {
                             Campus Life &amp; Photo Gallery
                         </h1>
                         <p className="mt-1 text-[13px] text-[#78829D]">
-                            Upload and organize campus life, athletics, and reunion photos shown on the public website.
+                            Upload and organize campus life, athletics, and
+                            reunion photos shown on the public website.
                         </p>
                     </div>
-                    <Button type="button" onClick={openCreate} className="h-9 cursor-pointer rounded-lg bg-[#1B84FF] px-4 text-[13px] font-semibold text-white hover:bg-[#1B84FF]/90">
+                    <Button
+                        type="button"
+                        onClick={openCreate}
+                        className="h-9 cursor-pointer rounded-lg bg-[#1B84FF] px-4 text-[13px] font-semibold text-white hover:bg-[#1B84FF]/90"
+                    >
                         <Plus className="mr-1.5 size-4" /> Upload Photo
                     </Button>
                 </div>
@@ -196,12 +226,34 @@ export default function GalleryIndex({ items, filters }: GalleryIndexProps) {
                                 applyFilter('category', next);
                             }}
                         >
-                            <SelectTrigger className={selectTriggerClass}><SelectValue placeholder="All Categories" /></SelectTrigger>
+                            <SelectTrigger className={selectTriggerClass}>
+                                <SelectValue placeholder="All Categories" />
+                            </SelectTrigger>
                             <SelectContent className={selectMenuClass}>
-                                <SelectItem value={ALL} className={selectItemClass}>All Categories</SelectItem>
-                                <SelectItem value="campus_life" className={selectItemClass}>Campus Life</SelectItem>
-                                <SelectItem value="reunion" className={selectItemClass}>Reunion</SelectItem>
-                                <SelectItem value="events" className={selectItemClass}>Events</SelectItem>
+                                <SelectItem
+                                    value={ALL}
+                                    className={selectItemClass}
+                                >
+                                    All Categories
+                                </SelectItem>
+                                <SelectItem
+                                    value="campus_life"
+                                    className={selectItemClass}
+                                >
+                                    Campus Life
+                                </SelectItem>
+                                <SelectItem
+                                    value="reunion"
+                                    className={selectItemClass}
+                                >
+                                    Reunion
+                                </SelectItem>
+                                <SelectItem
+                                    value="events"
+                                    className={selectItemClass}
+                                >
+                                    Events
+                                </SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
@@ -213,57 +265,124 @@ export default function GalleryIndex({ items, filters }: GalleryIndexProps) {
                         <Table>
                             <TableHeader className="bg-[#FCFCFC]">
                                 <TableRow className="border-[#F1F1F4] hover:bg-transparent">
-                                    <TableHead className="w-14 px-5 py-3.5 text-[11.5px] font-semibold text-[#78829D] uppercase">SL</TableHead>
-                                    <TableHead className="px-4 py-3.5 text-[11.5px] font-semibold text-[#78829D] uppercase">Photo</TableHead>
-                                    <TableHead className="px-4 py-3.5 text-[11.5px] font-semibold text-[#78829D] uppercase">Title &amp; Place</TableHead>
-                                    <TableHead className="px-4 py-3.5 text-[11.5px] font-semibold text-[#78829D] uppercase">Category</TableHead>
-                                    <TableHead className="px-4 py-3.5 text-[11.5px] font-semibold text-[#78829D] uppercase">Order</TableHead>
-                                    <TableHead className="px-4 py-3.5 text-[11.5px] font-semibold text-[#78829D] uppercase">Status</TableHead>
-                                    <TableHead className="px-5 py-3.5 text-right text-[11.5px] font-semibold text-[#78829D] uppercase">Actions</TableHead>
+                                    <TableHead className="w-14 px-5 py-3.5 text-[11.5px] font-semibold text-[#78829D] uppercase">
+                                        SL
+                                    </TableHead>
+                                    <TableHead className="px-4 py-3.5 text-[11.5px] font-semibold text-[#78829D] uppercase">
+                                        Photo
+                                    </TableHead>
+                                    <TableHead className="px-4 py-3.5 text-[11.5px] font-semibold text-[#78829D] uppercase">
+                                        Title &amp; Place
+                                    </TableHead>
+                                    <TableHead className="px-4 py-3.5 text-[11.5px] font-semibold text-[#78829D] uppercase">
+                                        Category
+                                    </TableHead>
+                                    <TableHead className="px-4 py-3.5 text-[11.5px] font-semibold text-[#78829D] uppercase">
+                                        Order
+                                    </TableHead>
+                                    <TableHead className="px-4 py-3.5 text-[11.5px] font-semibold text-[#78829D] uppercase">
+                                        Status
+                                    </TableHead>
+                                    <TableHead className="px-5 py-3.5 text-right text-[11.5px] font-semibold text-[#78829D] uppercase">
+                                        Actions
+                                    </TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
                                 {items.data.length === 0 ? (
                                     <TableRow className="border-[#F1F1F4] hover:bg-transparent">
-                                        <TableCell colSpan={7} className="h-32 text-center text-[13px] text-[#78829D]">
-                                            No custom gallery photos yet — homepage uses default campus photos until uploaded.
+                                        <TableCell
+                                            colSpan={7}
+                                            className="h-32 text-center text-[13px] text-[#78829D]"
+                                        >
+                                            No custom gallery photos yet —
+                                            homepage uses default campus photos
+                                            until uploaded.
                                         </TableCell>
                                     </TableRow>
                                 ) : (
                                     items.data.map((item, idx) => (
-                                        <TableRow key={item.id} className="border-[#F1F1F4] hover:bg-[#FCFCFC]">
-                                            <TableCell className="px-5 py-3.5 text-[12.5px] text-[#78829D] tabular-nums">{(items.from || 1) + idx}</TableCell>
-                                            <TableCell className="px-4 py-3.5">
-                                                <img src={item.image_url} alt={item.title} className="h-12 w-20 rounded-lg border border-[#F1F1F4] object-cover" />
+                                        <TableRow
+                                            key={item.id}
+                                            className="border-[#F1F1F4] hover:bg-[#FCFCFC]"
+                                        >
+                                            <TableCell className="px-5 py-3.5 text-[12.5px] text-[#78829D] tabular-nums">
+                                                {(items.from || 1) + idx}
                                             </TableCell>
                                             <TableCell className="px-4 py-3.5">
-                                                <div className="text-[13px] font-semibold text-[#071437]">{item.title}</div>
-                                                {item.place_label && <div className="text-[11.5px] text-[#78829D]">{item.place_label}</div>}
+                                                <img
+                                                    src={item.image_url}
+                                                    alt={item.title}
+                                                    className="h-12 w-20 rounded-lg border border-[#F1F1F4] object-cover"
+                                                />
+                                            </TableCell>
+                                            <TableCell className="px-4 py-3.5">
+                                                <div className="text-[13px] font-semibold text-[#071437]">
+                                                    {item.title}
+                                                </div>
+                                                {item.place_label && (
+                                                    <div className="text-[11.5px] text-[#78829D]">
+                                                        {item.place_label}
+                                                    </div>
+                                                )}
                                             </TableCell>
                                             <TableCell className="px-4 py-3.5 text-[12.5px] font-medium text-[#4B5675] capitalize">
-                                                {item.category.replace('_', ' ')}
+                                                {item.category.replace(
+                                                    '_',
+                                                    ' ',
+                                                )}
                                             </TableCell>
-                                            <TableCell className="px-4 py-3.5 text-[13px] font-semibold text-[#071437] tabular-nums">{item.display_order}</TableCell>
+                                            <TableCell className="px-4 py-3.5 text-[13px] font-semibold text-[#071437] tabular-nums">
+                                                {item.display_order}
+                                            </TableCell>
                                             <TableCell className="px-4 py-3.5">
-                                                <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${item.is_active ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-slate-50 text-slate-600'}`}>
-                                                    {item.is_active ? 'Active' : 'Hidden'}
+                                                <span
+                                                    className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${item.is_active ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-slate-50 text-slate-600'}`}
+                                                >
+                                                    {item.is_active
+                                                        ? 'Active'
+                                                        : 'Hidden'}
                                                 </span>
                                             </TableCell>
                                             <TableCell className="px-5 py-3.5 text-right">
                                                 <div className="flex justify-end">
                                                     <DropdownMenu modal={false}>
-                                                        <DropdownMenuTrigger asChild>
-                                                            <button type="button" className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-[#78829D] hover:bg-[#F9F9F9] hover:text-[#071437]">
+                                                        <DropdownMenuTrigger
+                                                            asChild
+                                                        >
+                                                            <button
+                                                                type="button"
+                                                                className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-[#78829D] hover:bg-[#F9F9F9] hover:text-[#071437]"
+                                                            >
                                                                 <MoreHorizontal className="size-4" />
                                                             </button>
                                                         </DropdownMenuTrigger>
-                                                        <DropdownMenuContent align="end" className="w-44 rounded-xl border-[#F1F1F4] !bg-white p-1.5 !text-[#071437] shadow-[0_12px_32px_-8px_rgba(7,20,55,0.16)]">
-                                                            <DropdownMenuItem onSelect={() => openEdit(item)} className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]">
-                                                                <Edit2 className="size-4 text-[#78829D]" /> Edit Photo
+                                                        <DropdownMenuContent
+                                                            align="end"
+                                                            className="w-44 rounded-xl border-[#F1F1F4] !bg-white p-1.5 !text-[#071437] shadow-[0_12px_32px_-8px_rgba(7,20,55,0.16)]"
+                                                        >
+                                                            <DropdownMenuItem
+                                                                onSelect={() =>
+                                                                    openEdit(
+                                                                        item,
+                                                                    )
+                                                                }
+                                                                className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]"
+                                                            >
+                                                                <Edit2 className="size-4 text-[#78829D]" />{' '}
+                                                                Edit Photo
                                                             </DropdownMenuItem>
                                                             <DropdownMenuSeparator className="my-1 bg-[#F1F1F4]" />
-                                                            <DropdownMenuItem onSelect={() => handleDelete(item)} className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#F8285A] focus:!bg-[#FFEEF3] focus:!text-[#F8285A]">
-                                                                <Trash2 className="size-4 text-[#F8285A]" /> Delete
+                                                            <DropdownMenuItem
+                                                                onSelect={() =>
+                                                                    handleDelete(
+                                                                        item,
+                                                                    )
+                                                                }
+                                                                className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#F8285A] focus:!bg-[#FFEEF3] focus:!text-[#F8285A]"
+                                                            >
+                                                                <Trash2 className="size-4 text-[#F8285A]" />{' '}
+                                                                Delete
                                                             </DropdownMenuItem>
                                                         </DropdownMenuContent>
                                                     </DropdownMenu>
@@ -279,17 +398,43 @@ export default function GalleryIndex({ items, filters }: GalleryIndexProps) {
                     <div className="flex flex-col items-center justify-between gap-3 border-t border-[#F1F1F4] px-5 py-3.5 text-[12.5px] text-[#78829D] sm:flex-row">
                         <div className="flex flex-wrap items-center gap-3">
                             <span>
-                                Showing <strong className="font-semibold text-[#071437]">{items.from || 0}</strong>–
-                                <strong className="font-semibold text-[#071437]">{items.to || 0}</strong> of{' '}
-                                <strong className="font-semibold text-[#071437]">{items.total}</strong> · Page {items.current_page} of {items.last_page}
+                                Showing{' '}
+                                <strong className="font-semibold text-[#071437]">
+                                    {items.from || 0}
+                                </strong>
+                                –
+                                <strong className="font-semibold text-[#071437]">
+                                    {items.to || 0}
+                                </strong>{' '}
+                                of{' '}
+                                <strong className="font-semibold text-[#071437]">
+                                    {items.total}
+                                </strong>{' '}
+                                · Page {items.current_page} of {items.last_page}
                             </span>
                             <div className="flex items-center gap-1.5">
-                                <span className="text-[12px] text-[#78829D]">Rows:</span>
-                                <Select value={perPage} onValueChange={(val) => { setPerPage(val); applyFilter('per_page', val); }}>
-                                    <SelectTrigger className="!h-8 w-[72px] cursor-pointer rounded-md !border-[#DBDFE9] !bg-[#FCFCFC] px-2.5 text-[12px] font-medium !text-[#071437] !shadow-none"><SelectValue /></SelectTrigger>
+                                <span className="text-[12px] text-[#78829D]">
+                                    Rows:
+                                </span>
+                                <Select
+                                    value={perPage}
+                                    onValueChange={(val) => {
+                                        setPerPage(val);
+                                        applyFilter('per_page', val);
+                                    }}
+                                >
+                                    <SelectTrigger className="!h-8 w-[72px] cursor-pointer rounded-md !border-[#DBDFE9] !bg-[#FCFCFC] px-2.5 text-[12px] font-medium !text-[#071437] !shadow-none">
+                                        <SelectValue />
+                                    </SelectTrigger>
                                     <SelectContent className={selectMenuClass}>
                                         {['10', '20', '50', '100'].map((s) => (
-                                            <SelectItem key={s} value={s} className={selectItemClass}>{s}</SelectItem>
+                                            <SelectItem
+                                                key={s}
+                                                value={s}
+                                                className={selectItemClass}
+                                            >
+                                                {s}
+                                            </SelectItem>
                                         ))}
                                     </SelectContent>
                                 </Select>
@@ -302,9 +447,15 @@ export default function GalleryIndex({ items, filters }: GalleryIndexProps) {
                                     href={link.url || '#'}
                                     preserveScroll
                                     disabled={!link.url}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                    dangerouslySetInnerHTML={{
+                                        __html: link.label,
+                                    }}
                                     className={`rounded-lg px-2.5 py-1 text-[12px] font-medium transition-colors ${
-                                        link.active ? 'bg-[#1B84FF] font-semibold text-white' : link.url ? 'text-[#4B5675] hover:bg-[#F1F6FF] hover:text-[#1B84FF]' : 'pointer-events-none text-[#DBDFE9]'
+                                        link.active
+                                            ? 'bg-[#1B84FF] font-semibold text-white'
+                                            : link.url
+                                              ? 'text-[#4B5675] hover:bg-[#F1F6FF] hover:text-[#1B84FF]'
+                                              : 'pointer-events-none text-[#DBDFE9]'
                                     }`}
                                 />
                             ))}
@@ -313,59 +464,158 @@ export default function GalleryIndex({ items, filters }: GalleryIndexProps) {
                 </div>
             </div>
 
-            <Dialog open={modalOpen} onOpenChange={(open) => !open && setModalOpen(false)}>
+            <Dialog
+                open={modalOpen}
+                onOpenChange={(open) => !open && setModalOpen(false)}
+            >
                 <DialogContent className="flex max-h-[88vh] flex-col gap-0 overflow-hidden rounded-2xl border-[#F1F1F4] !bg-white p-0 !text-[#071437] shadow-[0_20px_50px_-12px_rgba(7,20,55,0.18)] sm:max-w-lg">
                     <DialogHeader className="shrink-0 border-b border-[#F1F1F4] bg-[#FCFCFC] px-6 py-5">
                         <DialogTitle className="text-[16px] font-bold text-[#071437]">
-                            {editing ? 'Edit Gallery Photo' : 'Upload Gallery Photo'}
+                            {editing
+                                ? 'Edit Gallery Photo'
+                                : 'Upload Gallery Photo'}
                         </DialogTitle>
                     </DialogHeader>
-                    <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+                    <form
+                        onSubmit={handleSubmit}
+                        className="flex min-h-0 flex-1 flex-col"
+                    >
                         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-6 py-5">
                             <div>
-                                <label className={labelClass}>Photo Title</label>
-                                <Input className={fieldClass} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Inter-house athletics" required />
+                                <label className={labelClass}>
+                                    Photo Title
+                                </label>
+                                <Input
+                                    className={fieldClass}
+                                    value={title}
+                                    onChange={(e) => setTitle(e.target.value)}
+                                    placeholder="e.g. Inter-house athletics"
+                                    required
+                                />
                             </div>
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label className={labelClass}>Place / College (Optional)</label>
-                                    <Input className={fieldClass} value={placeLabel} onChange={(e) => setPlaceLabel(e.target.value)} placeholder="e.g. RCC" />
+                                    <label className={labelClass}>
+                                        Place / College (Optional)
+                                    </label>
+                                    <Input
+                                        className={fieldClass}
+                                        value={placeLabel}
+                                        onChange={(e) =>
+                                            setPlaceLabel(e.target.value)
+                                        }
+                                        placeholder="e.g. RCC"
+                                    />
                                 </div>
                                 <div>
-                                    <label className={labelClass}>Display Order</label>
-                                    <Input type="number" className={fieldClass} value={order} onChange={(e) => setOrder(e.target.value)} min={0} required />
+                                    <label className={labelClass}>
+                                        Display Order
+                                    </label>
+                                    <Input
+                                        type="number"
+                                        className={fieldClass}
+                                        value={order}
+                                        onChange={(e) =>
+                                            setOrder(e.target.value)
+                                        }
+                                        min={0}
+                                        required
+                                    />
                                 </div>
                             </div>
                             <div>
                                 <label className={labelClass}>Category</label>
-                                <Select value={category} onValueChange={(v) => setCategory(v as typeof category)}>
-                                    <SelectTrigger className={selectTriggerClass}><SelectValue /></SelectTrigger>
+                                <Select
+                                    value={category}
+                                    onValueChange={(v) =>
+                                        setCategory(v as typeof category)
+                                    }
+                                >
+                                    <SelectTrigger
+                                        className={selectTriggerClass}
+                                    >
+                                        <SelectValue />
+                                    </SelectTrigger>
                                     <SelectContent className={selectMenuClass}>
-                                        <SelectItem value="campus_life" className={selectItemClass}>Campus Life</SelectItem>
-                                        <SelectItem value="reunion" className={selectItemClass}>Reunion</SelectItem>
-                                        <SelectItem value="events" className={selectItemClass}>Events</SelectItem>
+                                        <SelectItem
+                                            value="campus_life"
+                                            className={selectItemClass}
+                                        >
+                                            Campus Life
+                                        </SelectItem>
+                                        <SelectItem
+                                            value="reunion"
+                                            className={selectItemClass}
+                                        >
+                                            Reunion
+                                        </SelectItem>
+                                        <SelectItem
+                                            value="events"
+                                            className={selectItemClass}
+                                        >
+                                            Events
+                                        </SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
                             <div>
-                                <label className={labelClass}>{editing ? 'Replace Photo (Optional)' : 'Photo File'}</label>
+                                <label className={labelClass}>
+                                    {editing
+                                        ? 'Replace Photo (Optional)'
+                                        : 'Photo File'}
+                                </label>
                                 <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#DBDFE9] bg-[#FCFCFC] p-4 text-[12.5px] font-medium text-[#4B5675] hover:border-[#1B84FF] hover:text-[#1B84FF]">
                                     <Upload className="size-4" />
-                                    <span>{image ? image.name : 'Choose image file (max 5MB)'}</span>
-                                    <input type="file" accept="image/*" className="hidden" onChange={(e) => setImage(checkImageSize(e.target.files?.[0]))} required={!editing} />
+                                    <span>
+                                        {image
+                                            ? image.name
+                                            : 'Choose image file (max 5MB)'}
+                                    </span>
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        className="hidden"
+                                        onChange={(e) =>
+                                            setImage(
+                                                checkImageSize(
+                                                    e.target.files?.[0],
+                                                ),
+                                            )
+                                        }
+                                        required={!editing}
+                                    />
                                 </label>
                             </div>
                             <label className="flex cursor-pointer items-center gap-2.5 text-[13px] font-semibold text-[#071437]">
-                                <Checkbox checked={active} onCheckedChange={(c) => setActive(c === true)} className="size-4.5 rounded-[5px] !border-[#DBDFE9] !bg-white data-[state=checked]:!border-[#1B84FF] data-[state=checked]:!bg-[#1B84FF] data-[state=checked]:!text-white" />
+                                <Checkbox
+                                    checked={active}
+                                    onCheckedChange={(c) =>
+                                        setActive(c === true)
+                                    }
+                                    className="size-4.5 rounded-[5px] !border-[#DBDFE9] !bg-white data-[state=checked]:!border-[#1B84FF] data-[state=checked]:!bg-[#1B84FF] data-[state=checked]:!text-white"
+                                />
                                 Active on public website
                             </label>
                         </div>
                         <DialogFooter className="shrink-0 gap-2 border-t border-[#F1F1F4] bg-[#FCFCFC] px-6 py-4">
-                            <Button type="button" variant="outline" onClick={() => setModalOpen(false)} className="h-9 cursor-pointer rounded-lg !border-[#DBDFE9] !bg-white px-4 text-[13px] font-semibold !text-[#4B5675]">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setModalOpen(false)}
+                                className="h-9 cursor-pointer rounded-lg !border-[#DBDFE9] !bg-white px-4 text-[13px] font-semibold !text-[#4B5675]"
+                            >
                                 Cancel
                             </Button>
-                            <Button type="submit" disabled={saving} className="h-9 cursor-pointer rounded-lg bg-[#1B84FF] px-4 text-[13px] font-semibold text-white hover:bg-[#1B84FF]/90">
-                                {saving ? 'Saving...' : editing ? 'Save Photo' : 'Upload Photo'}
+                            <Button
+                                type="submit"
+                                disabled={saving}
+                                className="h-9 cursor-pointer rounded-lg bg-[#1B84FF] px-4 text-[13px] font-semibold text-white hover:bg-[#1B84FF]/90"
+                            >
+                                {saving
+                                    ? 'Saving...'
+                                    : editing
+                                      ? 'Save Photo'
+                                      : 'Upload Photo'}
                             </Button>
                         </DialogFooter>
                     </form>

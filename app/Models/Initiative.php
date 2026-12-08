@@ -2,15 +2,12 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Initiative extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
         'title',
         'slug',
@@ -35,11 +32,13 @@ class Initiative extends Model
         'documents' => 'array',
     ];
 
+    /** @return BelongsTo<Member, $this> */
     public function coordinator(): BelongsTo
     {
         return $this->belongsTo(Member::class, 'coordinator_member_id');
     }
 
+    /** @return HasMany<InitiativeParticipant, $this> */
     public function participants(): HasMany
     {
         return $this->hasMany(InitiativeParticipant::class);

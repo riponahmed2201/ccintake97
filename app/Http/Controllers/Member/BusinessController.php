@@ -36,7 +36,9 @@ class BusinessController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $member = $request->user()->member;
-        if (! $member) abort(403);
+        if (! $member) {
+            abort(403);
+        }
 
         $validated = $request->validate([
             'category_id' => 'required|exists:business_categories,id',
@@ -50,7 +52,7 @@ class BusinessController extends Controller
             'services' => 'nullable|array',
         ]);
 
-        $validated['slug'] = Str::slug($validated['name']) . '-' . Str::random(4);
+        $validated['slug'] = Str::slug($validated['name']).'-'.Str::random(4);
         $validated['owner_member_id'] = $member->id;
         $validated['status'] = 'pending';
 

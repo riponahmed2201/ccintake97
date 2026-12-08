@@ -41,14 +41,15 @@ class DevSampleDataSeeder extends Seeder
 {
     private function installAsset(string $sourceRelative, string $targetRelative): ?string
     {
-        $source = database_path('seeders/assets/' . ltrim($sourceRelative, '/'));
+        $source = database_path('seeders/assets/'.ltrim($sourceRelative, '/'));
         if (! is_file($source)) {
             return null;
         }
 
         $disk = Storage::disk('public');
-        if (! $disk->exists($targetRelative)) {
-            $disk->put($targetRelative, file_get_contents($source));
+        $contents = file_get_contents($source);
+        if ($contents !== false && ! $disk->exists($targetRelative)) {
+            $disk->put($targetRelative, $contents);
         }
 
         return $targetRelative;
@@ -564,7 +565,7 @@ class DevSampleDataSeeder extends Seeder
             [
                 'status' => 'confirmed',
                 'guest_count' => 1,
-                'qr_token' => sha1('reunion-alpha-' . $memberAlpha->id),
+                'qr_token' => sha1('reunion-alpha-'.$memberAlpha->id),
             ]
         );
         EventGuest::updateOrCreate(
@@ -577,7 +578,7 @@ class DevSampleDataSeeder extends Seeder
             [
                 'status' => 'confirmed',
                 'guest_count' => 0,
-                'qr_token' => sha1('reunion-zahid-' . $memberZahid->id),
+                'qr_token' => sha1('reunion-zahid-'.$memberZahid->id),
             ]
         );
 
@@ -586,7 +587,7 @@ class DevSampleDataSeeder extends Seeder
             [
                 'status' => 'attended',
                 'guest_count' => 0,
-                'qr_token' => sha1('golf-alpha-' . $memberAlpha->id),
+                'qr_token' => sha1('golf-alpha-'.$memberAlpha->id),
                 'checked_in_at' => now()->subHours(2),
             ]
         );

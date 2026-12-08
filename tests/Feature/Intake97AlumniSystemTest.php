@@ -2,12 +2,10 @@
 
 namespace Tests\Feature;
 
-use App\Models\AuditLog;
 use App\Models\College;
 use App\Models\Event;
 use App\Models\EventCategory;
 use App\Models\EventRegistration;
-use App\Models\Industry;
 use App\Models\Member;
 use App\Models\MemberPrivacySetting;
 use App\Models\MemberProfile;
@@ -15,7 +13,6 @@ use App\Models\MembershipApplication;
 use App\Models\User;
 use Database\Seeders\ReferenceDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class Intake97AlumniSystemTest extends TestCase

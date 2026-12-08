@@ -19,10 +19,20 @@ type PrimaryCtaProps = {
     className?: string;
 } & (
     | ({ as?: 'button' } & ComponentPropsWithoutRef<'button'>)
-    | ({ as: 'link'; href: string } & Omit<ComponentPropsWithoutRef<typeof Link>, 'href'>)
+    | ({ as: 'link'; href: string } & Omit<
+          ComponentPropsWithoutRef<typeof Link>,
+          'href'
+      >)
 );
 
-export function PrimaryCta({ children, variant = 'navy', icon = true, className = '', as = 'link', ...rest }: PrimaryCtaProps) {
+export function PrimaryCta({
+    children,
+    variant = 'navy',
+    icon = true,
+    className = '',
+    as = 'link',
+    ...rest
+}: PrimaryCtaProps) {
     const cls = `${primaryBase} ${variants[variant]} ${className}`;
     const inner = (
         <>
@@ -41,7 +51,8 @@ export function PrimaryCta({ children, variant = 'navy', icon = true, className 
     );
 
     if (as === 'button') {
-        const { type, ...buttonRest } = rest as ComponentPropsWithoutRef<'button'>;
+        const { type, ...buttonRest } =
+            rest as ComponentPropsWithoutRef<'button'>;
         return (
             <button type={type ?? 'button'} className={cls} {...buttonRest}>
                 {inner}
@@ -49,7 +60,10 @@ export function PrimaryCta({ children, variant = 'navy', icon = true, className 
         );
     }
 
-    const { href, ...linkRest } = rest as { href: string } & Omit<ComponentPropsWithoutRef<typeof Link>, 'href'>;
+    const { href, ...linkRest } = rest as { href: string } & Omit<
+        ComponentPropsWithoutRef<typeof Link>,
+        'href'
+    >;
     return (
         <Link href={href} className={cls} {...linkRest}>
             {inner}
@@ -57,10 +71,20 @@ export function PrimaryCta({ children, variant = 'navy', icon = true, className 
     );
 }
 
-export function SecondaryCta({ onClick, children }: { onClick?: () => void; children: ReactNode }) {
+export function SecondaryCta({
+    onClick,
+    children,
+}: {
+    onClick?: () => void;
+    children: ReactNode;
+}) {
     if (onClick) {
         return (
-            <button type="button" onClick={onClick} className="group inline-flex items-center gap-2 text-sm font-medium text-brand-cream-text">
+            <button
+                type="button"
+                onClick={onClick}
+                className="group inline-flex items-center gap-2 text-sm font-medium text-brand-cream-text"
+            >
                 <span className="relative pb-1 after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:bg-brand-cream-text after:transition-transform after:duration-500 group-hover:after:scale-x-50">
                     {children}
                 </span>

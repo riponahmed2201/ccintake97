@@ -2,7 +2,8 @@
  * Shared spacing for the public landing (1440px content grid, 76px header).
  * Use these tokens so section padding and horizontal gutters stay consistent.
  */
-export const LANDING_CONTAINER = 'mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-10';
+export const LANDING_CONTAINER =
+    'mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-10';
 
 export const LANDING_SECTION = 'scroll-mt-20 py-20 sm:py-24 lg:py-28';
 
@@ -20,7 +21,8 @@ export const LANDING_GRID_GAP = 'gap-12 lg:gap-16';
 export const LANDING_SUBSECTION = 'mt-16 lg:mt-20';
 
 /** Hero: comfortable top and bottom breathing room below sticky header. */
-export const LANDING_HERO_INNER = 'pt-16 pb-20 sm:pt-20 sm:pb-24 lg:pt-24 lg:pb-28';
+export const LANDING_HERO_INNER =
+    'pt-16 pb-20 sm:pt-20 sm:pb-24 lg:pt-24 lg:pb-28';
 
 /** Horizontal scroll track — snap, hide scrollbar, use with LANDING_BLEED. */
 export const LANDING_SCROLL_TRACK =

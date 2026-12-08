@@ -3,7 +3,13 @@ import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '@/layouts/admin-layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import {
     Dialog,
     DialogContent,
@@ -27,7 +33,15 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { CheckCircle2, Edit2, MoreHorizontal, Newspaper, Plus, Search, Trash2 } from 'lucide-react';
+import {
+    CheckCircle2,
+    Edit2,
+    MoreHorizontal,
+    Newspaper,
+    Plus,
+    Search,
+    Trash2,
+} from 'lucide-react';
 import type { Article, ArticleCategory } from '@/types';
 
 interface ArticlesIndexProps {
@@ -65,17 +79,28 @@ const selectItemClass =
     'cursor-pointer rounded-lg py-2 pr-8 pl-2.5 text-[13px] text-[#071437] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF] dark:text-[#071437]';
 
 const statusPill = (status: string) => {
-    if (status === 'published') return 'border border-emerald-200 bg-emerald-50 text-emerald-700';
-    if (status === 'pending_review') return 'border border-amber-200 bg-amber-50 text-amber-700';
-    if (status === 'approved') return 'border border-blue-200 bg-blue-50 text-blue-700';
+    if (status === 'published')
+        return 'border border-emerald-200 bg-emerald-50 text-emerald-700';
+    if (status === 'pending_review')
+        return 'border border-amber-200 bg-amber-50 text-amber-700';
+    if (status === 'approved')
+        return 'border border-blue-200 bg-blue-50 text-blue-700';
     return 'border border-[#E5E7EB] bg-[#F9FAFB] text-[#78829D]';
 };
 
-export default function ArticlesIndex({ articles, categories = [], filters }: ArticlesIndexProps) {
+export default function ArticlesIndex({
+    articles,
+    categories = [],
+    filters,
+}: ArticlesIndexProps) {
     const [search, setSearch] = useState(filters?.search || '');
     const [selectedStatus, setSelectedStatus] = useState(filters?.status || '');
-    const [selectedCategory, setSelectedCategory] = useState(filters?.category_id || '');
-    const [perPage, setPerPage] = useState(filters?.per_page || String(articles.per_page || 10));
+    const [selectedCategory, setSelectedCategory] = useState(
+        filters?.category_id || '',
+    );
+    const [perPage, setPerPage] = useState(
+        filters?.per_page || String(articles.per_page || 10),
+    );
     const [deleteTarget, setDeleteTarget] = useState<Article | null>(null);
 
     const applyFilter = (key: string, val: string) => {
@@ -86,11 +111,18 @@ export default function ArticlesIndex({ articles, categories = [], filters }: Ar
             per_page: perPage,
             [key]: val,
         };
-        router.get('/admin/articles', query, { preserveState: true, replace: true });
+        router.get('/admin/articles', query, {
+            preserveState: true,
+            replace: true,
+        });
     };
 
     const handlePublish = (id: number) => {
-        router.post(`/admin/articles/${id}/publish`, {}, { preserveScroll: true });
+        router.post(
+            `/admin/articles/${id}/publish`,
+            {},
+            { preserveScroll: true },
+        );
     };
 
     const confirmDelete = () => {
@@ -115,7 +147,8 @@ export default function ArticlesIndex({ articles, categories = [], filters }: Ar
                             Association News & Announcements
                         </h1>
                         <p className="mt-1 text-[13px] text-[#78829D]">
-                            Publish official notices, alumni achievements, and association news.
+                            Publish official notices, alumni achievements, and
+                            association news.
                         </p>
                     </div>
                     <Link
@@ -157,9 +190,18 @@ export default function ArticlesIndex({ articles, categories = [], filters }: Ar
                                 <SelectValue placeholder="All Categories" />
                             </SelectTrigger>
                             <SelectContent className={selectMenuClass}>
-                                <SelectItem value={ALL} className={selectItemClass}>All Categories</SelectItem>
+                                <SelectItem
+                                    value={ALL}
+                                    className={selectItemClass}
+                                >
+                                    All Categories
+                                </SelectItem>
                                 {categories.map((cat) => (
-                                    <SelectItem key={cat.id} value={String(cat.id)} className={selectItemClass}>
+                                    <SelectItem
+                                        key={cat.id}
+                                        value={String(cat.id)}
+                                        className={selectItemClass}
+                                    >
                                         {cat.name}
                                     </SelectItem>
                                 ))}
@@ -177,12 +219,42 @@ export default function ArticlesIndex({ articles, categories = [], filters }: Ar
                                 <SelectValue placeholder="All Statuses" />
                             </SelectTrigger>
                             <SelectContent className={selectMenuClass}>
-                                <SelectItem value={ALL} className={selectItemClass}>All Statuses</SelectItem>
-                                <SelectItem value="published" className={selectItemClass}>Published</SelectItem>
-                                <SelectItem value="approved" className={selectItemClass}>Approved</SelectItem>
-                                <SelectItem value="pending_review" className={selectItemClass}>Pending Review</SelectItem>
-                                <SelectItem value="draft" className={selectItemClass}>Draft</SelectItem>
-                                <SelectItem value="archived" className={selectItemClass}>Archived</SelectItem>
+                                <SelectItem
+                                    value={ALL}
+                                    className={selectItemClass}
+                                >
+                                    All Statuses
+                                </SelectItem>
+                                <SelectItem
+                                    value="published"
+                                    className={selectItemClass}
+                                >
+                                    Published
+                                </SelectItem>
+                                <SelectItem
+                                    value="approved"
+                                    className={selectItemClass}
+                                >
+                                    Approved
+                                </SelectItem>
+                                <SelectItem
+                                    value="pending_review"
+                                    className={selectItemClass}
+                                >
+                                    Pending Review
+                                </SelectItem>
+                                <SelectItem
+                                    value="draft"
+                                    className={selectItemClass}
+                                >
+                                    Draft
+                                </SelectItem>
+                                <SelectItem
+                                    value="archived"
+                                    className={selectItemClass}
+                                >
+                                    Archived
+                                </SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
@@ -219,8 +291,12 @@ export default function ArticlesIndex({ articles, categories = [], filters }: Ar
                             <TableBody>
                                 {articles.data.length === 0 ? (
                                     <TableRow className="border-[#F1F1F4] hover:bg-transparent">
-                                        <TableCell colSpan={7} className="h-32 text-center text-[13px] text-[#78829D]">
-                                            No articles found. Click "Compose Article" to draft one.
+                                        <TableCell
+                                            colSpan={7}
+                                            className="h-32 text-center text-[13px] text-[#78829D]"
+                                        >
+                                            No articles found. Click "Compose
+                                            Article" to draft one.
                                         </TableCell>
                                     </TableRow>
                                 ) : (
@@ -251,24 +327,32 @@ export default function ArticlesIndex({ articles, categories = [], filters }: Ar
                                                 {art.category?.name}
                                             </TableCell>
                                             <TableCell className="px-4 py-3.5 text-[13px] text-[#4B5675]">
-                                                {art.author?.name || 'Editorial Staff'}
+                                                {art.author?.name ||
+                                                    'Editorial Staff'}
                                             </TableCell>
                                             <TableCell className="px-4 py-3.5">
                                                 <span
                                                     className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${statusPill(art.status)}`}
                                                 >
-                                                    {art.status.replace('_', ' ')}
+                                                    {art.status.replace(
+                                                        '_',
+                                                        ' ',
+                                                    )}
                                                 </span>
                                             </TableCell>
                                             <TableCell className="px-4 py-3.5 text-[13px] text-[#78829D]">
                                                 {art.published_at
-                                                    ? new Date(art.published_at).toLocaleDateString()
+                                                    ? new Date(
+                                                          art.published_at,
+                                                      ).toLocaleDateString()
                                                     : 'Unpublished'}
                                             </TableCell>
                                             <TableCell className="px-5 py-3.5 text-right">
                                                 <div className="flex justify-end">
                                                     <DropdownMenu modal={false}>
-                                                        <DropdownMenuTrigger asChild>
+                                                        <DropdownMenuTrigger
+                                                            asChild
+                                                        >
                                                             <button
                                                                 type="button"
                                                                 className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-transparent text-[#78829D] transition-colors hover:border-[#DBDFE9] hover:bg-[#F9F9F9] hover:text-[#071437]"
@@ -277,25 +361,44 @@ export default function ArticlesIndex({ articles, categories = [], filters }: Ar
                                                                 <MoreHorizontal className="size-4" />
                                                             </button>
                                                         </DropdownMenuTrigger>
-                                                        <DropdownMenuContent align="end" className="w-48 rounded-xl border-[#F1F1F4] !bg-white p-1.5 !text-[#071437] shadow-[0_12px_32px_-8px_rgba(7,20,55,0.16)]">
-                                                            <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#071437] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]">
-                                                                <Link href={`/admin/articles/${art.id}/edit`}>
+                                                        <DropdownMenuContent
+                                                            align="end"
+                                                            className="w-48 rounded-xl border-[#F1F1F4] !bg-white p-1.5 !text-[#071437] shadow-[0_12px_32px_-8px_rgba(7,20,55,0.16)]"
+                                                        >
+                                                            <DropdownMenuItem
+                                                                asChild
+                                                                className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#071437] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]"
+                                                            >
+                                                                <Link
+                                                                    href={`/admin/articles/${art.id}/edit`}
+                                                                >
                                                                     <Edit2 className="size-4 text-[#78829D]" />
                                                                     Edit Article
                                                                 </Link>
                                                             </DropdownMenuItem>
-                                                            {art.status !== 'published' && (
+                                                            {art.status !==
+                                                                'published' && (
                                                                 <DropdownMenuItem
-                                                                    onSelect={() => handlePublish(art.id)}
+                                                                    onSelect={() =>
+                                                                        handlePublish(
+                                                                            art.id,
+                                                                        )
+                                                                    }
                                                                     className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#17C653] focus:!bg-[#EAFFF1] focus:!text-[#17C653]"
                                                                 >
                                                                     <CheckCircle2 className="size-4 text-[#17C653]" />
-                                                                    Approve &amp; Publish
+                                                                    Approve
+                                                                    &amp;
+                                                                    Publish
                                                                 </DropdownMenuItem>
                                                             )}
                                                             <DropdownMenuSeparator className="my-1 bg-[#F1F1F4]" />
                                                             <DropdownMenuItem
-                                                                onSelect={() => setDeleteTarget(art)}
+                                                                onSelect={() =>
+                                                                    setDeleteTarget(
+                                                                        art,
+                                                                    )
+                                                                }
                                                                 className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#F8285A] focus:!bg-[#FFEEF3] focus:!text-[#F8285A]"
                                                             >
                                                                 <Trash2 className="size-4 text-[#F8285A]" />
@@ -316,12 +419,25 @@ export default function ArticlesIndex({ articles, categories = [], filters }: Ar
                     <div className="flex flex-col items-center justify-between gap-3 border-t border-[#F1F1F4] px-5 py-3.5 text-[12.5px] text-[#78829D] sm:flex-row">
                         <div className="flex flex-wrap items-center gap-3">
                             <span>
-                                Showing <strong className="font-semibold text-[#071437]">{articles.from || 0}</strong>–
-                                <strong className="font-semibold text-[#071437]">{articles.to || 0}</strong> of{' '}
-                                <strong className="font-semibold text-[#071437]">{articles.total}</strong> · Page {articles.current_page} of {articles.last_page}
+                                Showing{' '}
+                                <strong className="font-semibold text-[#071437]">
+                                    {articles.from || 0}
+                                </strong>
+                                –
+                                <strong className="font-semibold text-[#071437]">
+                                    {articles.to || 0}
+                                </strong>{' '}
+                                of{' '}
+                                <strong className="font-semibold text-[#071437]">
+                                    {articles.total}
+                                </strong>{' '}
+                                · Page {articles.current_page} of{' '}
+                                {articles.last_page}
                             </span>
                             <div className="flex items-center gap-1.5">
-                                <span className="text-[12px] text-[#78829D]">Rows:</span>
+                                <span className="text-[12px] text-[#78829D]">
+                                    Rows:
+                                </span>
                                 <Select
                                     value={perPage}
                                     onValueChange={(val) => {
@@ -333,11 +449,17 @@ export default function ArticlesIndex({ articles, categories = [], filters }: Ar
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent className={selectMenuClass}>
-                                        {['10', '25', '50', '100'].map((size) => (
-                                            <SelectItem key={size} value={size} className={selectItemClass}>
-                                                {size}
-                                            </SelectItem>
-                                        ))}
+                                        {['10', '25', '50', '100'].map(
+                                            (size) => (
+                                                <SelectItem
+                                                    key={size}
+                                                    value={size}
+                                                    className={selectItemClass}
+                                                >
+                                                    {size}
+                                                </SelectItem>
+                                            ),
+                                        )}
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -349,7 +471,9 @@ export default function ArticlesIndex({ articles, categories = [], filters }: Ar
                                     href={link.url || '#'}
                                     preserveScroll
                                     disabled={!link.url}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                    dangerouslySetInnerHTML={{
+                                        __html: link.label,
+                                    }}
                                     className={`rounded-lg px-2.5 py-1 text-[12px] font-medium transition-colors ${
                                         link.active
                                             ? 'bg-[#1B84FF] font-semibold text-white'
@@ -365,14 +489,21 @@ export default function ArticlesIndex({ articles, categories = [], filters }: Ar
             </div>
 
             {/* Delete Confirmation Dialog */}
-            <Dialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+            <Dialog
+                open={!!deleteTarget}
+                onOpenChange={(open) => !open && setDeleteTarget(null)}
+            >
                 <DialogContent className="rounded-2xl border-[#F1F1F4] !bg-white p-0 !text-[#071437] shadow-[0_20px_50px_-12px_rgba(7,20,55,0.18)] sm:max-w-md">
                     <DialogHeader className="border-b border-[#F1F1F4] px-6 py-5">
                         <DialogTitle className="text-[16px] font-bold text-[#071437]">
                             Delete Article
                         </DialogTitle>
                         <DialogDescription className="mt-1 text-[12.5px] text-[#78829D]">
-                            Are you sure you want to delete <strong className="text-[#071437]">{deleteTarget?.title}</strong>? This action cannot be undone.
+                            Are you sure you want to delete{' '}
+                            <strong className="text-[#071437]">
+                                {deleteTarget?.title}
+                            </strong>
+                            ? This action cannot be undone.
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter className="px-6 py-4">

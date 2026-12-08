@@ -18,7 +18,10 @@ export function useScrollSpy(sectionIds: readonly string[], offset = 120) {
                     setActive(visible[0].target.id);
                 }
             },
-            { rootMargin: `-${offset}px 0px -55% 0px`, threshold: [0.08, 0.15, 0.35] },
+            {
+                rootMargin: `-${offset}px 0px -55% 0px`,
+                threshold: [0.08, 0.15, 0.35],
+            },
         );
 
         elements.forEach((el) => observer.observe(el));

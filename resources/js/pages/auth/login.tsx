@@ -25,15 +25,24 @@ export default function Login({ status, canResetPassword }: Props) {
             <Head title="Sign in" />
 
             {status && (
-                <div className="mb-6 rounded-xl bg-[#0B1220]/[0.04] px-4 py-3 text-center text-sm font-medium text-[#0B1220]">{status}</div>
+                <div className="mb-6 rounded-xl bg-[#0B1220]/[0.04] px-4 py-3 text-center text-sm font-medium text-[#0B1220]">
+                    {status}
+                </div>
             )}
 
-            <Form {...store.form()} resetOnSuccess={['password']} className="flex flex-col gap-6">
+            <Form
+                {...store.form()}
+                resetOnSuccess={['password']}
+                className="flex flex-col gap-6"
+            >
                 {({ processing, errors }) => (
                     <>
                         <div className="grid gap-5">
                             <div className="grid gap-2">
-                                <Label htmlFor="email" className="text-[13px] font-medium text-[#0B1220]/80">
+                                <Label
+                                    htmlFor="email"
+                                    className="text-[13px] font-medium text-[#0B1220]/80"
+                                >
                                     Email address
                                 </Label>
                                 <div className="relative">
@@ -55,11 +64,18 @@ export default function Login({ status, canResetPassword }: Props) {
 
                             <div className="grid gap-2">
                                 <div className="flex items-center">
-                                    <Label htmlFor="password" className="text-[13px] font-medium text-[#0B1220]/70">
+                                    <Label
+                                        htmlFor="password"
+                                        className="text-[13px] font-medium text-[#0B1220]/70"
+                                    >
                                         Password
                                     </Label>
                                     {canResetPassword && (
-                                        <TextLink href={request()} className="ml-auto text-[13px] text-[#8B0505]" tabIndex={5}>
+                                        <TextLink
+                                            href={request()}
+                                            className="ml-auto text-[13px] text-[#8B0505]"
+                                            tabIndex={5}
+                                        >
                                             Forgot password?
                                         </TextLink>
                                     )}
@@ -80,8 +96,15 @@ export default function Login({ status, canResetPassword }: Props) {
                             </div>
 
                             <div className="flex items-center gap-3">
-                                <Checkbox id="remember" name="remember" tabIndex={3} />
-                                <Label htmlFor="remember" className="text-[14px] font-normal text-[#4A4F5C]">
+                                <Checkbox
+                                    id="remember"
+                                    name="remember"
+                                    tabIndex={3}
+                                />
+                                <Label
+                                    htmlFor="remember"
+                                    className="text-[14px] font-normal text-[#4A4F5C]"
+                                >
                                     Remember this device
                                 </Label>
                             </div>
@@ -100,7 +123,11 @@ export default function Login({ status, canResetPassword }: Props) {
 
                         <p className="text-center text-[14px] text-[#4A4F5C]">
                             Not on the roll yet?{' '}
-                            <TextLink href="/register-alumni" className="font-medium text-[#8B0505]" tabIndex={5}>
+                            <TextLink
+                                href="/register-alumni"
+                                className="font-medium text-[#8B0505]"
+                                tabIndex={5}
+                            >
                                 Apply for membership
                             </TextLink>
                         </p>

@@ -14,7 +14,7 @@ class SettingController extends Controller
 {
     public function index(): Response
     {
-        $settings = SystemSetting::all()->pluck('value', 'key');
+        $settings = SystemSetting::query()->pluck('value', 'key');
 
         return Inertia::render('admin/settings/index', [
             'settings' => $settings,

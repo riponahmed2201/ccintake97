@@ -122,6 +122,7 @@ class BusinessController extends Controller
         return redirect()->route('admin.businesses.index')->with('success', "Business '{$biz->name}' updated.");
     }
 
+    /** @return array<string, mixed> */
     private function validated(Request $request, bool $updating = false): array
     {
         return $request->validate([
@@ -142,6 +143,10 @@ class BusinessController extends Controller
         ]);
     }
 
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
     private function normalise(Request $request, array $validated): array
     {
         $data = collect($validated)->except(['logo', 'remove_logo'])->all();
@@ -153,7 +158,10 @@ class BusinessController extends Controller
         return $data;
     }
 
-    /** @param  int|null  $currentOwnerId  always listed, even if no longer approved */
+    /**
+     * @param  int|null  $currentOwnerId  always listed, even if no longer approved
+     * @return array<string, mixed>
+     */
     private function formOptions(?int $currentOwnerId = null): array
     {
         return [

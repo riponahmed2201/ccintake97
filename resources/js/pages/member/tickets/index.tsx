@@ -1,10 +1,23 @@
 import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import MemberLayout from '@/layouts/member-layout';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import {
     Dialog,
     DialogContent,
@@ -62,7 +75,7 @@ export default function MemberTicketsIndex({ tickets }: TicketsIndexProps) {
                     setSubject('');
                     setMessage('');
                 },
-            }
+            },
         );
     };
 
@@ -81,7 +94,9 @@ export default function MemberTicketsIndex({ tickets }: TicketsIndexProps) {
                             Member Support &amp; Inquiries
                         </h1>
                         <p className="mt-1 text-[13px] text-[#78829D]">
-                            Contact association administrators for membership assistance, profile verification questions, and technical support.
+                            Contact association administrators for membership
+                            assistance, profile verification questions, and
+                            technical support.
                         </p>
                     </div>
 
@@ -90,7 +105,8 @@ export default function MemberTicketsIndex({ tickets }: TicketsIndexProps) {
                         onClick={() => setCreateOpen(true)}
                         className="h-9 self-start rounded-lg bg-[#1B84FF] px-4 text-[12.5px] font-semibold text-white hover:bg-[#006AE6] sm:self-auto"
                     >
-                        <Plus className="mr-1.5 size-3.5" /> Create Support Ticket
+                        <Plus className="mr-1.5 size-3.5" /> Create Support
+                        Ticket
                     </Button>
                 </div>
 
@@ -122,21 +138,31 @@ export default function MemberTicketsIndex({ tickets }: TicketsIndexProps) {
                         <TableBody>
                             {tickets.data.length === 0 ? (
                                 <TableRow className="hover:bg-transparent">
-                                    <TableCell colSpan={6} className="px-6 py-12 text-center">
+                                    <TableCell
+                                        colSpan={6}
+                                        className="px-6 py-12 text-center"
+                                    >
                                         <div className="mx-auto flex max-w-md flex-col items-center">
                                             <div className="mb-3 flex size-11 items-center justify-center rounded-full bg-[#F1F6FF] text-[#1B84FF]">
                                                 <LifeBuoy className="size-5" />
                                             </div>
-                                            <p className="text-[13.5px] font-semibold text-[#071437]">No support tickets yet</p>
+                                            <p className="text-[13.5px] font-semibold text-[#071437]">
+                                                No support tickets yet
+                                            </p>
                                             <p className="mt-1 text-[12.5px] text-[#78829D]">
-                                                Click &ldquo;Create Support Ticket&rdquo; if you need help from the association team.
+                                                Click &ldquo;Create Support
+                                                Ticket&rdquo; if you need help
+                                                from the association team.
                                             </p>
                                         </div>
                                     </TableCell>
                                 </TableRow>
                             ) : (
                                 tickets.data.map((t) => (
-                                    <TableRow key={t.id} className="border-[#F1F1F4] hover:bg-[#FCFCFC]">
+                                    <TableRow
+                                        key={t.id}
+                                        className="border-[#F1F1F4] hover:bg-[#FCFCFC]"
+                                    >
                                         <TableCell className="px-5 py-3.5 font-mono text-[12.5px] font-semibold text-[#071437]">
                                             {t.ticket_no}
                                         </TableCell>
@@ -151,7 +177,8 @@ export default function MemberTicketsIndex({ tickets }: TicketsIndexProps) {
                                                 className={`inline-flex rounded-md px-2.5 py-0.5 text-[11px] font-semibold capitalize ${
                                                     t.status === 'open'
                                                         ? 'bg-[#FFF8DD] text-[#B45309]'
-                                                        : t.status === 'resolved'
+                                                        : t.status ===
+                                                            'resolved'
                                                           ? 'bg-[#EAFFF1] text-[#17C653]'
                                                           : 'bg-[#F1F6FF] text-[#1B84FF]'
                                                 }`}
@@ -160,7 +187,9 @@ export default function MemberTicketsIndex({ tickets }: TicketsIndexProps) {
                                             </span>
                                         </TableCell>
                                         <TableCell className="px-5 py-3.5 text-[12.5px] text-[#78829D]">
-                                            {new Date(t.created_at).toLocaleDateString('en-US', {
+                                            {new Date(
+                                                t.created_at,
+                                            ).toLocaleDateString('en-US', {
                                                 month: 'short',
                                                 day: 'numeric',
                                                 year: 'numeric',
@@ -171,7 +200,8 @@ export default function MemberTicketsIndex({ tickets }: TicketsIndexProps) {
                                                 href={`/member/tickets/${t.id}`}
                                                 className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#1B84FF] hover:text-[#006AE6]"
                                             >
-                                                View Thread <ArrowRight className="size-3.5" />
+                                                View Thread{' '}
+                                                <ArrowRight className="size-3.5" />
                                             </Link>
                                         </TableCell>
                                     </TableRow>
@@ -190,15 +220,23 @@ export default function MemberTicketsIndex({ tickets }: TicketsIndexProps) {
                             Submit Support Ticket
                         </DialogTitle>
                         <DialogDescription className="mt-1 text-[12.5px] text-[#78829D]">
-                            Tell us what you need help with and our committee team will respond shortly.
+                            Tell us what you need help with and our committee
+                            team will respond shortly.
                         </DialogDescription>
                     </DialogHeader>
-                    <form onSubmit={handleSubmit} className="space-y-4 px-6 py-5">
+                    <form
+                        onSubmit={handleSubmit}
+                        className="space-y-4 px-6 py-5"
+                    >
                         <div>
                             <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
-                                Inquiry Category <span className="text-[#F8285A]">*</span>
+                                Inquiry Category{' '}
+                                <span className="text-[#F8285A]">*</span>
                             </label>
-                            <Select value={category} onValueChange={setCategory}>
+                            <Select
+                                value={category}
+                                onValueChange={setCategory}
+                            >
                                 <SelectTrigger className={selectTriggerClass}>
                                     <SelectValue placeholder="Select category" />
                                 </SelectTrigger>
@@ -217,7 +255,8 @@ export default function MemberTicketsIndex({ tickets }: TicketsIndexProps) {
                         </div>
                         <div>
                             <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
-                                Subject <span className="text-[#F8285A]">*</span>
+                                Subject{' '}
+                                <span className="text-[#F8285A]">*</span>
                             </label>
                             <Input
                                 required
@@ -229,7 +268,8 @@ export default function MemberTicketsIndex({ tickets }: TicketsIndexProps) {
                         </div>
                         <div>
                             <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
-                                Message Description <span className="text-[#F8285A]">*</span>
+                                Message Description{' '}
+                                <span className="text-[#F8285A]">*</span>
                             </label>
                             <textarea
                                 required

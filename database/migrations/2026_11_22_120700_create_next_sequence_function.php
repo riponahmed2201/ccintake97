@@ -36,7 +36,7 @@ return new class extends Migration
     public function down(): void
     {
         if (DB::getDriverName() === 'mysql') {
-            DB::unprepared("DROP FUNCTION IF EXISTS next_sequence");
+            DB::unprepared('DROP FUNCTION IF EXISTS next_sequence');
         }
     }
 };

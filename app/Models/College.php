@@ -2,14 +2,11 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class College extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
         'name',
         'short_name',
@@ -47,16 +44,19 @@ class College extends Model
         return $this->logo_path ? asset('storage/'.ltrim($this->logo_path, '/')) : null;
     }
 
+    /** @return HasMany<CollegeHouse, $this> */
     public function houses(): HasMany
     {
         return $this->hasMany(CollegeHouse::class)->orderBy('display_order')->orderBy('id');
     }
 
+    /** @return HasMany<Member, $this> */
     public function members(): HasMany
     {
         return $this->hasMany(Member::class);
     }
 
+    /** @return HasMany<MembershipApplication, $this> */
     public function applications(): HasMany
     {
         return $this->hasMany(MembershipApplication::class, 'declared_college_id');

@@ -4,10 +4,17 @@ import { ArrowRight, Eye, EyeOff } from 'lucide-react';
 
 const inputBase =
     'h-11 w-full rounded-xl border bg-[#F8FAFC] px-3.5 text-[15px] text-[#091324] transition-all duration-200 placeholder:text-[#091324]/35 focus:bg-white focus:outline-none focus:ring-4';
-const inputOk = 'border-[#091324]/12 hover:border-[#091324]/25 focus:border-[#8B0505] focus:ring-[#5E0A0A]/15';
-const inputErr = 'border-red-300 bg-red-50/40 focus:border-red-500 focus:ring-red-500/10';
+const inputOk =
+    'border-[#091324]/12 hover:border-[#091324]/25 focus:border-[#8B0505] focus:ring-[#5E0A0A]/15';
+const inputErr =
+    'border-red-300 bg-red-50/40 focus:border-red-500 focus:ring-red-500/10';
 
-function Field({ label, error, children, className = '' }: {
+function Field({
+    label,
+    error,
+    children,
+    className = '',
+}: {
     label: string;
     error?: string;
     children: React.ReactNode;
@@ -15,9 +22,15 @@ function Field({ label, error, children, className = '' }: {
 }) {
     return (
         <label className={`block ${className}`}>
-            <span className="mb-1.5 block text-[11px] font-semibold tracking-[0.16em] text-[#091324]/60 uppercase">{label}</span>
+            <span className="mb-1.5 block text-[11px] font-semibold tracking-[0.16em] text-[#091324]/60 uppercase">
+                {label}
+            </span>
             {children}
-            {error && <span className="mt-1.5 block text-[12.5px] text-red-600">{error}</span>}
+            {error && (
+                <span className="mt-1.5 block text-[12.5px] text-red-600">
+                    {error}
+                </span>
+            )}
         </label>
     );
 }
@@ -39,7 +52,8 @@ export function AlumniSignupForm({
     });
 
     const err = errors as Partial<Record<keyof typeof data, string>>;
-    const cls = (key: keyof typeof data) => `${inputBase} ${err[key] ? inputErr : inputOk}`;
+    const cls = (key: keyof typeof data) =>
+        `${inputBase} ${err[key] ? inputErr : inputOk}`;
 
     const passwordStrength = useMemo(() => {
         const p = data.password;
@@ -52,7 +66,9 @@ export function AlumniSignupForm({
         return s;
     }, [data.password]);
 
-    const passwordsMismatch = data.password_confirmation.length > 0 && data.password !== data.password_confirmation;
+    const passwordsMismatch =
+        data.password_confirmation.length > 0 &&
+        data.password !== data.password_confirmation;
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -60,7 +76,12 @@ export function AlumniSignupForm({
             onSuccess: () => onSuccess?.(),
             onError: () => {
                 requestAnimationFrame(() => {
-                    document.querySelector('[data-signup-error="true"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    document
+                        .querySelector('[data-signup-error="true"]')
+                        ?.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'center',
+                        });
                 });
             },
         });
@@ -71,7 +92,10 @@ export function AlumniSignupForm({
             {!compact && (
                 <p className="text-[14px] text-[#4A4F5C]">
                     Already a member?{' '}
-                    <Link href="/login" className="font-medium text-[#0B1220] underline decoration-[#8B0505]/40 underline-offset-4">
+                    <Link
+                        href="/login"
+                        className="font-medium text-[#0B1220] underline decoration-[#8B0505]/40 underline-offset-4"
+                    >
                         Sign in
                     </Link>
                 </p>
@@ -118,22 +142,36 @@ export function AlumniSignupForm({
                     <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        aria-label={
+                            showPassword ? 'Hide password' : 'Show password'
+                        }
                         className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-lg p-1.5 text-[#0B1220]/35 hover:text-[#0B1220]"
                     >
-                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        {showPassword ? (
+                            <EyeOff className="h-4 w-4" />
+                        ) : (
+                            <Eye className="h-4 w-4" />
+                        )}
                     </button>
                 </div>
             </Field>
 
-            <Field label="Confirm password" error={err.password_confirmation || (passwordsMismatch ? 'Passwords don’t match.' : undefined)}>
+            <Field
+                label="Confirm password"
+                error={
+                    err.password_confirmation ||
+                    (passwordsMismatch ? 'Passwords don’t match.' : undefined)
+                }
+            >
                 <input
                     required
                     type={showPassword ? 'text' : 'password'}
                     autoComplete="new-password"
                     placeholder="Confirm your password"
                     value={data.password_confirmation}
-                    onChange={(e) => setData('password_confirmation', e.target.value)}
+                    onChange={(e) =>
+                        setData('password_confirmation', e.target.value)
+                    }
                     className={`${inputBase} ${passwordsMismatch || err.password_confirmation ? inputErr : inputOk}`}
                 />
             </Field>
@@ -145,12 +183,24 @@ export function AlumniSignupForm({
                             <span
                                 key={i}
                                 className={`h-[3px] flex-1 rounded-full transition-colors duration-300 ${
-                                    i < passwordStrength ? (passwordStrength <= 1 ? 'bg-red-400' : passwordStrength === 2 ? 'bg-amber-400' : 'bg-emerald-500') : 'bg-[#0B1220]/[0.07]'
+                                    i < passwordStrength
+                                        ? passwordStrength <= 1
+                                            ? 'bg-red-400'
+                                            : passwordStrength === 2
+                                              ? 'bg-amber-400'
+                                              : 'bg-emerald-500'
+                                        : 'bg-[#0B1220]/[0.07]'
                                 }`}
                             />
                         ))}
                     </div>
-                    <span className="w-12 text-right text-[11px] text-[#0B1220]/40">{['', 'Weak', 'Fair', 'Good', 'Strong'][passwordStrength]}</span>
+                    <span className="w-12 text-right text-[11px] text-[#0B1220]/40">
+                        {
+                            ['', 'Weak', 'Fair', 'Good', 'Strong'][
+                                passwordStrength
+                            ]
+                        }
+                    </span>
                 </div>
             )}
 

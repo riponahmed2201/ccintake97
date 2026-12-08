@@ -4,8 +4,22 @@ import AdminLayout from '@/layouts/admin-layout';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Globe, Mail, MapPin, Phone, Save, Settings, ShieldCheck } from 'lucide-react';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import {
+    Globe,
+    Mail,
+    MapPin,
+    Phone,
+    Save,
+    Settings,
+    ShieldCheck,
+} from 'lucide-react';
 
 interface SettingsIndexProps {
     settings: Record<string, string>;
@@ -35,15 +49,27 @@ const selectItemClass =
 const labelClass = 'mb-1.5 block text-[12.5px] font-semibold text-[#071437]';
 
 export default function SettingsIndex({ settings }: SettingsIndexProps) {
-    const [siteName, setSiteName] = useState(settings.site_name || 'CCINTAKE97.COM');
+    const [siteName, setSiteName] = useState(
+        settings.site_name || 'CCINTAKE97.COM',
+    );
     const [siteTagline, setSiteTagline] = useState(
         settings.site_tagline || 'Friends Forever',
     );
-    const [contactEmail, setContactEmail] = useState(settings.contact_email || 'contact@intake97.com');
-    const [contactPhone, setContactPhone] = useState(settings.contact_phone || '+880 1711 000097');
-    const [officeAddress, setOfficeAddress] = useState(settings.office_address || 'Dhaka, Bangladesh');
-    const [contactHours, setContactHours] = useState(settings.contact_hours || 'Sun – Thu · 10:00 – 18:00 (Dhaka time)');
-    const [registrationOpen, setRegistrationOpen] = useState(settings.registration_open === 'true');
+    const [contactEmail, setContactEmail] = useState(
+        settings.contact_email || 'contact@intake97.com',
+    );
+    const [contactPhone, setContactPhone] = useState(
+        settings.contact_phone || '+880 1711 000097',
+    );
+    const [officeAddress, setOfficeAddress] = useState(
+        settings.office_address || 'Dhaka, Bangladesh',
+    );
+    const [contactHours, setContactHours] = useState(
+        settings.contact_hours || 'Sun – Thu · 10:00 – 18:00 (Dhaka time)',
+    );
+    const [registrationOpen, setRegistrationOpen] = useState(
+        settings.registration_open === 'true',
+    );
     const [timezone, setTimezone] = useState(settings.timezone || 'Asia/Dhaka');
     const [saving, setSaving] = useState(false);
 
@@ -71,7 +97,9 @@ export default function SettingsIndex({ settings }: SettingsIndexProps) {
         );
     };
 
-    const availableTimezones = TIMEZONES.includes(timezone) ? TIMEZONES : [timezone, ...TIMEZONES];
+    const availableTimezones = TIMEZONES.includes(timezone)
+        ? TIMEZONES
+        : [timezone, ...TIMEZONES];
 
     return (
         <AdminLayout
@@ -87,7 +115,9 @@ export default function SettingsIndex({ settings }: SettingsIndexProps) {
                             Website & System Configuration
                         </h1>
                         <p className="mt-1 text-[13px] text-[#78829D]">
-                            Control organization metadata, branding text, contact channels, and public registration availability.
+                            Control organization metadata, branding text,
+                            contact channels, and public registration
+                            availability.
                         </p>
                     </div>
                     <Button
@@ -101,7 +131,11 @@ export default function SettingsIndex({ settings }: SettingsIndexProps) {
                     </Button>
                 </div>
 
-                <form id="settings-form" onSubmit={handleSave} className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+                <form
+                    id="settings-form"
+                    onSubmit={handleSave}
+                    className="grid grid-cols-1 gap-6 xl:grid-cols-3"
+                >
                     {/* Left Column: General Branding & Contact */}
                     <div className="space-y-6 xl:col-span-2">
                         <div className="overflow-hidden rounded-xl border border-[#F1F1F4] bg-white shadow-[0_3px_4px_0_rgba(0,0,0,0.03)]">
@@ -114,32 +148,50 @@ export default function SettingsIndex({ settings }: SettingsIndexProps) {
                                         General Association Branding & Identity
                                     </h2>
                                     <p className="text-[12px] text-[#78829D]">
-                                        Displayed across the public website header, footer, and system emails.
+                                        Displayed across the public website
+                                        header, footer, and system emails.
                                     </p>
                                 </div>
                             </div>
                             <div className="grid grid-cols-1 gap-4 p-6 sm:grid-cols-2">
                                 <div>
-                                    <label className={labelClass}>Platform Name</label>
+                                    <label className={labelClass}>
+                                        Platform Name
+                                    </label>
                                     <div className="relative">
                                         <Globe className="absolute top-3 left-3 size-4 text-[#99A1B7]" />
                                         <Input
                                             className={`${fieldClass} pl-9`}
                                             value={siteName}
-                                            onChange={(e) => setSiteName(e.target.value)}
+                                            onChange={(e) =>
+                                                setSiteName(e.target.value)
+                                            }
                                             required
                                         />
                                     </div>
                                 </div>
                                 <div>
-                                    <label className={labelClass}>Default Timezone</label>
-                                    <Select value={timezone} onValueChange={setTimezone}>
-                                        <SelectTrigger className={selectTriggerClass}>
+                                    <label className={labelClass}>
+                                        Default Timezone
+                                    </label>
+                                    <Select
+                                        value={timezone}
+                                        onValueChange={setTimezone}
+                                    >
+                                        <SelectTrigger
+                                            className={selectTriggerClass}
+                                        >
                                             <SelectValue />
                                         </SelectTrigger>
-                                        <SelectContent className={selectMenuClass}>
+                                        <SelectContent
+                                            className={selectMenuClass}
+                                        >
                                             {availableTimezones.map((tz) => (
-                                                <SelectItem key={tz} value={tz} className={selectItemClass}>
+                                                <SelectItem
+                                                    key={tz}
+                                                    value={tz}
+                                                    className={selectItemClass}
+                                                >
                                                     {tz}
                                                 </SelectItem>
                                             ))}
@@ -147,49 +199,73 @@ export default function SettingsIndex({ settings }: SettingsIndexProps) {
                                     </Select>
                                 </div>
                                 <div className="sm:col-span-2">
-                                    <label className={labelClass}>Association Tagline</label>
+                                    <label className={labelClass}>
+                                        Association Tagline
+                                    </label>
                                     <Input
                                         className={fieldClass}
                                         value={siteTagline}
-                                        onChange={(e) => setSiteTagline(e.target.value)}
+                                        onChange={(e) =>
+                                            setSiteTagline(e.target.value)
+                                        }
                                     />
                                 </div>
                                 <div>
-                                    <label className={labelClass}>Contact Email</label>
+                                    <label className={labelClass}>
+                                        Contact Email
+                                    </label>
                                     <div className="relative">
                                         <Mail className="absolute top-3 left-3 size-4 text-[#99A1B7]" />
                                         <Input
                                             type="email"
                                             className={`${fieldClass} pl-9`}
                                             value={contactEmail}
-                                            onChange={(e) => setContactEmail(e.target.value)}
+                                            onChange={(e) =>
+                                                setContactEmail(e.target.value)
+                                            }
                                             required
                                         />
                                     </div>
                                 </div>
                                 <div>
-                                    <label className={labelClass}>Official Secretariat Phone</label>
+                                    <label className={labelClass}>
+                                        Official Secretariat Phone
+                                    </label>
                                     <div className="relative">
                                         <Phone className="absolute top-3 left-3 size-4 text-[#99A1B7]" />
                                         <Input
                                             className={`${fieldClass} pl-9`}
                                             value={contactPhone}
-                                            onChange={(e) => setContactPhone(e.target.value)}
+                                            onChange={(e) =>
+                                                setContactPhone(e.target.value)
+                                            }
                                         />
                                     </div>
                                 </div>
                                 <div>
-                                    <label className={labelClass}>Helpline Hours</label>
-                                    <Input className={fieldClass} value={contactHours} onChange={(e) => setContactHours(e.target.value)} />
+                                    <label className={labelClass}>
+                                        Helpline Hours
+                                    </label>
+                                    <Input
+                                        className={fieldClass}
+                                        value={contactHours}
+                                        onChange={(e) =>
+                                            setContactHours(e.target.value)
+                                        }
+                                    />
                                 </div>
                                 <div className="sm:col-span-2">
-                                    <label className={labelClass}>Secretariat Physical Address</label>
+                                    <label className={labelClass}>
+                                        Secretariat Physical Address
+                                    </label>
                                     <div className="relative">
                                         <MapPin className="absolute top-3 left-3 size-4 text-[#99A1B7]" />
                                         <Input
                                             className={`${fieldClass} pl-9`}
                                             value={officeAddress}
-                                            onChange={(e) => setOfficeAddress(e.target.value)}
+                                            onChange={(e) =>
+                                                setOfficeAddress(e.target.value)
+                                            }
                                         />
                                     </div>
                                 </div>
@@ -229,15 +305,21 @@ export default function SettingsIndex({ settings }: SettingsIndexProps) {
                                 >
                                     <Checkbox
                                         checked={registrationOpen}
-                                        onCheckedChange={(checked) => setRegistrationOpen(checked === true)}
-                                        className="mt-0.5 size-4.5 cursor-pointer rounded-[5px] !border-[#DBDFE9] !bg-white data-[state=checked]:!border-[#1B84FF] data-[state=checked]:!bg-[#1B84FF] data-[state=checked]:!text-white focus-visible:!ring-[#1B84FF]/20"
+                                        onCheckedChange={(checked) =>
+                                            setRegistrationOpen(
+                                                checked === true,
+                                            )
+                                        }
+                                        className="mt-0.5 size-4.5 cursor-pointer rounded-[5px] !border-[#DBDFE9] !bg-white focus-visible:!ring-[#1B84FF]/20 data-[state=checked]:!border-[#1B84FF] data-[state=checked]:!bg-[#1B84FF] data-[state=checked]:!text-white"
                                     />
                                     <div>
                                         <div className="text-[13px] font-semibold text-[#071437]">
                                             Allow public alumni registration
                                         </div>
                                         <p className="mt-1 text-[12px] leading-relaxed text-[#78829D]">
-                                            When disabled, new visitors cannot submit membership applications from the public portal.
+                                            When disabled, new visitors cannot
+                                            submit membership applications from
+                                            the public portal.
                                         </p>
                                     </div>
                                 </label>
@@ -245,10 +327,16 @@ export default function SettingsIndex({ settings }: SettingsIndexProps) {
                         </div>
 
                         <div className="rounded-xl border border-[#F1F1F4] bg-[#FCFCFC] p-5">
-                            <h3 className="text-[13px] font-bold text-[#071437]">Audit & Persistence</h3>
+                            <h3 className="text-[13px] font-bold text-[#071437]">
+                                Audit & Persistence
+                            </h3>
                             <p className="mt-1.5 text-[12px] leading-relaxed text-[#78829D]">
-                                Every configuration update is recorded in the system{' '}
-                                <span className="font-semibold text-[#4B5675]">Audit Logs</span> with your admin account and timestamp.
+                                Every configuration update is recorded in the
+                                system{' '}
+                                <span className="font-semibold text-[#4B5675]">
+                                    Audit Logs
+                                </span>{' '}
+                                with your admin account and timestamp.
                             </p>
                             <div className="mt-4 flex justify-end">
                                 <Button
@@ -257,7 +345,9 @@ export default function SettingsIndex({ settings }: SettingsIndexProps) {
                                     className="h-9 w-full cursor-pointer rounded-lg bg-[#1B84FF] px-4 text-[13px] font-semibold text-white hover:bg-[#1B84FF]/90 disabled:opacity-60"
                                 >
                                     <Save className="mr-1.5 size-4" />
-                                    {saving ? 'Saving...' : 'Save Configuration'}
+                                    {saving
+                                        ? 'Saving...'
+                                        : 'Save Configuration'}
                                 </Button>
                             </div>
                         </div>

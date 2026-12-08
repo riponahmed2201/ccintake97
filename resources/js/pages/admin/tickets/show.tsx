@@ -30,15 +30,20 @@ const selectItemClass =
     'cursor-pointer rounded-lg py-2 pr-8 pl-2.5 text-[13px] text-[#071437] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF] dark:text-[#071437]';
 
 const statusPill = (status: string) => {
-    if (status === 'open') return 'border border-amber-200 bg-amber-50 text-amber-700';
-    if (status === 'resolved') return 'border border-emerald-200 bg-emerald-50 text-emerald-700';
-    if (status === 'closed') return 'border border-[#E5E7EB] bg-[#F9FAFB] text-[#78829D]';
+    if (status === 'open')
+        return 'border border-amber-200 bg-amber-50 text-amber-700';
+    if (status === 'resolved')
+        return 'border border-emerald-200 bg-emerald-50 text-emerald-700';
+    if (status === 'closed')
+        return 'border border-[#E5E7EB] bg-[#F9FAFB] text-[#78829D]';
     return 'border border-blue-200 bg-[#F1F6FF] text-[#1B84FF]';
 };
 
 const priorityPill = (priority: string) => {
-    if (priority === 'urgent' || priority === 'high') return 'border border-rose-200 bg-rose-50 text-rose-700';
-    if (priority === 'medium') return 'border border-amber-200 bg-amber-50 text-amber-700';
+    if (priority === 'urgent' || priority === 'high')
+        return 'border border-rose-200 bg-rose-50 text-rose-700';
+    if (priority === 'medium')
+        return 'border border-amber-200 bg-amber-50 text-amber-700';
     return 'border border-[#E5E7EB] bg-[#FCFCFC] text-[#4B5675]';
 };
 
@@ -98,10 +103,14 @@ export default function TicketShow({ ticket }: TicketShowProps) {
                                 <span className="font-mono text-[14px] font-bold text-[#071437]">
                                     {ticket.ticket_no}
                                 </span>
-                                <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase ${priorityPill(ticket.priority)}`}>
+                                <span
+                                    className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase ${priorityPill(ticket.priority)}`}
+                                >
                                     Priority: {ticket.priority}
                                 </span>
-                                <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${statusPill(ticket.status)}`}>
+                                <span
+                                    className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${statusPill(ticket.status)}`}
+                                >
                                     {ticket.status.replace('_', ' ')}
                                 </span>
                             </div>
@@ -109,32 +118,57 @@ export default function TicketShow({ ticket }: TicketShowProps) {
                                 {ticket.subject}
                             </h1>
                             <div className="text-[12.5px] text-[#78829D]">
-                                From: <span className="font-medium text-[#071437]">{ticket.user?.name}</span> (
-                                {ticket.user?.email}) · Category:{' '}
-                                <span className="capitalize">{ticket.category}</span>
+                                From:{' '}
+                                <span className="font-medium text-[#071437]">
+                                    {ticket.user?.name}
+                                </span>{' '}
+                                ({ticket.user?.email}) · Category:{' '}
+                                <span className="capitalize">
+                                    {ticket.category}
+                                </span>
                             </div>
                         </div>
 
                         <div className="flex items-center gap-2.5">
-                            <span className="text-[12.5px] font-semibold text-[#4B5675]">Status:</span>
-                            <Select value={selectedStatus} onValueChange={handleStatusChange}>
+                            <span className="text-[12.5px] font-semibold text-[#4B5675]">
+                                Status:
+                            </span>
+                            <Select
+                                value={selectedStatus}
+                                onValueChange={handleStatusChange}
+                            >
                                 <SelectTrigger className={selectTriggerClass}>
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent className={selectMenuClass}>
-                                    <SelectItem value="open" className={selectItemClass}>
+                                    <SelectItem
+                                        value="open"
+                                        className={selectItemClass}
+                                    >
                                         Open
                                     </SelectItem>
-                                    <SelectItem value="in_progress" className={selectItemClass}>
+                                    <SelectItem
+                                        value="in_progress"
+                                        className={selectItemClass}
+                                    >
                                         In Progress
                                     </SelectItem>
-                                    <SelectItem value="waiting_member" className={selectItemClass}>
+                                    <SelectItem
+                                        value="waiting_member"
+                                        className={selectItemClass}
+                                    >
                                         Waiting for Member
                                     </SelectItem>
-                                    <SelectItem value="resolved" className={selectItemClass}>
+                                    <SelectItem
+                                        value="resolved"
+                                        className={selectItemClass}
+                                    >
                                         Resolved
                                     </SelectItem>
-                                    <SelectItem value="closed" className={selectItemClass}>
+                                    <SelectItem
+                                        value="closed"
+                                        className={selectItemClass}
+                                    >
                                         Closed
                                     </SelectItem>
                                 </SelectContent>
@@ -163,13 +197,17 @@ export default function TicketShow({ ticket }: TicketShowProps) {
                                         <User className="size-3.5 text-[#1B84FF]" />
                                     )}
                                     {msg.sender?.name}{' '}
-                                    {msg.is_internal_note ? '(Internal Administrative Note)' : ''}
+                                    {msg.is_internal_note
+                                        ? '(Internal Administrative Note)'
+                                        : ''}
                                 </span>
                                 <span className="text-[11.5px] text-[#78829D]">
                                     {new Date(msg.created_at).toLocaleString()}
                                 </span>
                             </div>
-                            <div className="whitespace-pre-wrap">{msg.message}</div>
+                            <div className="whitespace-pre-wrap">
+                                {msg.message}
+                            </div>
                         </div>
                     ))}
                 </div>
@@ -194,10 +232,14 @@ export default function TicketShow({ ticket }: TicketShowProps) {
                             <label className="flex cursor-pointer items-center gap-2.5 text-[12.5px] font-medium text-[#4B5675]">
                                 <Checkbox
                                     checked={isInternal}
-                                    onCheckedChange={(checked) => setIsInternal(Boolean(checked))}
+                                    onCheckedChange={(checked) =>
+                                        setIsInternal(Boolean(checked))
+                                    }
                                     className="border-[#DBDFE9] data-[state=checked]:border-amber-600 data-[state=checked]:bg-amber-600 data-[state=checked]:text-white"
                                 />
-                                <span>Internal note only (not visible to member)</span>
+                                <span>
+                                    Internal note only (not visible to member)
+                                </span>
                             </label>
 
                             <Button
@@ -210,7 +252,11 @@ export default function TicketShow({ ticket }: TicketShowProps) {
                                 }`}
                             >
                                 <Send className="mr-1.5 size-3.5" />
-                                {submitting ? 'Sending...' : isInternal ? 'Save Internal Note' : 'Send Reply to Member'}
+                                {submitting
+                                    ? 'Sending...'
+                                    : isInternal
+                                      ? 'Save Internal Note'
+                                      : 'Send Reply to Member'}
                             </Button>
                         </div>
                     </form>

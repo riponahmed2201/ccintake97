@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Member;
 use App\Http\Controllers\Public;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Public Portal
@@ -23,7 +24,7 @@ Route::post('/contact', [Public\ContactController::class, 'store'])
 
 // The directory is for authenticated members only; guests are sent to login first.
 Route::middleware(['auth'])->group(function () {
-    Route::get('/directory', fn (\Illuminate\Http\Request $r) => redirect()->route('member.directory.index', $r->query()))->name('directory.public');
+    Route::get('/directory', fn (Request $r) => redirect()->route('member.directory.index', $r->query()))->name('directory.public');
     Route::get('/directory/{id}', fn (int $id) => redirect()->route('member.directory.show', $id))->whereNumber('id')->name('directory.public.show');
 });
 
@@ -33,6 +34,7 @@ Route::middleware(['auth'])->get('/dashboard', function () {
     if ($user->hasAnyRole(['super_admin', 'association_admin', 'membership_manager', 'membership_reviewer', 'event_manager', 'content_editor', 'content_publisher'])) {
         return redirect()->route('admin.dashboard');
     }
+
     return redirect()->route('member.dashboard');
 })->name('dashboard');
 

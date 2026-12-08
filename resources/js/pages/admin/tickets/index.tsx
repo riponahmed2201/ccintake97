@@ -2,7 +2,13 @@ import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '@/layouts/admin-layout';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import {
     Table,
     TableBody,
@@ -48,23 +54,32 @@ const selectItemClass =
     'cursor-pointer rounded-lg py-2 pr-8 pl-2.5 text-[13px] text-[#071437] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF] dark:text-[#071437]';
 
 const statusPill = (status: string) => {
-    if (status === 'open') return 'border border-amber-200 bg-amber-50 text-amber-700';
-    if (status === 'resolved') return 'border border-emerald-200 bg-emerald-50 text-emerald-700';
-    if (status === 'closed') return 'border border-[#E5E7EB] bg-[#F9FAFB] text-[#78829D]';
+    if (status === 'open')
+        return 'border border-amber-200 bg-amber-50 text-amber-700';
+    if (status === 'resolved')
+        return 'border border-emerald-200 bg-emerald-50 text-emerald-700';
+    if (status === 'closed')
+        return 'border border-[#E5E7EB] bg-[#F9FAFB] text-[#78829D]';
     return 'border border-blue-200 bg-[#F1F6FF] text-[#1B84FF]';
 };
 
 const priorityPill = (priority: string) => {
-    if (priority === 'urgent' || priority === 'high') return 'border border-rose-200 bg-rose-50 text-rose-700';
-    if (priority === 'medium') return 'border border-amber-200 bg-amber-50 text-amber-700';
+    if (priority === 'urgent' || priority === 'high')
+        return 'border border-rose-200 bg-rose-50 text-rose-700';
+    if (priority === 'medium')
+        return 'border border-amber-200 bg-amber-50 text-amber-700';
     return 'border border-[#E5E7EB] bg-[#FCFCFC] text-[#4B5675]';
 };
 
 export default function TicketsIndex({ tickets, filters }: TicketsIndexProps) {
     const [search, setSearch] = useState(filters?.search || '');
     const [selectedStatus, setSelectedStatus] = useState(filters?.status || '');
-    const [selectedPriority, setSelectedPriority] = useState(filters?.priority || '');
-    const [perPage, setPerPage] = useState(filters?.per_page || String(tickets.per_page || 10));
+    const [selectedPriority, setSelectedPriority] = useState(
+        filters?.priority || '',
+    );
+    const [perPage, setPerPage] = useState(
+        filters?.per_page || String(tickets.per_page || 10),
+    );
 
     const applyFilter = (key: string, val: string) => {
         const query = {
@@ -74,7 +89,10 @@ export default function TicketsIndex({ tickets, filters }: TicketsIndexProps) {
             per_page: perPage,
             [key]: val,
         };
-        router.get('/admin/tickets', query, { preserveState: true, replace: true });
+        router.get('/admin/tickets', query, {
+            preserveState: true,
+            replace: true,
+        });
     };
     return (
         <AdminLayout
@@ -89,7 +107,8 @@ export default function TicketsIndex({ tickets, filters }: TicketsIndexProps) {
                         Support Tickets & Inquiries
                     </h1>
                     <p className="mt-1 text-[13px] text-[#78829D]">
-                        Respond to member questions, technical reports, and membership assistance requests.
+                        Respond to member questions, technical reports, and
+                        membership assistance requests.
                     </p>
                 </div>
 
@@ -123,11 +142,36 @@ export default function TicketsIndex({ tickets, filters }: TicketsIndexProps) {
                                 <SelectValue placeholder="All Statuses" />
                             </SelectTrigger>
                             <SelectContent className={selectMenuClass}>
-                                <SelectItem value={ALL} className={selectItemClass}>All Statuses</SelectItem>
-                                <SelectItem value="open" className={selectItemClass}>Open</SelectItem>
-                                <SelectItem value="in_progress" className={selectItemClass}>In Progress</SelectItem>
-                                <SelectItem value="resolved" className={selectItemClass}>Resolved</SelectItem>
-                                <SelectItem value="closed" className={selectItemClass}>Closed</SelectItem>
+                                <SelectItem
+                                    value={ALL}
+                                    className={selectItemClass}
+                                >
+                                    All Statuses
+                                </SelectItem>
+                                <SelectItem
+                                    value="open"
+                                    className={selectItemClass}
+                                >
+                                    Open
+                                </SelectItem>
+                                <SelectItem
+                                    value="in_progress"
+                                    className={selectItemClass}
+                                >
+                                    In Progress
+                                </SelectItem>
+                                <SelectItem
+                                    value="resolved"
+                                    className={selectItemClass}
+                                >
+                                    Resolved
+                                </SelectItem>
+                                <SelectItem
+                                    value="closed"
+                                    className={selectItemClass}
+                                >
+                                    Closed
+                                </SelectItem>
                             </SelectContent>
                         </Select>
                         <Select
@@ -142,11 +186,36 @@ export default function TicketsIndex({ tickets, filters }: TicketsIndexProps) {
                                 <SelectValue placeholder="All Priorities" />
                             </SelectTrigger>
                             <SelectContent className={selectMenuClass}>
-                                <SelectItem value={ALL} className={selectItemClass}>All Priorities</SelectItem>
-                                <SelectItem value="urgent" className={selectItemClass}>Urgent</SelectItem>
-                                <SelectItem value="high" className={selectItemClass}>High</SelectItem>
-                                <SelectItem value="medium" className={selectItemClass}>Medium</SelectItem>
-                                <SelectItem value="low" className={selectItemClass}>Low</SelectItem>
+                                <SelectItem
+                                    value={ALL}
+                                    className={selectItemClass}
+                                >
+                                    All Priorities
+                                </SelectItem>
+                                <SelectItem
+                                    value="urgent"
+                                    className={selectItemClass}
+                                >
+                                    Urgent
+                                </SelectItem>
+                                <SelectItem
+                                    value="high"
+                                    className={selectItemClass}
+                                >
+                                    High
+                                </SelectItem>
+                                <SelectItem
+                                    value="medium"
+                                    className={selectItemClass}
+                                >
+                                    Medium
+                                </SelectItem>
+                                <SelectItem
+                                    value="low"
+                                    className={selectItemClass}
+                                >
+                                    Low
+                                </SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
@@ -186,7 +255,10 @@ export default function TicketsIndex({ tickets, filters }: TicketsIndexProps) {
                             <TableBody>
                                 {tickets.data.length === 0 ? (
                                     <TableRow className="border-[#F1F1F4] hover:bg-transparent">
-                                        <TableCell colSpan={8} className="h-32 text-center text-[13px] text-[#78829D]">
+                                        <TableCell
+                                            colSpan={8}
+                                            className="h-32 text-center text-[13px] text-[#78829D]"
+                                        >
                                             No support tickets in queue.
                                         </TableCell>
                                     </TableRow>
@@ -210,7 +282,10 @@ export default function TicketsIndex({ tickets, filters }: TicketsIndexProps) {
                                                     {t.subject}
                                                 </div>
                                                 <div className="text-[11px] text-[#78829D]">
-                                                    Created {new Date(t.created_at).toLocaleDateString()}
+                                                    Created{' '}
+                                                    {new Date(
+                                                        t.created_at,
+                                                    ).toLocaleDateString()}
                                                 </div>
                                             </TableCell>
                                             <TableCell className="px-4 py-3.5">
@@ -225,7 +300,9 @@ export default function TicketsIndex({ tickets, filters }: TicketsIndexProps) {
                                                 {t.category}
                                             </TableCell>
                                             <TableCell className="px-4 py-3.5">
-                                                <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase ${priorityPill(t.priority)}`}>
+                                                <span
+                                                    className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase ${priorityPill(t.priority)}`}
+                                                >
                                                     {t.priority}
                                                 </span>
                                             </TableCell>
@@ -241,7 +318,8 @@ export default function TicketsIndex({ tickets, filters }: TicketsIndexProps) {
                                                     href={`/admin/tickets/${t.id}`}
                                                     className="inline-flex items-center gap-1.5 rounded-lg border border-[#DBDFE9] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#071437] transition-colors hover:border-[#1B84FF] hover:bg-[#F1F6FF] hover:text-[#1B84FF]"
                                                 >
-                                                    Open Thread <ArrowRight className="size-3.5" />
+                                                    Open Thread{' '}
+                                                    <ArrowRight className="size-3.5" />
                                                 </Link>
                                             </TableCell>
                                         </TableRow>
@@ -255,12 +333,25 @@ export default function TicketsIndex({ tickets, filters }: TicketsIndexProps) {
                     <div className="flex flex-col items-center justify-between gap-3 border-t border-[#F1F1F4] px-5 py-3.5 text-[12.5px] text-[#78829D] sm:flex-row">
                         <div className="flex flex-wrap items-center gap-3">
                             <span>
-                                Showing <strong className="font-semibold text-[#071437]">{tickets.from || 0}</strong>–
-                                <strong className="font-semibold text-[#071437]">{tickets.to || 0}</strong> of{' '}
-                                <strong className="font-semibold text-[#071437]">{tickets.total}</strong> · Page {tickets.current_page} of {tickets.last_page}
+                                Showing{' '}
+                                <strong className="font-semibold text-[#071437]">
+                                    {tickets.from || 0}
+                                </strong>
+                                –
+                                <strong className="font-semibold text-[#071437]">
+                                    {tickets.to || 0}
+                                </strong>{' '}
+                                of{' '}
+                                <strong className="font-semibold text-[#071437]">
+                                    {tickets.total}
+                                </strong>{' '}
+                                · Page {tickets.current_page} of{' '}
+                                {tickets.last_page}
                             </span>
                             <div className="flex items-center gap-1.5">
-                                <span className="text-[12px] text-[#78829D]">Rows:</span>
+                                <span className="text-[12px] text-[#78829D]">
+                                    Rows:
+                                </span>
                                 <Select
                                     value={perPage}
                                     onValueChange={(val) => {
@@ -272,11 +363,17 @@ export default function TicketsIndex({ tickets, filters }: TicketsIndexProps) {
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent className={selectMenuClass}>
-                                        {['10', '25', '50', '100'].map((size) => (
-                                            <SelectItem key={size} value={size} className={selectItemClass}>
-                                                {size}
-                                            </SelectItem>
-                                        ))}
+                                        {['10', '25', '50', '100'].map(
+                                            (size) => (
+                                                <SelectItem
+                                                    key={size}
+                                                    value={size}
+                                                    className={selectItemClass}
+                                                >
+                                                    {size}
+                                                </SelectItem>
+                                            ),
+                                        )}
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -288,7 +385,9 @@ export default function TicketsIndex({ tickets, filters }: TicketsIndexProps) {
                                     href={link.url || '#'}
                                     preserveScroll
                                     disabled={!link.url}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                    dangerouslySetInnerHTML={{
+                                        __html: link.label,
+                                    }}
                                     className={`rounded-lg px-2.5 py-1 text-[12px] font-medium transition-colors ${
                                         link.active
                                             ? 'bg-[#1B84FF] font-semibold text-white'

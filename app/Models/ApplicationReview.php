@@ -2,14 +2,11 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ApplicationReview extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
         'application_id',
         'actor_id',
@@ -24,11 +21,13 @@ class ApplicationReview extends Model
         'is_internal' => 'boolean',
     ];
 
+    /** @return BelongsTo<MembershipApplication, $this> */
     public function application(): BelongsTo
     {
         return $this->belongsTo(MembershipApplication::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function actor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'actor_id');

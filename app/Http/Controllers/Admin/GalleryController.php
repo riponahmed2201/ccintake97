@@ -89,7 +89,11 @@ class GalleryController extends Controller
             if ($item->image_path && ! str_starts_with($item->image_path, '/')) {
                 Storage::disk('public')->delete($item->image_path);
             }
-            $item->image_path = $request->file('image')->store('cms/gallery', 'public');
+            $path = $request->file('image')->store('cms/gallery', 'public');
+            if ($path === false) {
+                throw new \RuntimeException('The uploaded image could not be stored.');
+            }
+            $item->image_path = $path;
         }
 
         $item->title = $validated['title'];

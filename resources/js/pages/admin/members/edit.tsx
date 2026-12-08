@@ -4,8 +4,22 @@ import AdminLayout from '@/layouts/admin-layout';
 import { Button } from '@/components/ui/button';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, Plus, Save, X } from 'lucide-react';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import {
+    ArrowLeft,
+    Check,
+    ChevronLeft,
+    ChevronRight,
+    Plus,
+    Save,
+    X,
+} from 'lucide-react';
 import type { College, Industry, Member } from '@/types';
 
 interface AdminMemberEditProps {
@@ -20,11 +34,36 @@ interface AdminMemberEditProps {
 }
 
 const STEPS = [
-    { key: 'basic', label: 'Basic & Account', title: 'Account & Personal Information', hint: 'Manage credentials, registry status, personal and family details.' },
-    { key: 'college', label: 'College', title: 'College & Cadet Affiliation', hint: 'Cadet college, house, intake year, and CCCL life membership.' },
-    { key: 'address', label: 'Address', title: 'Present & Permanent Address', hint: 'Residential contact details.' },
-    { key: 'career', label: 'Job Description', title: 'Professional Information', hint: 'Job description, organization, industry, and office contact.' },
-    { key: 'more', label: 'More', title: 'Social Links & Remarks', hint: 'External links and additional notes.' },
+    {
+        key: 'basic',
+        label: 'Basic & Account',
+        title: 'Account & Personal Information',
+        hint: 'Manage credentials, registry status, personal and family details.',
+    },
+    {
+        key: 'college',
+        label: 'College',
+        title: 'College & Cadet Affiliation',
+        hint: 'Cadet college, house, intake year, and CCCL life membership.',
+    },
+    {
+        key: 'address',
+        label: 'Address',
+        title: 'Present & Permanent Address',
+        hint: 'Residential contact details.',
+    },
+    {
+        key: 'career',
+        label: 'Job Description',
+        title: 'Professional Information',
+        hint: 'Job description, organization, industry, and office contact.',
+    },
+    {
+        key: 'more',
+        label: 'More',
+        title: 'Social Links & Remarks',
+        hint: 'External links and additional notes.',
+    },
 ] as const;
 
 const STEP_FIELDS: Record<string, number> = {
@@ -115,7 +154,11 @@ function FieldLabel({
         <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
             {children}
             {required && <span className="ml-1 text-[#F8285A]">*</span>}
-            {optional && <span className="ml-1.5 font-normal text-[#99A1B7]">(Optional)</span>}
+            {optional && (
+                <span className="ml-1.5 font-normal text-[#99A1B7]">
+                    (Optional)
+                </span>
+            )}
         </label>
     );
 }
@@ -137,8 +180,14 @@ function SectionCard({
     return (
         <section className="rounded-xl border border-[#F1F1F4] bg-white p-5 shadow-[0_3px_4px_0_rgba(0,0,0,0.03)] sm:p-6">
             <div className="border-b border-[#F1F1F4] pb-4">
-                <h2 className="text-[15px] font-semibold text-[#071437]">{title}</h2>
-                {subtitle && <p className="mt-0.5 text-[12.5px] text-[#78829D]">{subtitle}</p>}
+                <h2 className="text-[15px] font-semibold text-[#071437]">
+                    {title}
+                </h2>
+                {subtitle && (
+                    <p className="mt-0.5 text-[12.5px] text-[#78829D]">
+                        {subtitle}
+                    </p>
+                )}
             </div>
             <div className="mt-5">{children}</div>
         </section>
@@ -155,7 +204,9 @@ export default function AdminMemberEdit({
     bloodGroups,
     jobTypes,
 }: AdminMemberEditProps) {
-    const storedChildren = Array.isArray(member.profile?.children_names) ? member.profile.children_names : [];
+    const storedChildren = Array.isArray(member.profile?.children_names)
+        ? member.profile.children_names
+        : [];
     const [step, setStep] = useState(0);
     const [stepNotice, setStepNotice] = useState<string | null>(null);
 
@@ -176,7 +227,9 @@ export default function AdminMemberEdit({
         cadet_name: member.profile?.cadet_name || '',
         cccl_life_member_no: member.profile?.cccl_life_member_no || '',
         gender: member.profile?.gender || '',
-        date_of_birth: member.profile?.date_of_birth ? String(member.profile.date_of_birth).slice(0, 10) : '',
+        date_of_birth: member.profile?.date_of_birth
+            ? String(member.profile.date_of_birth).slice(0, 10)
+            : '',
         blood_group: member.profile?.blood_group || '',
         spouse_name: member.profile?.spouse_name || '',
         spouse_occupation: member.profile?.spouse_occupation || '',
@@ -187,7 +240,9 @@ export default function AdminMemberEdit({
         city: member.profile?.city || '',
         present_postal_code: member.profile?.present_postal_code || '',
         country_code: member.profile?.country_code || 'BD',
-        same_as_present_address: Boolean(member.profile?.same_as_present_address),
+        same_as_present_address: Boolean(
+            member.profile?.same_as_present_address,
+        ),
         permanent_address_line: member.profile?.permanent_address_line || '',
         permanent_area: member.profile?.permanent_area || '',
         permanent_city: member.profile?.permanent_city || '',
@@ -196,7 +251,9 @@ export default function AdminMemberEdit({
         job_type: member.profile?.job_type || '',
         designation: member.profile?.designation || '',
         organization: member.profile?.organization || '',
-        industry_id: member.profile?.industry_id ? String(member.profile.industry_id) : '',
+        industry_id: member.profile?.industry_id
+            ? String(member.profile.industry_id)
+            : '',
         office_address: member.profile?.office_address || '',
         office_phone: member.profile?.office_phone || '',
         professional_bio: member.profile?.professional_bio || '',
@@ -207,11 +264,16 @@ export default function AdminMemberEdit({
         remarks: member.profile?.remarks || '',
     });
 
-    const selectedCollege = colleges.find((c) => String(c.id) === form.data.college_id);
-    const houseOptions = selectedCollege?.short_name ? houses[selectedCollege.short_name] ?? [] : [];
-    const houseChoices = form.data.house_name && !houseOptions.includes(form.data.house_name)
-        ? [...houseOptions, form.data.house_name]
-        : houseOptions;
+    const selectedCollege = colleges.find(
+        (c) => String(c.id) === form.data.college_id,
+    );
+    const houseOptions = selectedCollege?.short_name
+        ? (houses[selectedCollege.short_name] ?? [])
+        : [];
+    const houseChoices =
+        form.data.house_name && !houseOptions.includes(form.data.house_name)
+            ? [...houseOptions, form.data.house_name]
+            : houseOptions;
 
     const goTo = (next: number) => {
         setStepNotice(null);
@@ -226,12 +288,15 @@ export default function AdminMemberEdit({
                 const firstKey = Object.keys(errors)[0];
                 const target = firstKey ? (STEP_FIELDS[firstKey] ?? 0) : 0;
                 setStep(target);
-                setStepNotice('Please fix the highlighted fields before saving.');
+                setStepNotice(
+                    'Please fix the highlighted fields before saving.',
+                );
             },
         });
     };
 
-    const addChild = () => form.setData('children_names', [...form.data.children_names, '']);
+    const addChild = () =>
+        form.setData('children_names', [...form.data.children_names, '']);
     const removeChild = (idx: number) => {
         const next = form.data.children_names.filter((_, i) => i !== idx);
         form.setData('children_names', next.length > 0 ? next : ['']);
@@ -247,11 +312,16 @@ export default function AdminMemberEdit({
             title={`Edit ${member.user?.name || 'Member'}`}
             breadcrumbs={[
                 { title: 'Members', href: '/admin/members' },
-                { title: member.user?.name || `Member #${member.id}`, href: `/admin/members/${member.id}` },
+                {
+                    title: member.user?.name || `Member #${member.id}`,
+                    href: `/admin/members/${member.id}`,
+                },
                 { title: 'Edit' },
             ]}
         >
-            <Head title={`Edit ${member.user?.name || 'Member'} - CCINTAKE 97 Admin`} />
+            <Head
+                title={`Edit ${member.user?.name || 'Member'} - CCINTAKE 97 Admin`}
+            />
 
             <div className="w-full space-y-6">
                 {/* Header */}
@@ -261,8 +331,12 @@ export default function AdminMemberEdit({
                             Edit Member Details
                         </h1>
                         <p className="mt-1 text-[13px] text-[#78829D]">
-                            Step {step + 1} of {STEPS.length} — {STEPS[step].label} for{' '}
-                            <strong className="text-[#071437]">{member.user?.name}</strong>.
+                            Step {step + 1} of {STEPS.length} —{' '}
+                            {STEPS[step].label} for{' '}
+                            <strong className="text-[#071437]">
+                                {member.user?.name}
+                            </strong>
+                            .
                         </p>
                     </div>
                     <div className="flex items-center gap-2">
@@ -303,13 +377,19 @@ export default function AdminMemberEdit({
                                                   : 'bg-[#F9F9F9] text-[#99A1B7]'
                                         }`}
                                     >
-                                        {done ? <Check className="size-3.5" /> : index + 1}
+                                        {done ? (
+                                            <Check className="size-3.5" />
+                                        ) : (
+                                            index + 1
+                                        )}
                                     </span>
                                     <div className="min-w-0">
                                         <span className="block text-[10px] font-medium tracking-wide text-[#99A1B7] uppercase">
                                             Step {index + 1}
                                         </span>
-                                        <span className={`block truncate text-[13px] font-semibold ${active ? 'text-[#1B84FF]' : done ? 'text-[#071437]' : 'text-[#78829D]'}`}>
+                                        <span
+                                            className={`block truncate text-[13px] font-semibold ${active ? 'text-[#1B84FF]' : done ? 'text-[#071437]' : 'text-[#78829D]'}`}
+                                        >
                                             {item.label}
                                         </span>
                                     </div>
@@ -328,172 +408,443 @@ export default function AdminMemberEdit({
                 <form onSubmit={handleSubmit} className="space-y-5">
                     {/* Step 0: Basic & Account */}
                     {step === 0 && (
-                        <SectionCard title={STEPS[0].title} subtitle={STEPS[0].hint}>
+                        <SectionCard
+                            title={STEPS[0].title}
+                            subtitle={STEPS[0].hint}
+                        >
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                                 <div>
                                     <FieldLabel required>Full Name</FieldLabel>
-                                    <Input required value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} className={fieldClass} />
+                                    <Input
+                                        required
+                                        value={form.data.name}
+                                        onChange={(e) =>
+                                            form.setData('name', e.target.value)
+                                        }
+                                        className={fieldClass}
+                                    />
                                     <ErrorText message={form.errors.name} />
                                 </div>
                                 <div>
-                                    <FieldLabel required>Email Address</FieldLabel>
-                                    <Input required type="email" value={form.data.email} onChange={(e) => form.setData('email', e.target.value)} className={fieldClass} />
+                                    <FieldLabel required>
+                                        Email Address
+                                    </FieldLabel>
+                                    <Input
+                                        required
+                                        type="email"
+                                        value={form.data.email}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'email',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className={fieldClass}
+                                    />
                                     <ErrorText message={form.errors.email} />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>Phone Number</FieldLabel>
-                                    <Input type="tel" value={form.data.phone} onChange={(e) => form.setData('phone', e.target.value)} className={fieldClass} />
+                                    <FieldLabel optional>
+                                        Phone Number
+                                    </FieldLabel>
+                                    <Input
+                                        type="tel"
+                                        value={form.data.phone}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'phone',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className={fieldClass}
+                                    />
                                     <ErrorText message={form.errors.phone} />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>New Password</FieldLabel>
+                                    <FieldLabel optional>
+                                        New Password
+                                    </FieldLabel>
                                     <Input
                                         type="password"
                                         minLength={8}
                                         value={form.data.password}
-                                        onChange={(e) => form.setData('password', e.target.value)}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'password',
+                                                e.target.value,
+                                            )
+                                        }
                                         placeholder="Leave blank to keep current"
                                         className={fieldClass}
                                     />
                                     <ErrorText message={form.errors.password} />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>Member ID / Code</FieldLabel>
-                                    <Input value={form.data.member_code} onChange={(e) => form.setData('member_code', e.target.value)} placeholder="Auto-assigned when approved" className={fieldClass} />
-                                    <ErrorText message={form.errors.member_code} />
+                                    <FieldLabel optional>
+                                        Member ID / Code
+                                    </FieldLabel>
+                                    <Input
+                                        value={form.data.member_code}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'member_code',
+                                                e.target.value,
+                                            )
+                                        }
+                                        placeholder="Auto-assigned when approved"
+                                        className={fieldClass}
+                                    />
+                                    <ErrorText
+                                        message={form.errors.member_code}
+                                    />
                                 </div>
                                 <div>
-                                    <FieldLabel required>Account Status</FieldLabel>
-                                    <Select value={form.data.account_status} onValueChange={(v) => form.setData('account_status', v)}>
-                                        <SelectTrigger className={selectTriggerClass}><SelectValue /></SelectTrigger>
-                                        <SelectContent className={selectMenuClass}>
-                                            {['active', 'pending', 'suspended', 'archived'].map((s) => (
-                                                <SelectItem key={s} value={s} className={`${selectItemClass} capitalize`}>{s}</SelectItem>
+                                    <FieldLabel required>
+                                        Account Status
+                                    </FieldLabel>
+                                    <Select
+                                        value={form.data.account_status}
+                                        onValueChange={(v) =>
+                                            form.setData('account_status', v)
+                                        }
+                                    >
+                                        <SelectTrigger
+                                            className={selectTriggerClass}
+                                        >
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent
+                                            className={selectMenuClass}
+                                        >
+                                            {[
+                                                'active',
+                                                'pending',
+                                                'suspended',
+                                                'archived',
+                                            ].map((s) => (
+                                                <SelectItem
+                                                    key={s}
+                                                    value={s}
+                                                    className={`${selectItemClass} capitalize`}
+                                                >
+                                                    {s}
+                                                </SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
-                                    <ErrorText message={form.errors.account_status} />
+                                    <ErrorText
+                                        message={form.errors.account_status}
+                                    />
                                 </div>
                                 <div>
-                                    <FieldLabel required>Membership Status</FieldLabel>
-                                    <Select value={form.data.membership_status} onValueChange={(v) => form.setData('membership_status', v)}>
-                                        <SelectTrigger className={selectTriggerClass}><SelectValue /></SelectTrigger>
-                                        <SelectContent className={selectMenuClass}>
-                                            {['pending', 'approved', 'rejected', 'suspended'].map((s) => (
-                                                <SelectItem key={s} value={s} className={`${selectItemClass} capitalize`}>{s}</SelectItem>
+                                    <FieldLabel required>
+                                        Membership Status
+                                    </FieldLabel>
+                                    <Select
+                                        value={form.data.membership_status}
+                                        onValueChange={(v) =>
+                                            form.setData(
+                                                'membership_status',
+                                                v as Member['membership_status'],
+                                            )
+                                        }
+                                    >
+                                        <SelectTrigger
+                                            className={selectTriggerClass}
+                                        >
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent
+                                            className={selectMenuClass}
+                                        >
+                                            {[
+                                                'pending',
+                                                'approved',
+                                                'rejected',
+                                                'suspended',
+                                            ].map((s) => (
+                                                <SelectItem
+                                                    key={s}
+                                                    value={s}
+                                                    className={`${selectItemClass} capitalize`}
+                                                >
+                                                    {s}
+                                                </SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
-                                    <ErrorText message={form.errors.membership_status} />
+                                    <ErrorText
+                                        message={form.errors.membership_status}
+                                    />
                                 </div>
                                 <div>
-                                    <FieldLabel required>Verification Status</FieldLabel>
-                                    <Select value={form.data.verification_status} onValueChange={(v) => form.setData('verification_status', v)}>
-                                        <SelectTrigger className={selectTriggerClass}><SelectValue /></SelectTrigger>
-                                        <SelectContent className={selectMenuClass}>
-                                            {['unverified', 'pending', 'verified', 'rejected'].map((s) => (
-                                                <SelectItem key={s} value={s} className={`${selectItemClass} capitalize`}>{s}</SelectItem>
+                                    <FieldLabel required>
+                                        Verification Status
+                                    </FieldLabel>
+                                    <Select
+                                        value={form.data.verification_status}
+                                        onValueChange={(v) =>
+                                            form.setData(
+                                                'verification_status',
+                                                v as Member['verification_status'],
+                                            )
+                                        }
+                                    >
+                                        <SelectTrigger
+                                            className={selectTriggerClass}
+                                        >
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent
+                                            className={selectMenuClass}
+                                        >
+                                            {[
+                                                'unverified',
+                                                'pending',
+                                                'verified',
+                                                'rejected',
+                                            ].map((s) => (
+                                                <SelectItem
+                                                    key={s}
+                                                    value={s}
+                                                    className={`${selectItemClass} capitalize`}
+                                                >
+                                                    {s}
+                                                </SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
-                                    <ErrorText message={form.errors.verification_status} />
+                                    <ErrorText
+                                        message={
+                                            form.errors.verification_status
+                                        }
+                                    />
                                 </div>
                             </div>
 
                             <div className="mt-5 grid grid-cols-1 gap-4 border-t border-[#F1F1F4] pt-5 sm:grid-cols-2 lg:grid-cols-4">
                                 <div>
                                     <FieldLabel optional>Cadet Name</FieldLabel>
-                                    <Input value={form.data.cadet_name} onChange={(e) => form.setData('cadet_name', e.target.value)} className={fieldClass} />
-                                    <ErrorText message={form.errors.cadet_name} />
+                                    <Input
+                                        value={form.data.cadet_name}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'cadet_name',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className={fieldClass}
+                                    />
+                                    <ErrorText
+                                        message={form.errors.cadet_name}
+                                    />
                                 </div>
                                 <div>
                                     <FieldLabel optional>Gender</FieldLabel>
-                                    <Select value={form.data.gender || NONE} onValueChange={(v) => form.setData('gender', v === NONE ? '' : v)}>
-                                        <SelectTrigger className={selectTriggerClass}><SelectValue placeholder="Select gender" /></SelectTrigger>
-                                        <SelectContent className={selectMenuClass}>
-                                            <SelectItem value={NONE} className={selectItemClass}>Not specified</SelectItem>
-                                            {['male', 'female', 'other'].map((g) => (
-                                                <SelectItem key={g} value={g} className={`${selectItemClass} capitalize`}>{g}</SelectItem>
-                                            ))}
+                                    <Select
+                                        value={form.data.gender || NONE}
+                                        onValueChange={(v) =>
+                                            form.setData(
+                                                'gender',
+                                                v === NONE ? '' : v,
+                                            )
+                                        }
+                                    >
+                                        <SelectTrigger
+                                            className={selectTriggerClass}
+                                        >
+                                            <SelectValue placeholder="Select gender" />
+                                        </SelectTrigger>
+                                        <SelectContent
+                                            className={selectMenuClass}
+                                        >
+                                            <SelectItem
+                                                value={NONE}
+                                                className={selectItemClass}
+                                            >
+                                                Not specified
+                                            </SelectItem>
+                                            {['male', 'female', 'other'].map(
+                                                (g) => (
+                                                    <SelectItem
+                                                        key={g}
+                                                        value={g}
+                                                        className={`${selectItemClass} capitalize`}
+                                                    >
+                                                        {g}
+                                                    </SelectItem>
+                                                ),
+                                            )}
                                         </SelectContent>
                                     </Select>
                                     <ErrorText message={form.errors.gender} />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>Date of Birth</FieldLabel>
+                                    <FieldLabel optional>
+                                        Date of Birth
+                                    </FieldLabel>
                                     <DatePicker
                                         value={form.data.date_of_birth}
-                                        onChange={(val) => form.setData('date_of_birth', val)}
+                                        onChange={(val) =>
+                                            form.setData('date_of_birth', val)
+                                        }
                                         placeholder="Select date of birth"
                                         defaultYear={1982}
                                         maxYear={new Date().getFullYear()}
                                     />
-                                    <ErrorText message={form.errors.date_of_birth} />
+                                    <ErrorText
+                                        message={form.errors.date_of_birth}
+                                    />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>Blood Group</FieldLabel>
-                                    <Select value={form.data.blood_group || NONE} onValueChange={(v) => form.setData('blood_group', v === NONE ? '' : v)}>
-                                        <SelectTrigger className={selectTriggerClass}><SelectValue placeholder="Select blood group" /></SelectTrigger>
-                                        <SelectContent className={selectMenuClass}>
-                                            <SelectItem value={NONE} className={selectItemClass}>Not specified</SelectItem>
+                                    <FieldLabel optional>
+                                        Blood Group
+                                    </FieldLabel>
+                                    <Select
+                                        value={form.data.blood_group || NONE}
+                                        onValueChange={(v) =>
+                                            form.setData(
+                                                'blood_group',
+                                                v === NONE ? '' : v,
+                                            )
+                                        }
+                                    >
+                                        <SelectTrigger
+                                            className={selectTriggerClass}
+                                        >
+                                            <SelectValue placeholder="Select blood group" />
+                                        </SelectTrigger>
+                                        <SelectContent
+                                            className={selectMenuClass}
+                                        >
+                                            <SelectItem
+                                                value={NONE}
+                                                className={selectItemClass}
+                                            >
+                                                Not specified
+                                            </SelectItem>
                                             {bloodGroups.map((bg) => (
-                                                <SelectItem key={bg} value={bg} className={selectItemClass}>{bg}</SelectItem>
+                                                <SelectItem
+                                                    key={bg}
+                                                    value={bg}
+                                                    className={selectItemClass}
+                                                >
+                                                    {bg}
+                                                </SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
-                                    <ErrorText message={form.errors.blood_group} />
+                                    <ErrorText
+                                        message={form.errors.blood_group}
+                                    />
                                 </div>
                             </div>
 
                             <div className="mt-5 grid grid-cols-1 gap-4 border-t border-[#F1F1F4] pt-5 sm:grid-cols-3">
                                 <div>
-                                    <FieldLabel optional>Spouse Name</FieldLabel>
-                                    <Input value={form.data.spouse_name} onChange={(e) => form.setData('spouse_name', e.target.value)} className={fieldClass} />
-                                    <ErrorText message={form.errors.spouse_name} />
+                                    <FieldLabel optional>
+                                        Spouse Name
+                                    </FieldLabel>
+                                    <Input
+                                        value={form.data.spouse_name}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'spouse_name',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className={fieldClass}
+                                    />
+                                    <ErrorText
+                                        message={form.errors.spouse_name}
+                                    />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>Spouse Occupation</FieldLabel>
-                                    <Input value={form.data.spouse_occupation} onChange={(e) => form.setData('spouse_occupation', e.target.value)} className={fieldClass} />
-                                    <ErrorText message={form.errors.spouse_occupation} />
+                                    <FieldLabel optional>
+                                        Spouse Occupation
+                                    </FieldLabel>
+                                    <Input
+                                        value={form.data.spouse_occupation}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'spouse_occupation',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className={fieldClass}
+                                    />
+                                    <ErrorText
+                                        message={form.errors.spouse_occupation}
+                                    />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>Spouse Job Location</FieldLabel>
-                                    <Input value={form.data.spouse_job_location} onChange={(e) => form.setData('spouse_job_location', e.target.value)} className={fieldClass} />
-                                    <ErrorText message={form.errors.spouse_job_location} />
+                                    <FieldLabel optional>
+                                        Spouse Job Location
+                                    </FieldLabel>
+                                    <Input
+                                        value={form.data.spouse_job_location}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'spouse_job_location',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className={fieldClass}
+                                    />
+                                    <ErrorText
+                                        message={
+                                            form.errors.spouse_job_location
+                                        }
+                                    />
                                 </div>
                             </div>
 
                             <div className="mt-5 border-t border-[#F1F1F4] pt-5">
                                 <div className="mb-2 flex items-center justify-between">
-                                    <FieldLabel optional>Children Names</FieldLabel>
+                                    <FieldLabel optional>
+                                        Children Names
+                                    </FieldLabel>
                                     <Button
                                         type="button"
                                         variant="outline"
                                         onClick={addChild}
                                         className="h-8 rounded-md border-[#DBDFE9] !bg-white px-2.5 text-[12px] font-semibold text-[#4B5675] hover:!bg-[#F9F9F9]"
                                     >
-                                        <Plus className="mr-1 size-3.5" /> Add Child
+                                        <Plus className="mr-1 size-3.5" /> Add
+                                        Child
                                     </Button>
                                 </div>
                                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                                    {form.data.children_names.map((child, idx) => (
-                                        <div key={idx} className="flex items-center gap-2">
-                                            <Input
-                                                value={child}
-                                                onChange={(e) => updateChild(idx, e.target.value)}
-                                                placeholder={`Child ${idx + 1} name`}
-                                                className={fieldClass}
-                                            />
-                                            <button
-                                                type="button"
-                                                onClick={() => removeChild(idx)}
-                                                className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md border border-[#DBDFE9] text-[#78829D] hover:border-[#F8285A] hover:text-[#F8285A]"
-                                                aria-label="Remove child"
+                                    {form.data.children_names.map(
+                                        (child, idx) => (
+                                            <div
+                                                key={idx}
+                                                className="flex items-center gap-2"
                                             >
-                                                <X className="size-4" />
-                                            </button>
-                                        </div>
-                                    ))}
+                                                <Input
+                                                    value={child}
+                                                    onChange={(e) =>
+                                                        updateChild(
+                                                            idx,
+                                                            e.target.value,
+                                                        )
+                                                    }
+                                                    placeholder={`Child ${idx + 1} name`}
+                                                    className={fieldClass}
+                                                />
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        removeChild(idx)
+                                                    }
+                                                    className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md border border-[#DBDFE9] text-[#78829D] hover:border-[#F8285A] hover:text-[#F8285A]"
+                                                    aria-label="Remove child"
+                                                >
+                                                    <X className="size-4" />
+                                                </button>
+                                            </div>
+                                        ),
+                                    )}
                                 </div>
                             </div>
                         </SectionCard>
@@ -501,35 +852,88 @@ export default function AdminMemberEdit({
 
                     {/* Step 1: College */}
                     {step === 1 && (
-                        <SectionCard title={STEPS[1].title} subtitle={STEPS[1].hint}>
+                        <SectionCard
+                            title={STEPS[1].title}
+                            subtitle={STEPS[1].hint}
+                        >
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div className="sm:col-span-2">
-                                    <FieldLabel optional>Cadet College</FieldLabel>
+                                    <FieldLabel optional>
+                                        Cadet College
+                                    </FieldLabel>
                                     <Select
                                         value={form.data.college_id || NONE}
-                                        onValueChange={(v) => form.setData((prev) => ({ ...prev, college_id: v === NONE ? '' : v, house_name: '' }))}
+                                        onValueChange={(v) =>
+                                            form.setData((prev) => ({
+                                                ...prev,
+                                                college_id: v === NONE ? '' : v,
+                                                house_name: '',
+                                            }))
+                                        }
                                     >
-                                        <SelectTrigger className={selectTriggerClass}><SelectValue placeholder="Select college" /></SelectTrigger>
-                                        <SelectContent className={selectMenuClass}>
-                                            <SelectItem value={NONE} className={selectItemClass}>Not assigned</SelectItem>
+                                        <SelectTrigger
+                                            className={selectTriggerClass}
+                                        >
+                                            <SelectValue placeholder="Select college" />
+                                        </SelectTrigger>
+                                        <SelectContent
+                                            className={selectMenuClass}
+                                        >
+                                            <SelectItem
+                                                value={NONE}
+                                                className={selectItemClass}
+                                            >
+                                                Not assigned
+                                            </SelectItem>
                                             {colleges.map((c) => (
-                                                <SelectItem key={c.id} value={String(c.id)} className={selectItemClass}>
-                                                    {c.short_name ? `${c.short_name} — ${c.name}` : c.name}
+                                                <SelectItem
+                                                    key={c.id}
+                                                    value={String(c.id)}
+                                                    className={selectItemClass}
+                                                >
+                                                    {c.short_name
+                                                        ? `${c.short_name} — ${c.name}`
+                                                        : c.name}
                                                 </SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
-                                    <ErrorText message={form.errors.college_id} />
+                                    <ErrorText
+                                        message={form.errors.college_id}
+                                    />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>Cadet Number</FieldLabel>
-                                    <Input value={form.data.college_cadet_no} onChange={(e) => form.setData('college_cadet_no', e.target.value)} className={fieldClass} />
-                                    <ErrorText message={form.errors.college_cadet_no} />
+                                    <FieldLabel optional>
+                                        Cadet Number
+                                    </FieldLabel>
+                                    <Input
+                                        value={form.data.college_cadet_no}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'college_cadet_no',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className={fieldClass}
+                                    />
+                                    <ErrorText
+                                        message={form.errors.college_cadet_no}
+                                    />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>Intake Year</FieldLabel>
-                                    <Input type="number" value="1997" readOnly disabled className={fieldClass} />
-                                    <ErrorText message={form.errors.intake_year} />
+                                    <FieldLabel optional>
+                                        Intake Year
+                                    </FieldLabel>
+                                    <Input
+                                        type="number"
+                                        value="1997"
+                                        readOnly
+                                        disabled
+                                        className={fieldClass}
+                                    />
+                                    <ErrorText
+                                        message={form.errors.intake_year}
+                                    />
                                 </div>
                                 <div>
                                     <FieldLabel optional>House Name</FieldLabel>
@@ -537,46 +941,129 @@ export default function AdminMemberEdit({
                                         <Select
                                             value={form.data.house_name || NONE}
                                             onValueChange={(v) => {
-                                                const house = v === NONE ? '' : v;
-                                                const autoColor = selectedCollege?.short_name ? houseColorMap[selectedCollege.short_name]?.[house] : undefined;
-                                                form.setData((prev) => ({ ...prev, house_name: house, house_color: autoColor ?? prev.house_color }));
+                                                const house =
+                                                    v === NONE ? '' : v;
+                                                const autoColor =
+                                                    selectedCollege?.short_name
+                                                        ? houseColorMap[
+                                                              selectedCollege
+                                                                  .short_name
+                                                          ]?.[house]
+                                                        : undefined;
+                                                form.setData((prev) => ({
+                                                    ...prev,
+                                                    house_name: house,
+                                                    house_color:
+                                                        autoColor ??
+                                                        prev.house_color,
+                                                }));
                                             }}
                                         >
-                                            <SelectTrigger className={selectTriggerClass}><SelectValue placeholder="Select house" /></SelectTrigger>
-                                            <SelectContent className={selectMenuClass}>
-                                                <SelectItem value={NONE} className={selectItemClass}>None</SelectItem>
+                                            <SelectTrigger
+                                                className={selectTriggerClass}
+                                            >
+                                                <SelectValue placeholder="Select house" />
+                                            </SelectTrigger>
+                                            <SelectContent
+                                                className={selectMenuClass}
+                                            >
+                                                <SelectItem
+                                                    value={NONE}
+                                                    className={selectItemClass}
+                                                >
+                                                    None
+                                                </SelectItem>
                                                 {houseChoices.map((h) => (
-                                                    <SelectItem key={h} value={h} className={selectItemClass}>{h}</SelectItem>
+                                                    <SelectItem
+                                                        key={h}
+                                                        value={h}
+                                                        className={
+                                                            selectItemClass
+                                                        }
+                                                    >
+                                                        {h}
+                                                    </SelectItem>
                                                 ))}
                                             </SelectContent>
                                         </Select>
                                     ) : (
-                                        <Input value={form.data.house_name} onChange={(e) => form.setData('house_name', e.target.value)} className={fieldClass} />
+                                        <Input
+                                            value={form.data.house_name}
+                                            onChange={(e) =>
+                                                form.setData(
+                                                    'house_name',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            className={fieldClass}
+                                        />
                                     )}
-                                    <ErrorText message={form.errors.house_name} />
+                                    <ErrorText
+                                        message={form.errors.house_name}
+                                    />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>House Color</FieldLabel>
-                                    <Select value={form.data.house_color || NONE} onValueChange={(v) => form.setData('house_color', v === NONE ? '' : v)}>
-                                        <SelectTrigger className={selectTriggerClass}><SelectValue placeholder="Select color" /></SelectTrigger>
-                                        <SelectContent className={selectMenuClass}>
-                                            <SelectItem value={NONE} className={selectItemClass}>None</SelectItem>
+                                    <FieldLabel optional>
+                                        House Color
+                                    </FieldLabel>
+                                    <Select
+                                        value={form.data.house_color || NONE}
+                                        onValueChange={(v) =>
+                                            form.setData(
+                                                'house_color',
+                                                v === NONE ? '' : v,
+                                            )
+                                        }
+                                    >
+                                        <SelectTrigger
+                                            className={selectTriggerClass}
+                                        >
+                                            <SelectValue placeholder="Select color" />
+                                        </SelectTrigger>
+                                        <SelectContent
+                                            className={selectMenuClass}
+                                        >
+                                            <SelectItem
+                                                value={NONE}
+                                                className={selectItemClass}
+                                            >
+                                                None
+                                            </SelectItem>
                                             {houseColors.map((c) => (
-                                                <SelectItem key={c} value={c} className={selectItemClass}>{c}</SelectItem>
+                                                <SelectItem
+                                                    key={c}
+                                                    value={c}
+                                                    className={selectItemClass}
+                                                >
+                                                    {c}
+                                                </SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
-                                    <ErrorText message={form.errors.house_color} />
+                                    <ErrorText
+                                        message={form.errors.house_color}
+                                    />
                                 </div>
                                 <div className="sm:col-span-2">
-                                    <FieldLabel optional>CCCL Life Member No (if any)</FieldLabel>
+                                    <FieldLabel optional>
+                                        CCCL Life Member No (if any)
+                                    </FieldLabel>
                                     <Input
                                         value={form.data.cccl_life_member_no}
-                                        onChange={(e) => form.setData('cccl_life_member_no', e.target.value)}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'cccl_life_member_no',
+                                                e.target.value,
+                                            )
+                                        }
                                         placeholder="Enter CCCL life member number (if any)"
                                         className={fieldClass}
                                     />
-                                    <ErrorText message={form.errors.cccl_life_member_no} />
+                                    <ErrorText
+                                        message={
+                                            form.errors.cccl_life_member_no
+                                        }
+                                    />
                                 </div>
                             </div>
                         </SectionCard>
@@ -584,31 +1071,94 @@ export default function AdminMemberEdit({
 
                     {/* Step 2: Address */}
                     {step === 2 && (
-                        <SectionCard title={STEPS[2].title} subtitle={STEPS[2].hint}>
+                        <SectionCard
+                            title={STEPS[2].title}
+                            subtitle={STEPS[2].hint}
+                        >
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div className="sm:col-span-2">
-                                    <FieldLabel optional>Present House / Road / Street</FieldLabel>
-                                    <Input value={form.data.present_address_line} onChange={(e) => form.setData('present_address_line', e.target.value)} className={fieldClass} />
+                                    <FieldLabel optional>
+                                        Present House / Road / Street
+                                    </FieldLabel>
+                                    <Input
+                                        value={form.data.present_address_line}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'present_address_line',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className={fieldClass}
+                                    />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>Present Area / Thana</FieldLabel>
-                                    <Input value={form.data.present_area} onChange={(e) => form.setData('present_area', e.target.value)} className={fieldClass} />
+                                    <FieldLabel optional>
+                                        Present Area / Thana
+                                    </FieldLabel>
+                                    <Input
+                                        value={form.data.present_area}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'present_area',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className={fieldClass}
+                                    />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>Present City / District</FieldLabel>
-                                    <Input value={form.data.city} onChange={(e) => form.setData('city', e.target.value)} className={fieldClass} />
+                                    <FieldLabel optional>
+                                        Present City / District
+                                    </FieldLabel>
+                                    <Input
+                                        value={form.data.city}
+                                        onChange={(e) =>
+                                            form.setData('city', e.target.value)
+                                        }
+                                        className={fieldClass}
+                                    />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>Present Postal Code</FieldLabel>
-                                    <Input value={form.data.present_postal_code} onChange={(e) => form.setData('present_postal_code', e.target.value)} className={fieldClass} />
+                                    <FieldLabel optional>
+                                        Present Postal Code
+                                    </FieldLabel>
+                                    <Input
+                                        value={form.data.present_postal_code}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'present_postal_code',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className={fieldClass}
+                                    />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>Present Country</FieldLabel>
-                                    <Select value={form.data.country_code || 'BD'} onValueChange={(v) => form.setData('country_code', v)}>
-                                        <SelectTrigger className={selectTriggerClass}><SelectValue /></SelectTrigger>
-                                        <SelectContent className={selectMenuClass}>
+                                    <FieldLabel optional>
+                                        Present Country
+                                    </FieldLabel>
+                                    <Select
+                                        value={form.data.country_code || 'BD'}
+                                        onValueChange={(v) =>
+                                            form.setData('country_code', v)
+                                        }
+                                    >
+                                        <SelectTrigger
+                                            className={selectTriggerClass}
+                                        >
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent
+                                            className={selectMenuClass}
+                                        >
                                             {COUNTRIES.map((c) => (
-                                                <SelectItem key={c.value} value={c.value} className={selectItemClass}>{c.label}</SelectItem>
+                                                <SelectItem
+                                                    key={c.value}
+                                                    value={c.value}
+                                                    className={selectItemClass}
+                                                >
+                                                    {c.label}
+                                                </SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
@@ -619,7 +1169,12 @@ export default function AdminMemberEdit({
                                 <input
                                     type="checkbox"
                                     checked={form.data.same_as_present_address}
-                                    onChange={(e) => form.setData('same_as_present_address', e.target.checked)}
+                                    onChange={(e) =>
+                                        form.setData(
+                                            'same_as_present_address',
+                                            e.target.checked,
+                                        )
+                                    }
                                     className="size-4 rounded border-[#DBDFE9] text-[#1B84FF]"
                                 />
                                 Permanent address is same as present address
@@ -628,28 +1183,104 @@ export default function AdminMemberEdit({
                             {!form.data.same_as_present_address && (
                                 <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                                     <div className="sm:col-span-2">
-                                        <FieldLabel optional>Permanent House / Road / Street</FieldLabel>
-                                        <Input value={form.data.permanent_address_line} onChange={(e) => form.setData('permanent_address_line', e.target.value)} className={fieldClass} />
+                                        <FieldLabel optional>
+                                            Permanent House / Road / Street
+                                        </FieldLabel>
+                                        <Input
+                                            value={
+                                                form.data.permanent_address_line
+                                            }
+                                            onChange={(e) =>
+                                                form.setData(
+                                                    'permanent_address_line',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            className={fieldClass}
+                                        />
                                     </div>
                                     <div>
-                                        <FieldLabel optional>Permanent Area / Thana</FieldLabel>
-                                        <Input value={form.data.permanent_area} onChange={(e) => form.setData('permanent_area', e.target.value)} className={fieldClass} />
+                                        <FieldLabel optional>
+                                            Permanent Area / Thana
+                                        </FieldLabel>
+                                        <Input
+                                            value={form.data.permanent_area}
+                                            onChange={(e) =>
+                                                form.setData(
+                                                    'permanent_area',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            className={fieldClass}
+                                        />
                                     </div>
                                     <div>
-                                        <FieldLabel optional>Permanent City / District</FieldLabel>
-                                        <Input value={form.data.permanent_city} onChange={(e) => form.setData('permanent_city', e.target.value)} className={fieldClass} />
+                                        <FieldLabel optional>
+                                            Permanent City / District
+                                        </FieldLabel>
+                                        <Input
+                                            value={form.data.permanent_city}
+                                            onChange={(e) =>
+                                                form.setData(
+                                                    'permanent_city',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            className={fieldClass}
+                                        />
                                     </div>
                                     <div>
-                                        <FieldLabel optional>Permanent Postal Code</FieldLabel>
-                                        <Input value={form.data.permanent_postal_code} onChange={(e) => form.setData('permanent_postal_code', e.target.value)} className={fieldClass} />
+                                        <FieldLabel optional>
+                                            Permanent Postal Code
+                                        </FieldLabel>
+                                        <Input
+                                            value={
+                                                form.data.permanent_postal_code
+                                            }
+                                            onChange={(e) =>
+                                                form.setData(
+                                                    'permanent_postal_code',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            className={fieldClass}
+                                        />
                                     </div>
                                     <div>
-                                        <FieldLabel optional>Permanent Country</FieldLabel>
-                                        <Select value={form.data.permanent_country_code || 'BD'} onValueChange={(v) => form.setData('permanent_country_code', v)}>
-                                            <SelectTrigger className={selectTriggerClass}><SelectValue /></SelectTrigger>
-                                            <SelectContent className={selectMenuClass}>
+                                        <FieldLabel optional>
+                                            Permanent Country
+                                        </FieldLabel>
+                                        <Select
+                                            value={
+                                                form.data
+                                                    .permanent_country_code ||
+                                                'BD'
+                                            }
+                                            onValueChange={(v) =>
+                                                form.setData(
+                                                    'permanent_country_code',
+                                                    v,
+                                                )
+                                            }
+                                        >
+                                            <SelectTrigger
+                                                className={selectTriggerClass}
+                                            >
+                                                <SelectValue />
+                                            </SelectTrigger>
+                                            <SelectContent
+                                                className={selectMenuClass}
+                                            >
                                                 {COUNTRIES.map((c) => (
-                                                    <SelectItem key={c.value} value={c.value} className={selectItemClass}>{c.label}</SelectItem>
+                                                    <SelectItem
+                                                        key={c.value}
+                                                        value={c.value}
+                                                        className={
+                                                            selectItemClass
+                                                        }
+                                                    >
+                                                        {c.label}
+                                                    </SelectItem>
                                                 ))}
                                             </SelectContent>
                                         </Select>
@@ -661,16 +1292,46 @@ export default function AdminMemberEdit({
 
                     {/* Step 3: Career */}
                     {step === 3 && (
-                        <SectionCard title={STEPS[3].title} subtitle={STEPS[3].hint}>
+                        <SectionCard
+                            title={STEPS[3].title}
+                            subtitle={STEPS[3].hint}
+                        >
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div>
-                                    <FieldLabel optional>Profession Category</FieldLabel>
-                                    <Select value={form.data.job_type || NONE} onValueChange={(v) => form.setData('job_type', v === NONE ? '' : v)}>
-                                        <SelectTrigger className={selectTriggerClass}><SelectValue placeholder="Select profession category" /></SelectTrigger>
-                                        <SelectContent className={selectMenuClass}>
-                                            <SelectItem value={NONE} className={selectItemClass}>None</SelectItem>
+                                    <FieldLabel optional>
+                                        Profession Category
+                                    </FieldLabel>
+                                    <Select
+                                        value={form.data.job_type || NONE}
+                                        onValueChange={(v) =>
+                                            form.setData(
+                                                'job_type',
+                                                v === NONE ? '' : v,
+                                            )
+                                        }
+                                    >
+                                        <SelectTrigger
+                                            className={selectTriggerClass}
+                                        >
+                                            <SelectValue placeholder="Select profession category" />
+                                        </SelectTrigger>
+                                        <SelectContent
+                                            className={selectMenuClass}
+                                        >
+                                            <SelectItem
+                                                value={NONE}
+                                                className={selectItemClass}
+                                            >
+                                                None
+                                            </SelectItem>
                                             {jobTypes.map((jt) => (
-                                                <SelectItem key={jt} value={jt} className={selectItemClass}>{jt}</SelectItem>
+                                                <SelectItem
+                                                    key={jt}
+                                                    value={jt}
+                                                    className={selectItemClass}
+                                                >
+                                                    {jt}
+                                                </SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
@@ -678,47 +1339,128 @@ export default function AdminMemberEdit({
                                 </div>
                                 <div>
                                     <FieldLabel optional>Industry</FieldLabel>
-                                    <Select value={form.data.industry_id || NONE} onValueChange={(v) => form.setData('industry_id', v === NONE ? '' : v)}>
-                                        <SelectTrigger className={selectTriggerClass}><SelectValue placeholder="Select industry" /></SelectTrigger>
-                                        <SelectContent className={selectMenuClass}>
-                                            <SelectItem value={NONE} className={selectItemClass}>None</SelectItem>
+                                    <Select
+                                        value={form.data.industry_id || NONE}
+                                        onValueChange={(v) =>
+                                            form.setData(
+                                                'industry_id',
+                                                v === NONE ? '' : v,
+                                            )
+                                        }
+                                    >
+                                        <SelectTrigger
+                                            className={selectTriggerClass}
+                                        >
+                                            <SelectValue placeholder="Select industry" />
+                                        </SelectTrigger>
+                                        <SelectContent
+                                            className={selectMenuClass}
+                                        >
+                                            <SelectItem
+                                                value={NONE}
+                                                className={selectItemClass}
+                                            >
+                                                None
+                                            </SelectItem>
                                             {industries.map((ind) => (
-                                                <SelectItem key={ind.id} value={String(ind.id)} className={selectItemClass}>{ind.name}</SelectItem>
+                                                <SelectItem
+                                                    key={ind.id}
+                                                    value={String(ind.id)}
+                                                    className={selectItemClass}
+                                                >
+                                                    {ind.name}
+                                                </SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
-                                    <ErrorText message={form.errors.industry_id} />
+                                    <ErrorText
+                                        message={form.errors.industry_id}
+                                    />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>Designation</FieldLabel>
-                                    <Input value={form.data.designation} onChange={(e) => form.setData('designation', e.target.value)} className={fieldClass} />
-                                    <ErrorText message={form.errors.designation} />
+                                    <FieldLabel optional>
+                                        Designation
+                                    </FieldLabel>
+                                    <Input
+                                        value={form.data.designation}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'designation',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className={fieldClass}
+                                    />
+                                    <ErrorText
+                                        message={form.errors.designation}
+                                    />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>Office Phone</FieldLabel>
-                                    <Input type="tel" value={form.data.office_phone} onChange={(e) => form.setData('office_phone', e.target.value)} className={fieldClass} />
-                                    <ErrorText message={form.errors.office_phone} />
+                                    <FieldLabel optional>
+                                        Office Phone
+                                    </FieldLabel>
+                                    <Input
+                                        type="tel"
+                                        value={form.data.office_phone}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'office_phone',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className={fieldClass}
+                                    />
+                                    <ErrorText
+                                        message={form.errors.office_phone}
+                                    />
                                 </div>
                                 <div className="sm:col-span-2">
-                                    <FieldLabel optional>Organization / Institution</FieldLabel>
-                                    <Input value={form.data.organization} onChange={(e) => form.setData('organization', e.target.value)} className={fieldClass} />
-                                    <ErrorText message={form.errors.organization} />
+                                    <FieldLabel optional>
+                                        Organization / Institution
+                                    </FieldLabel>
+                                    <Input
+                                        value={form.data.organization}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'organization',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className={fieldClass}
+                                    />
+                                    <ErrorText
+                                        message={form.errors.organization}
+                                    />
                                 </div>
                                 <div className="sm:col-span-2">
-                                    <FieldLabel optional>Office Address</FieldLabel>
+                                    <FieldLabel optional>
+                                        Office Address
+                                    </FieldLabel>
                                     <textarea
                                         rows={2}
                                         value={form.data.office_address}
-                                        onChange={(e) => form.setData('office_address', e.target.value)}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'office_address',
+                                                e.target.value,
+                                            )
+                                        }
                                         className={`${fieldClass} h-auto py-2`}
                                     />
                                 </div>
                                 <div className="sm:col-span-2">
-                                    <FieldLabel optional>Professional Bio</FieldLabel>
+                                    <FieldLabel optional>
+                                        Professional Bio
+                                    </FieldLabel>
                                     <textarea
                                         rows={3}
                                         value={form.data.professional_bio}
-                                        onChange={(e) => form.setData('professional_bio', e.target.value)}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'professional_bio',
+                                                e.target.value,
+                                            )
+                                        }
                                         className={`${fieldClass} h-auto py-2`}
                                     />
                                 </div>
@@ -727,7 +1469,12 @@ export default function AdminMemberEdit({
                                 <input
                                     type="checkbox"
                                     checked={form.data.owns_business}
-                                    onChange={(e) => form.setData('owns_business', e.target.checked)}
+                                    onChange={(e) =>
+                                        form.setData(
+                                            'owns_business',
+                                            e.target.checked,
+                                        )
+                                    }
                                     className="size-4 rounded border-[#DBDFE9] text-[#1B84FF]"
                                 />
                                 Member owns a business
@@ -737,29 +1484,84 @@ export default function AdminMemberEdit({
 
                     {/* Step 4: More */}
                     {step === 4 && (
-                        <SectionCard title={STEPS[4].title} subtitle={STEPS[4].hint}>
+                        <SectionCard
+                            title={STEPS[4].title}
+                            subtitle={STEPS[4].hint}
+                        >
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div>
-                                    <FieldLabel optional>Facebook URL</FieldLabel>
-                                    <Input type="url" value={form.data.facebook_url} onChange={(e) => form.setData('facebook_url', e.target.value)} placeholder="https://facebook.com/..." className={fieldClass} />
-                                    <ErrorText message={form.errors.facebook_url} />
+                                    <FieldLabel optional>
+                                        Facebook URL
+                                    </FieldLabel>
+                                    <Input
+                                        type="url"
+                                        value={form.data.facebook_url}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'facebook_url',
+                                                e.target.value,
+                                            )
+                                        }
+                                        placeholder="https://facebook.com/..."
+                                        className={fieldClass}
+                                    />
+                                    <ErrorText
+                                        message={form.errors.facebook_url}
+                                    />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>LinkedIn URL</FieldLabel>
-                                    <Input type="url" value={form.data.linkedin_url} onChange={(e) => form.setData('linkedin_url', e.target.value)} placeholder="https://linkedin.com/in/..." className={fieldClass} />
-                                    <ErrorText message={form.errors.linkedin_url} />
+                                    <FieldLabel optional>
+                                        LinkedIn URL
+                                    </FieldLabel>
+                                    <Input
+                                        type="url"
+                                        value={form.data.linkedin_url}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'linkedin_url',
+                                                e.target.value,
+                                            )
+                                        }
+                                        placeholder="https://linkedin.com/in/..."
+                                        className={fieldClass}
+                                    />
+                                    <ErrorText
+                                        message={form.errors.linkedin_url}
+                                    />
                                 </div>
                                 <div className="sm:col-span-2">
-                                    <FieldLabel optional>Website URL</FieldLabel>
-                                    <Input type="url" value={form.data.website_url} onChange={(e) => form.setData('website_url', e.target.value)} placeholder="https://..." className={fieldClass} />
-                                    <ErrorText message={form.errors.website_url} />
+                                    <FieldLabel optional>
+                                        Website URL
+                                    </FieldLabel>
+                                    <Input
+                                        type="url"
+                                        value={form.data.website_url}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'website_url',
+                                                e.target.value,
+                                            )
+                                        }
+                                        placeholder="https://..."
+                                        className={fieldClass}
+                                    />
+                                    <ErrorText
+                                        message={form.errors.website_url}
+                                    />
                                 </div>
                                 <div className="sm:col-span-2">
-                                    <FieldLabel optional>Additional Remarks</FieldLabel>
+                                    <FieldLabel optional>
+                                        Additional Remarks
+                                    </FieldLabel>
                                     <textarea
                                         rows={3}
                                         value={form.data.remarks}
-                                        onChange={(e) => form.setData('remarks', e.target.value)}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'remarks',
+                                                e.target.value,
+                                            )
+                                        }
                                         className={`${fieldClass} h-auto py-2`}
                                     />
                                 </div>
@@ -783,7 +1585,11 @@ export default function AdminMemberEdit({
                             <Button
                                 type="submit"
                                 disabled={form.processing}
-                                variant={step < STEPS.length - 1 ? 'outline' : 'default'}
+                                variant={
+                                    step < STEPS.length - 1
+                                        ? 'outline'
+                                        : 'default'
+                                }
                                 className={
                                     step < STEPS.length - 1
                                         ? 'rounded-lg border-[#DBDFE9] bg-white px-4 text-[13px] font-semibold text-[#071437] hover:bg-[#F9F9F9]'
@@ -800,7 +1606,8 @@ export default function AdminMemberEdit({
                                     className="rounded-lg bg-[#1B84FF] px-5 text-[13px] font-semibold text-white hover:bg-[#006AE6]"
                                     onClick={() => goTo(step + 1)}
                                 >
-                                    Next <ChevronRight className="ml-1 size-4" />
+                                    Next{' '}
+                                    <ChevronRight className="ml-1 size-4" />
                                 </Button>
                             )}
                         </div>

@@ -37,7 +37,11 @@ const labelClass = 'mb-1.5 block text-[12.5px] font-semibold text-[#071437]';
 export default function ArticleEdit({ article, categories }: ArticleEditProps) {
     const form = useForm({
         title: article.title || '',
-        category_id: article.category_id ? String(article.category_id) : (categories[0]?.id ? String(categories[0].id) : ''),
+        category_id: article.category_id
+            ? String(article.category_id)
+            : categories[0]?.id
+              ? String(categories[0].id)
+              : '',
         status: article.status || 'draft',
         excerpt: article.excerpt || '',
         body: article.body || '',
@@ -75,80 +79,161 @@ export default function ArticleEdit({ article, categories }: ArticleEditProps) {
                             Edit News / Announcement
                         </h2>
                         <p className="mt-0.5 text-[12.5px] text-[#78829D]">
-                            Update article content, category, or publishing status.
+                            Update article content, category, or publishing
+                            status.
                         </p>
                     </div>
 
                     <form onSubmit={handleSubmit} className="space-y-5 p-6">
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div className="sm:col-span-2">
-                                <label className={labelClass}>Article Headline *</label>
+                                <label className={labelClass}>
+                                    Article Headline *
+                                </label>
                                 <input
                                     required
                                     className={fieldClass}
                                     placeholder="e.g. Annual Executive Committee Election Results 2026"
                                     value={form.data.title}
-                                    onChange={(e) => form.setData('title', e.target.value)}
+                                    onChange={(e) =>
+                                        form.setData('title', e.target.value)
+                                    }
                                 />
-                                {form.errors.title && <p className="mt-1 text-[11.5px] text-[#F8285A]">{form.errors.title}</p>}
+                                {form.errors.title && (
+                                    <p className="mt-1 text-[11.5px] text-[#F8285A]">
+                                        {form.errors.title}
+                                    </p>
+                                )}
                             </div>
 
                             <div>
                                 <label className={labelClass}>Category *</label>
-                                <Select value={form.data.category_id} onValueChange={(v) => form.setData('category_id', v)}>
-                                    <SelectTrigger className={selectTriggerClass}>
+                                <Select
+                                    value={form.data.category_id}
+                                    onValueChange={(v) =>
+                                        form.setData('category_id', v)
+                                    }
+                                >
+                                    <SelectTrigger
+                                        className={selectTriggerClass}
+                                    >
                                         <SelectValue placeholder="Select category" />
                                     </SelectTrigger>
                                     <SelectContent className={selectMenuClass}>
                                         {categories.map((c) => (
-                                            <SelectItem key={c.id} value={String(c.id)} className={selectItemClass}>
+                                            <SelectItem
+                                                key={c.id}
+                                                value={String(c.id)}
+                                                className={selectItemClass}
+                                            >
                                                 {c.name}
                                             </SelectItem>
                                         ))}
                                     </SelectContent>
                                 </Select>
-                                {form.errors.category_id && <p className="mt-1 text-[11.5px] text-[#F8285A]">{form.errors.category_id}</p>}
+                                {form.errors.category_id && (
+                                    <p className="mt-1 text-[11.5px] text-[#F8285A]">
+                                        {form.errors.category_id}
+                                    </p>
+                                )}
                             </div>
 
                             <div>
-                                <label className={labelClass}>Publishing Status *</label>
-                                <Select value={form.data.status} onValueChange={(v) => form.setData('status', v)}>
-                                    <SelectTrigger className={selectTriggerClass}>
+                                <label className={labelClass}>
+                                    Publishing Status *
+                                </label>
+                                <Select
+                                    value={form.data.status}
+                                    onValueChange={(v) =>
+                                        form.setData(
+                                            'status',
+                                            v as Article['status'],
+                                        )
+                                    }
+                                >
+                                    <SelectTrigger
+                                        className={selectTriggerClass}
+                                    >
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent className={selectMenuClass}>
-                                        <SelectItem value="published" className={selectItemClass}>Published</SelectItem>
-                                        <SelectItem value="approved" className={selectItemClass}>Approved</SelectItem>
-                                        <SelectItem value="pending_review" className={selectItemClass}>Pending Review</SelectItem>
-                                        <SelectItem value="draft" className={selectItemClass}>Draft</SelectItem>
-                                        <SelectItem value="archived" className={selectItemClass}>Archived</SelectItem>
+                                        <SelectItem
+                                            value="published"
+                                            className={selectItemClass}
+                                        >
+                                            Published
+                                        </SelectItem>
+                                        <SelectItem
+                                            value="approved"
+                                            className={selectItemClass}
+                                        >
+                                            Approved
+                                        </SelectItem>
+                                        <SelectItem
+                                            value="pending_review"
+                                            className={selectItemClass}
+                                        >
+                                            Pending Review
+                                        </SelectItem>
+                                        <SelectItem
+                                            value="draft"
+                                            className={selectItemClass}
+                                        >
+                                            Draft
+                                        </SelectItem>
+                                        <SelectItem
+                                            value="archived"
+                                            className={selectItemClass}
+                                        >
+                                            Archived
+                                        </SelectItem>
                                     </SelectContent>
                                 </Select>
-                                {form.errors.status && <p className="mt-1 text-[11.5px] text-[#F8285A]">{form.errors.status}</p>}
+                                {form.errors.status && (
+                                    <p className="mt-1 text-[11.5px] text-[#F8285A]">
+                                        {form.errors.status}
+                                    </p>
+                                )}
                             </div>
 
                             <div className="sm:col-span-2">
-                                <label className={labelClass}>Short Summary / Excerpt</label>
+                                <label className={labelClass}>
+                                    Short Summary / Excerpt
+                                </label>
                                 <input
                                     className={fieldClass}
                                     placeholder="Brief summary for notification cards and social previews..."
                                     value={form.data.excerpt}
-                                    onChange={(e) => form.setData('excerpt', e.target.value)}
+                                    onChange={(e) =>
+                                        form.setData('excerpt', e.target.value)
+                                    }
                                 />
-                                {form.errors.excerpt && <p className="mt-1 text-[11.5px] text-[#F8285A]">{form.errors.excerpt}</p>}
+                                {form.errors.excerpt && (
+                                    <p className="mt-1 text-[11.5px] text-[#F8285A]">
+                                        {form.errors.excerpt}
+                                    </p>
+                                )}
                             </div>
 
                             <div className="sm:col-span-2">
-                                <label className={labelClass}>Full Article Body *</label>
+                                <label className={labelClass}>
+                                    Full Article Body *
+                                </label>
                                 <textarea
                                     required
                                     rows={10}
                                     className={textareaClass}
                                     placeholder="Write article content in HTML or plain text..."
                                     value={form.data.body}
-                                    onChange={(e) => form.setData('body', e.target.value)}
+                                    onChange={(e) =>
+                                        form.setData('body', e.target.value)
+                                    }
                                 />
-                                {form.errors.body && <p className="mt-1 text-[11.5px] text-[#F8285A]">{form.errors.body}</p>}
+                                {form.errors.body && (
+                                    <p className="mt-1 text-[11.5px] text-[#F8285A]">
+                                        {form.errors.body}
+                                    </p>
+                                )}
                             </div>
                         </div>
 

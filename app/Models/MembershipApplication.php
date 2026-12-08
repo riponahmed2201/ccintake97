@@ -2,15 +2,12 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class MembershipApplication extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
         'application_no',
         'member_id',
@@ -31,16 +28,19 @@ class MembershipApplication extends Model
         'decided_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<Member, $this> */
     public function member(): BelongsTo
     {
         return $this->belongsTo(Member::class);
     }
 
+    /** @return BelongsTo<College, $this> */
     public function declaredCollege(): BelongsTo
     {
         return $this->belongsTo(College::class, 'declared_college_id');
     }
 
+    /** @return HasMany<ApplicationReview, $this> */
     public function reviews(): HasMany
     {
         return $this->hasMany(ApplicationReview::class, 'application_id');

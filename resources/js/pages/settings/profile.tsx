@@ -26,7 +26,9 @@ export default function Profile({
 }) {
     const { auth } = usePage<PageProps>().props;
     const roles = auth?.user?.roles ?? [];
-    const isAdminUser = roles.some((r) => !['regular_member', 'verified_member'].includes(r));
+    const isAdminUser = roles.some(
+        (r) => !['regular_member', 'verified_member'].includes(r),
+    );
 
     const content = (
         <>
@@ -39,7 +41,8 @@ export default function Profile({
                             Account Profile
                         </h1>
                         <p className="mt-1 text-[13px] text-[#78829D]">
-                            Update your account display name, email address, and security settings.
+                            Update your account display name, email address, and
+                            security settings.
                         </p>
                     </div>
                     <Link
@@ -63,7 +66,8 @@ export default function Profile({
                                         Profile Information
                                     </h2>
                                     <p className="text-[12px] text-[#78829D]">
-                                        Basic account credentials used for login and audit history.
+                                        Basic account credentials used for login
+                                        and audit history.
                                     </p>
                                 </div>
                             </div>
@@ -75,10 +79,17 @@ export default function Profile({
                                 }}
                                 className="space-y-4 p-6"
                             >
-                                {({ processing, errors, recentlySuccessful }) => (
+                                {({
+                                    processing,
+                                    errors,
+                                    recentlySuccessful,
+                                }) => (
                                     <>
                                         <div>
-                                            <label htmlFor="name" className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
+                                            <label
+                                                htmlFor="name"
+                                                className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]"
+                                            >
                                                 Full Name
                                             </label>
                                             <Input
@@ -90,11 +101,17 @@ export default function Profile({
                                                 autoComplete="name"
                                                 placeholder="Full name"
                                             />
-                                            <InputError className="mt-1.5" message={errors.name} />
+                                            <InputError
+                                                className="mt-1.5"
+                                                message={errors.name}
+                                            />
                                         </div>
 
                                         <div>
-                                            <label htmlFor="email" className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
+                                            <label
+                                                htmlFor="email"
+                                                className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]"
+                                            >
                                                 Email Address
                                             </label>
                                             <Input
@@ -107,26 +124,37 @@ export default function Profile({
                                                 autoComplete="username"
                                                 placeholder="Email address"
                                             />
-                                            <InputError className="mt-1.5" message={errors.email} />
+                                            <InputError
+                                                className="mt-1.5"
+                                                message={errors.email}
+                                            />
                                         </div>
 
-                                        {mustVerifyEmail && auth.user.email_verified_at === null && (
-                                            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[12.5px] text-amber-800">
-                                                Your email address is unverified.{' '}
-                                                <Link
-                                                    href={send()}
-                                                    as="button"
-                                                    className="cursor-pointer font-semibold underline underline-offset-4"
-                                                >
-                                                    Click here to re-send the verification email.
-                                                </Link>
-                                                {status === 'verification-link-sent' && (
-                                                    <div className="mt-1.5 font-medium text-emerald-700">
-                                                        A new verification link has been sent to your email address.
-                                                    </div>
-                                                )}
-                                            </div>
-                                        )}
+                                        {mustVerifyEmail &&
+                                            auth.user.email_verified_at ===
+                                                null && (
+                                                <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[12.5px] text-amber-800">
+                                                    Your email address is
+                                                    unverified.{' '}
+                                                    <Link
+                                                        href={send()}
+                                                        as="button"
+                                                        className="cursor-pointer font-semibold underline underline-offset-4"
+                                                    >
+                                                        Click here to re-send
+                                                        the verification email.
+                                                    </Link>
+                                                    {status ===
+                                                        'verification-link-sent' && (
+                                                        <div className="mt-1.5 font-medium text-emerald-700">
+                                                            A new verification
+                                                            link has been sent
+                                                            to your email
+                                                            address.
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            )}
 
                                         <div className="flex items-center gap-3 border-t border-[#F1F1F4] pt-4">
                                             <Button
@@ -135,7 +163,9 @@ export default function Profile({
                                                 className="h-9 cursor-pointer rounded-lg bg-[#1B84FF] px-4 text-[13px] font-semibold text-white hover:bg-[#1B84FF]/90"
                                             >
                                                 <Save className="mr-1.5 size-4" />
-                                                {processing ? 'Saving...' : 'Save Changes'}
+                                                {processing
+                                                    ? 'Saving...'
+                                                    : 'Save Changes'}
                                             </Button>
                                             {recentlySuccessful && (
                                                 <span className="text-[12.5px] font-medium text-emerald-600">
@@ -161,7 +191,10 @@ export default function Profile({
 
     if (isAdminUser) {
         return (
-            <AdminLayout title="Account Profile" breadcrumbs={[{ title: 'Account Profile' }]}>
+            <AdminLayout
+                title="Account Profile"
+                breadcrumbs={[{ title: 'Account Profile' }]}
+            >
                 {content}
             </AdminLayout>
         );

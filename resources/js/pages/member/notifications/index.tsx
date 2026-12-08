@@ -13,15 +13,25 @@ interface NotificationsIndexProps {
     };
 }
 
-export default function MemberNotificationsIndex({ notifications }: NotificationsIndexProps) {
+export default function MemberNotificationsIndex({
+    notifications,
+}: NotificationsIndexProps) {
     const unreadCount = notifications.data.filter((n) => !n.read_at).length;
 
     const handleMarkAsRead = (id: string) => {
-        router.put(`/member/notifications/${id}/read`, {}, { preserveScroll: true });
+        router.put(
+            `/member/notifications/${id}/read`,
+            {},
+            { preserveScroll: true },
+        );
     };
 
     const handleMarkAllRead = () => {
-        router.post('/member/notifications/read-all', {}, { preserveScroll: true });
+        router.post(
+            '/member/notifications/read-all',
+            {},
+            { preserveScroll: true },
+        );
     };
 
     return (
@@ -39,7 +49,8 @@ export default function MemberNotificationsIndex({ notifications }: Notification
                             Notification Center
                         </h1>
                         <p className="mt-1 text-[13px] text-[#78829D]">
-                            Membership verification notices, event registration alerts, and connection updates.
+                            Membership verification notices, event registration
+                            alerts, and connection updates.
                         </p>
                     </div>
 
@@ -50,7 +61,8 @@ export default function MemberNotificationsIndex({ notifications }: Notification
                             onClick={handleMarkAllRead}
                             className="h-9 gap-1.5 self-start rounded-lg border-[#DBDFE9] !bg-white px-3.5 text-[12.5px] font-semibold text-[#4B5675] shadow-none hover:!bg-[#F9F9F9] hover:text-[#071437] sm:self-auto"
                         >
-                            <CheckCheck className="size-3.5 text-[#1B84FF]" /> Mark All as Read
+                            <CheckCheck className="size-3.5 text-[#1B84FF]" />{' '}
+                            Mark All as Read
                         </Button>
                     )}
                 </div>
@@ -62,14 +74,19 @@ export default function MemberNotificationsIndex({ notifications }: Notification
                             <div className="mb-3 flex size-11 items-center justify-center rounded-full bg-[#F1F6FF] text-[#1B84FF]">
                                 <Bell className="size-5" />
                             </div>
-                            <p className="text-[13.5px] font-semibold text-[#071437]">You&apos;re all caught up</p>
+                            <p className="text-[13.5px] font-semibold text-[#071437]">
+                                You&apos;re all caught up
+                            </p>
                             <p className="mt-1 max-w-md text-[12.5px] text-[#78829D]">
                                 You have no notifications right now.
                             </p>
                         </div>
                     ) : (
                         notifications.data.map((n) => {
-                            const data = typeof n.data === 'string' ? JSON.parse(n.data) : n.data;
+                            const data =
+                                typeof n.data === 'string'
+                                    ? JSON.parse(n.data)
+                                    : n.data;
                             const isRead = !!n.read_at;
                             return (
                                 <div
@@ -82,12 +99,16 @@ export default function MemberNotificationsIndex({ notifications }: Notification
                                 >
                                     <div className="min-w-0 space-y-1.5">
                                         <div className="flex flex-wrap items-center gap-2">
-                                            {!isRead && <span className="size-2 rounded-full bg-[#1B84FF]" />}
+                                            {!isRead && (
+                                                <span className="size-2 rounded-full bg-[#1B84FF]" />
+                                            )}
                                             <span className="inline-flex rounded-md bg-[#F1F6FF] px-2 py-0.5 text-[10.5px] font-semibold tracking-wide text-[#1B84FF] uppercase">
                                                 {n.category || 'Notification'}
                                             </span>
                                             <span className="text-[11.5px] text-[#99A1B7]">
-                                                {new Date(n.created_at).toLocaleString('en-US', {
+                                                {new Date(
+                                                    n.created_at,
+                                                ).toLocaleString('en-US', {
                                                     month: 'short',
                                                     day: 'numeric',
                                                     year: 'numeric',
@@ -96,8 +117,11 @@ export default function MemberNotificationsIndex({ notifications }: Notification
                                                 })}
                                             </span>
                                         </div>
-                                        <p className={`text-[13.5px] leading-relaxed ${!isRead ? 'font-semibold text-[#071437]' : 'font-medium text-[#4B5675]'}`}>
-                                            {data?.message || 'New association alert received.'}
+                                        <p
+                                            className={`text-[13.5px] leading-relaxed ${!isRead ? 'font-semibold text-[#071437]' : 'font-medium text-[#4B5675]'}`}
+                                        >
+                                            {data?.message ||
+                                                'New association alert received.'}
                                         </p>
                                     </div>
 
@@ -106,11 +130,14 @@ export default function MemberNotificationsIndex({ notifications }: Notification
                                             type="button"
                                             size="sm"
                                             variant="outline"
-                                            onClick={() => handleMarkAsRead(n.id)}
+                                            onClick={() =>
+                                                handleMarkAsRead(n.id)
+                                            }
                                             className="h-8.5 shrink-0 rounded-lg border-[#DBDFE9] !bg-white px-2.5 text-[12px] font-semibold text-[#1B84FF] hover:!bg-[#F1F6FF]"
                                             title="Mark as read"
                                         >
-                                            <Check className="mr-1 size-3.5" /> Read
+                                            <Check className="mr-1 size-3.5" />{' '}
+                                            Read
                                         </Button>
                                     )}
                                 </div>

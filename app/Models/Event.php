@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -10,7 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Event extends Model
 {
-    use HasFactory, SoftDeletes;
+    use SoftDeletes;
 
     protected $fillable = [
         'category_id',
@@ -47,16 +46,19 @@ class Event extends Model
         'published_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<EventCategory, $this> */
     public function category(): BelongsTo
     {
         return $this->belongsTo(EventCategory::class, 'category_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    /** @return HasMany<EventRegistration, $this> */
     public function registrations(): HasMany
     {
         return $this->hasMany(EventRegistration::class);

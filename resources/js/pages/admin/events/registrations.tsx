@@ -10,7 +10,14 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { ArrowLeft, Calendar, CheckCircle2, MapPin, QrCode, Users } from 'lucide-react';
+import {
+    ArrowLeft,
+    Calendar,
+    CheckCircle2,
+    MapPin,
+    QrCode,
+    Users,
+} from 'lucide-react';
 import type { Event, EventRegistration } from '@/types';
 
 interface RegistrationsProps {
@@ -26,9 +33,15 @@ interface RegistrationsProps {
 const fieldClass =
     'h-10 w-full rounded-md border !border-[#DBDFE9] !bg-white px-3 text-[13px] font-normal !text-[#071437] !shadow-none outline-none transition-all duration-200 placeholder:!text-[#99A1B7] hover:!border-[#C4CADA] focus:!border-[#1B84FF] focus:!ring-[3px] focus:!ring-[#1B84FF]/10 dark:!bg-white dark:!text-[#071437]';
 
-export default function EventRegistrations({ event, registrations }: RegistrationsProps) {
+export default function EventRegistrations({
+    event,
+    registrations,
+}: RegistrationsProps) {
     const [qrCodeInput, setQrCodeInput] = useState('');
-    const [checkinMessage, setCheckinMessage] = useState<{ text: string; error?: boolean } | null>(null);
+    const [checkinMessage, setCheckinMessage] = useState<{
+        text: string;
+        error?: boolean;
+    } | null>(null);
 
     const handleCheckinSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -40,7 +53,12 @@ export default function EventRegistrations({ event, registrations }: Registratio
                 headers: {
                     'Content-Type': 'application/json',
                     Accept: 'application/json',
-                    'X-CSRF-TOKEN': (document.querySelector('meta[name="csrf-token"]') as any)?.content || '',
+                    'X-CSRF-TOKEN':
+                        (
+                            document.querySelector(
+                                'meta[name="csrf-token"]',
+                            ) as any
+                        )?.content || '',
                 },
                 body: JSON.stringify({ qr_token: qrCodeInput.trim() }),
             });
@@ -50,10 +68,16 @@ export default function EventRegistrations({ event, registrations }: Registratio
                 setQrCodeInput('');
                 router.reload({ only: ['registrations'] });
             } else {
-                setCheckinMessage({ text: data.message || 'Check-in failed.', error: true });
+                setCheckinMessage({
+                    text: data.message || 'Check-in failed.',
+                    error: true,
+                });
             }
         } catch {
-            setCheckinMessage({ text: 'Error executing check-in.', error: true });
+            setCheckinMessage({
+                text: 'Error executing check-in.',
+                error: true,
+            });
         }
     };
 
@@ -78,16 +102,22 @@ export default function EventRegistrations({ event, registrations }: Registratio
 
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                     <div className="rounded-xl border border-[#F1F1F4] bg-white p-6 shadow-[0_3px_4px_0_rgba(0,0,0,0.03)] md:col-span-2">
-                        <h1 className="text-[18px] font-bold text-[#071437]">{event.title}</h1>
+                        <h1 className="text-[18px] font-bold text-[#071437]">
+                            {event.title}
+                        </h1>
                         <div className="mt-3 flex flex-wrap gap-4 text-[13px] text-[#4B5675]">
                             <span className="inline-flex items-center gap-1.5">
                                 <MapPin className="size-4 text-[#78829D]" />
-                                <strong className="font-semibold text-[#071437]">{event.venue}</strong>
+                                <strong className="font-semibold text-[#071437]">
+                                    {event.venue}
+                                </strong>
                             </span>
                             <span className="inline-flex items-center gap-1.5">
                                 <Calendar className="size-4 text-[#78829D]" />
                                 <strong className="font-semibold text-[#071437]">
-                                    {new Date(event.starts_on).toLocaleDateString()}
+                                    {new Date(
+                                        event.starts_on,
+                                    ).toLocaleDateString()}
                                 </strong>
                                 · Start Time: {event.start_time || 'TBA'}
                             </span>
@@ -110,7 +140,10 @@ export default function EventRegistrations({ event, registrations }: Registratio
                             <QrCode className="size-4" />
                             Live QR Check-in Terminal
                         </div>
-                        <form onSubmit={handleCheckinSubmit} className="space-y-3">
+                        <form
+                            onSubmit={handleCheckinSubmit}
+                            className="space-y-3"
+                        >
                             <input
                                 placeholder="Scan or paste QR Token..."
                                 value={qrCodeInput}
@@ -167,8 +200,12 @@ export default function EventRegistrations({ event, registrations }: Registratio
                             <TableBody>
                                 {registrations.data.length === 0 ? (
                                     <TableRow className="border-[#F1F1F4] hover:bg-transparent">
-                                        <TableCell colSpan={6} className="h-32 text-center text-[13px] text-[#78829D]">
-                                            No registrations found for this event yet.
+                                        <TableCell
+                                            colSpan={6}
+                                            className="h-32 text-center text-[13px] text-[#78829D]"
+                                        >
+                                            No registrations found for this
+                                            event yet.
                                         </TableCell>
                                     </TableRow>
                                 ) : (
@@ -190,26 +227,40 @@ export default function EventRegistrations({ event, registrations }: Registratio
                                                     {reg.member?.college?.name}
                                                 </div>
                                                 <div className="text-[11px] text-[#99A1B7]">
-                                                    Cadet No. {reg.member?.college_cadet_no}
+                                                    Cadet No.{' '}
+                                                    {
+                                                        reg.member
+                                                            ?.college_cadet_no
+                                                    }
                                                 </div>
                                             </TableCell>
                                             <TableCell className="px-4 py-3.5">
                                                 <span className="text-[13px] font-semibold text-[#071437]">
                                                     {reg.guest_count} guests
                                                 </span>
-                                                {reg.guests && reg.guests.length > 0 && (
-                                                    <div className="text-[11px] text-[#78829D]">
-                                                        ({reg.guests.map((g) => g.name).join(', ')})
-                                                    </div>
-                                                )}
+                                                {reg.guests &&
+                                                    reg.guests.length > 0 && (
+                                                        <div className="text-[11px] text-[#78829D]">
+                                                            (
+                                                            {reg.guests
+                                                                .map(
+                                                                    (g) =>
+                                                                        g.name,
+                                                                )
+                                                                .join(', ')}
+                                                            )
+                                                        </div>
+                                                    )}
                                             </TableCell>
                                             <TableCell className="px-4 py-3.5 font-mono text-[12px] text-[#78829D]">
-                                                {reg.qr_token.substring(0, 16)}...
+                                                {reg.qr_token.substring(0, 16)}
+                                                ...
                                             </TableCell>
                                             <TableCell className="px-4 py-3.5">
                                                 <span
                                                     className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${
-                                                        reg.status === 'attended'
+                                                        reg.status ===
+                                                        'attended'
                                                             ? 'border border-emerald-200 bg-emerald-50 text-emerald-700'
                                                             : 'border border-blue-200 bg-[#F1F6FF] text-[#1B84FF]'
                                                     }`}
@@ -221,15 +272,24 @@ export default function EventRegistrations({ event, registrations }: Registratio
                                                 {reg.checked_in_at ? (
                                                     <span className="inline-flex items-center justify-end gap-1 font-semibold text-emerald-600">
                                                         <CheckCircle2 className="size-3.5" />
-                                                        {new Date(reg.checked_in_at).toLocaleTimeString([], {
-                                                            hour: '2-digit',
-                                                            minute: '2-digit',
-                                                        })}
+                                                        {new Date(
+                                                            reg.checked_in_at,
+                                                        ).toLocaleTimeString(
+                                                            [],
+                                                            {
+                                                                hour: '2-digit',
+                                                                minute: '2-digit',
+                                                            },
+                                                        )}
                                                     </span>
                                                 ) : (
                                                     <button
                                                         type="button"
-                                                        onClick={() => setQrCodeInput(reg.qr_token)}
+                                                        onClick={() =>
+                                                            setQrCodeInput(
+                                                                reg.qr_token,
+                                                            )
+                                                        }
                                                         className="text-[12.5px] font-semibold text-[#1B84FF] hover:underline"
                                                     >
                                                         Manual Check-in

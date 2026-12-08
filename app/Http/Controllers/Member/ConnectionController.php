@@ -62,8 +62,12 @@ class ConnectionController extends Controller
     public function send(Request $request, int $memberId): RedirectResponse
     {
         $viewer = $request->user()->member;
-        if (! $viewer) abort(403);
-        if ($viewer->id === $memberId) return back()->with('error', 'Cannot connect with yourself.');
+        if (! $viewer) {
+            abort(403);
+        }
+        if ($viewer->id === $memberId) {
+            return back()->with('error', 'Cannot connect with yourself.');
+        }
 
         $existing = MemberConnection::where(function ($q) use ($viewer, $memberId) {
             $q->where('requester_id', $viewer->id)->where('addressee_id', $memberId);

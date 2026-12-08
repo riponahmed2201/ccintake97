@@ -196,7 +196,7 @@ class ReferenceDataSeeder extends Seeder
             'events.view', 'events.manage', 'events.publish', 'events.checkin', 'events.export',
             'articles.view', 'articles.create', 'articles.edit', 'articles.publish', 'gallery.manage', 'gallery.review_submissions',
             'businesses.view', 'businesses.moderate', 'businesses.verify', 'initiatives.manage', 'documents.manage', 'documents.view_confidential',
-            'tickets.manage', 'tickets.reply', 'notifications.broadcast', 'reports.view', 'reports.export', 'audit.view', 'directory.browse'
+            'tickets.manage', 'tickets.reply', 'notifications.broadcast', 'reports.view', 'reports.export', 'audit.view', 'directory.browse',
         ]);
 
         Role::findOrCreate('college_admin', 'web');
@@ -206,32 +206,32 @@ class ReferenceDataSeeder extends Seeder
         $membershipManager = Role::findOrCreate('membership_manager', 'web');
         $membershipManager->givePermissionTo([
             'admin.access', 'members.view_all', 'members.create', 'members.edit', 'members.approve', 'members.verify', 'members.suspend', 'members.export',
-            'applications.view', 'applications.review', 'applications.decide', 'directory.browse', 'reports.view'
+            'applications.view', 'applications.review', 'applications.decide', 'directory.browse', 'reports.view',
         ]);
 
         $membershipReviewer = Role::findOrCreate('membership_reviewer', 'web');
         $membershipReviewer->givePermissionTo([
-            'admin.access', 'members.view_all', 'applications.view', 'applications.review', 'directory.browse'
+            'admin.access', 'members.view_all', 'applications.view', 'applications.review', 'directory.browse',
         ]);
 
         $eventManager = Role::findOrCreate('event_manager', 'web');
         $eventManager->givePermissionTo([
-            'admin.access', 'events.view', 'events.manage', 'events.publish', 'events.checkin', 'events.export', 'directory.browse'
+            'admin.access', 'events.view', 'events.manage', 'events.publish', 'events.checkin', 'events.export', 'directory.browse',
         ]);
 
         $contentEditor = Role::findOrCreate('content_editor', 'web');
         $contentEditor->givePermissionTo([
-            'admin.access', 'articles.view', 'articles.create', 'articles.edit', 'directory.browse'
+            'admin.access', 'articles.view', 'articles.create', 'articles.edit', 'directory.browse',
         ]);
 
         $contentPublisher = Role::findOrCreate('content_publisher', 'web');
         $contentPublisher->givePermissionTo([
-            'admin.access', 'articles.view', 'articles.create', 'articles.edit', 'articles.publish', 'gallery.manage', 'gallery.review_submissions', 'directory.browse'
+            'admin.access', 'articles.view', 'articles.create', 'articles.edit', 'articles.publish', 'gallery.manage', 'gallery.review_submissions', 'directory.browse',
         ]);
 
         $verifiedMember = Role::findOrCreate('verified_member', 'web');
         $verifiedMember->givePermissionTo([
-            'directory.browse', 'connections.manage', 'mentorship.participate'
+            'directory.browse', 'connections.manage', 'mentorship.participate',
         ]);
 
         Role::findOrCreate('regular_member', 'web');
@@ -258,13 +258,9 @@ class ReferenceDataSeeder extends Seeder
         }
     }
 
-    /**
-     * Install the bundled crest (database/seeders/assets/college-logos/{CODE}.png)
-     * onto the public disk, unless an admin has already uploaded one.
-     */
     private function seedInitialAdmins(): void
     {
-        $configured = env('SEED_ADMIN_PASSWORD');
+        $configured = config('intake97.seed_admin_password');
 
         foreach (self::INITIAL_ADMINS as $admin) {
             if (User::where('email', $admin['email'])->exists()) {
@@ -307,6 +303,10 @@ class ReferenceDataSeeder extends Seeder
         }
     }
 
+    /**
+     * Install the bundled crest (database/seeders/assets/college-logos/{CODE}.png)
+     * onto the public disk, unless an admin has already uploaded one.
+     */
     private function seedCollegeLogo(College $college): void
     {
         if ($college->logo_path || ! $college->short_name) {
@@ -320,8 +320,9 @@ class ReferenceDataSeeder extends Seeder
 
         $target = 'college-logos/'.strtoupper($college->short_name).'.png';
         $disk = Storage::disk('public');
-        if (! $disk->exists($target)) {
-            $disk->put($target, file_get_contents($source));
+        $contents = file_get_contents($source);
+        if ($contents !== false && ! $disk->exists($target)) {
+            $disk->put($target, $contents);
         }
 
         $college->update(['logo_path' => $target]);

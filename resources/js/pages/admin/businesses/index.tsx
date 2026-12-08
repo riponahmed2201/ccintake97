@@ -2,7 +2,13 @@ import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '@/layouts/admin-layout';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -18,7 +24,17 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Briefcase, CheckCircle2, ExternalLink, MoreHorizontal, Pencil, Plus, Search, Star, XCircle } from 'lucide-react';
+import {
+    Briefcase,
+    CheckCircle2,
+    ExternalLink,
+    MoreHorizontal,
+    Pencil,
+    Plus,
+    Search,
+    Star,
+    XCircle,
+} from 'lucide-react';
 import type { Business } from '@/types';
 
 interface BusinessesIndexProps {
@@ -54,16 +70,22 @@ const selectItemClass =
     'cursor-pointer rounded-lg py-2 pr-8 pl-2.5 text-[13px] text-[#071437] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF] dark:text-[#071437]';
 
 const statusPill = (status: string) => {
-    if (status === 'approved') return 'border border-emerald-200 bg-emerald-50 text-emerald-700';
-    if (status === 'pending') return 'border border-amber-200 bg-amber-50 text-amber-700';
+    if (status === 'approved')
+        return 'border border-emerald-200 bg-emerald-50 text-emerald-700';
+    if (status === 'pending')
+        return 'border border-amber-200 bg-amber-50 text-amber-700';
     return 'border border-rose-200 bg-rose-50 text-rose-700';
 };
 
-export default function BusinessesIndex({ businesses, filters }: BusinessesIndexProps) {
-
+export default function BusinessesIndex({
+    businesses,
+    filters,
+}: BusinessesIndexProps) {
     const [search, setSearch] = useState(filters?.search || '');
     const [selectedStatus, setSelectedStatus] = useState(filters?.status || '');
-    const [perPage, setPerPage] = useState(filters?.per_page || String(businesses.per_page || 10));
+    const [perPage, setPerPage] = useState(
+        filters?.per_page || String(businesses.per_page || 10),
+    );
 
     const applyFilter = (key: string, val: string) => {
         const query = {
@@ -72,19 +94,34 @@ export default function BusinessesIndex({ businesses, filters }: BusinessesIndex
             per_page: perPage,
             [key]: val,
         };
-        router.get('/admin/businesses', query, { preserveState: true, replace: true });
+        router.get('/admin/businesses', query, {
+            preserveState: true,
+            replace: true,
+        });
     };
 
     const handleVerify = (id: number) => {
-        router.post(`/admin/businesses/${id}/verify`, {}, { preserveScroll: true });
+        router.post(
+            `/admin/businesses/${id}/verify`,
+            {},
+            { preserveScroll: true },
+        );
     };
 
     const handleReject = (id: number) => {
-        router.post(`/admin/businesses/${id}/reject`, {}, { preserveScroll: true });
+        router.post(
+            `/admin/businesses/${id}/reject`,
+            {},
+            { preserveScroll: true },
+        );
     };
 
     const handleToggleFeatured = (id: number) => {
-        router.post(`/admin/businesses/${id}/feature`, {}, { preserveScroll: true });
+        router.post(
+            `/admin/businesses/${id}/feature`,
+            {},
+            { preserveScroll: true },
+        );
     };
 
     return (
@@ -101,7 +138,8 @@ export default function BusinessesIndex({ businesses, filters }: BusinessesIndex
                             Alumni Commercial Business Directory
                         </h1>
                         <p className="mt-1 text-[13px] text-[#78829D]">
-                            Review and verify member business listings to foster mutual commercial engagement.
+                            Review and verify member business listings to foster
+                            mutual commercial engagement.
                         </p>
                     </div>
                     <Link
@@ -142,10 +180,30 @@ export default function BusinessesIndex({ businesses, filters }: BusinessesIndex
                                 <SelectValue placeholder="All Statuses" />
                             </SelectTrigger>
                             <SelectContent className={selectMenuClass}>
-                                <SelectItem value={ALL} className={selectItemClass}>All Statuses</SelectItem>
-                                <SelectItem value="approved" className={selectItemClass}>Approved</SelectItem>
-                                <SelectItem value="pending" className={selectItemClass}>Pending</SelectItem>
-                                <SelectItem value="rejected" className={selectItemClass}>Rejected</SelectItem>
+                                <SelectItem
+                                    value={ALL}
+                                    className={selectItemClass}
+                                >
+                                    All Statuses
+                                </SelectItem>
+                                <SelectItem
+                                    value="approved"
+                                    className={selectItemClass}
+                                >
+                                    Approved
+                                </SelectItem>
+                                <SelectItem
+                                    value="pending"
+                                    className={selectItemClass}
+                                >
+                                    Pending
+                                </SelectItem>
+                                <SelectItem
+                                    value="rejected"
+                                    className={selectItemClass}
+                                >
+                                    Rejected
+                                </SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
@@ -185,7 +243,10 @@ export default function BusinessesIndex({ businesses, filters }: BusinessesIndex
                             <TableBody>
                                 {businesses.data.length === 0 ? (
                                     <TableRow className="border-[#F1F1F4] hover:bg-transparent">
-                                        <TableCell colSpan={8} className="h-32 text-center text-[13px] text-[#78829D]">
+                                        <TableCell
+                                            colSpan={8}
+                                            className="h-32 text-center text-[13px] text-[#78829D]"
+                                        >
                                             No businesses found in directory.
                                         </TableCell>
                                     </TableRow>
@@ -204,7 +265,10 @@ export default function BusinessesIndex({ businesses, filters }: BusinessesIndex
                                                         <Briefcase className="size-4" />
                                                     </div>
                                                     <div>
-                                                        <Link href={`/admin/businesses/${b.id}/edit`} className="text-[13px] font-semibold text-[#071437] hover:text-[#1B84FF]">
+                                                        <Link
+                                                            href={`/admin/businesses/${b.id}/edit`}
+                                                            className="text-[13px] font-semibold text-[#071437] hover:text-[#1B84FF]"
+                                                        >
                                                             {b.name}
                                                         </Link>
                                                         {b.website && (
@@ -214,7 +278,10 @@ export default function BusinessesIndex({ businesses, filters }: BusinessesIndex
                                                                 rel="noreferrer"
                                                                 className="mt-0.5 inline-flex items-center gap-1 text-[11.5px] text-[#1B84FF] hover:underline"
                                                             >
-                                                                {b.website.replace('https://', '')}{' '}
+                                                                {b.website.replace(
+                                                                    'https://',
+                                                                    '',
+                                                                )}{' '}
                                                                 <ExternalLink className="size-3" />
                                                             </a>
                                                         )}
@@ -226,15 +293,21 @@ export default function BusinessesIndex({ businesses, filters }: BusinessesIndex
                                                     {b.owner?.user?.name}
                                                 </div>
                                                 <div className="text-[11px] text-[#78829D]">
-                                                    {b.owner?.college?.short_name || b.owner?.college?.name}
+                                                    {b.owner?.college
+                                                        ?.short_name ||
+                                                        b.owner?.college?.name}
                                                 </div>
                                             </TableCell>
                                             <TableCell className="px-4 py-3.5 text-[13px] text-[#4B5675]">
                                                 <div>{b.industry?.name}</div>
-                                                <div className="text-[11px] text-[#99A1B7]">{b.category?.name}</div>
+                                                <div className="text-[11px] text-[#99A1B7]">
+                                                    {b.category?.name}
+                                                </div>
                                             </TableCell>
                                             <TableCell className="px-4 py-3.5 text-[13px] text-[#4B5675]">
-                                                {b.city ? `${b.city}, ${b.country_code}` : b.country_code}
+                                                {b.city
+                                                    ? `${b.city}, ${b.country_code}`
+                                                    : b.country_code}
                                             </TableCell>
                                             <TableCell className="px-4 py-3.5">
                                                 <span
@@ -246,7 +319,11 @@ export default function BusinessesIndex({ businesses, filters }: BusinessesIndex
                                             <TableCell className="px-4 py-3.5">
                                                 <button
                                                     type="button"
-                                                    onClick={() => handleToggleFeatured(b.id)}
+                                                    onClick={() =>
+                                                        handleToggleFeatured(
+                                                            b.id,
+                                                        )
+                                                    }
                                                     className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-[12px] font-semibold transition-colors ${
                                                         b.is_featured
                                                             ? 'bg-amber-50 text-amber-600'
@@ -254,13 +331,17 @@ export default function BusinessesIndex({ businesses, filters }: BusinessesIndex
                                                     }`}
                                                 >
                                                     <Star className="size-3.5 fill-current" />
-                                                    {b.is_featured ? 'Featured' : 'Standard'}
+                                                    {b.is_featured
+                                                        ? 'Featured'
+                                                        : 'Standard'}
                                                 </button>
                                             </TableCell>
                                             <TableCell className="px-5 py-3.5 text-right">
                                                 <div className="flex justify-end">
                                                     <DropdownMenu modal={false}>
-                                                        <DropdownMenuTrigger asChild>
+                                                        <DropdownMenuTrigger
+                                                            asChild
+                                                        >
                                                             <button
                                                                 type="button"
                                                                 className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-transparent text-[#78829D] transition-colors hover:border-[#DBDFE9] hover:bg-[#F9F9F9] hover:text-[#071437]"
@@ -269,39 +350,64 @@ export default function BusinessesIndex({ businesses, filters }: BusinessesIndex
                                                                 <MoreHorizontal className="size-4" />
                                                             </button>
                                                         </DropdownMenuTrigger>
-                                                        <DropdownMenuContent align="end" className="w-48 rounded-xl border-[#F1F1F4] !bg-white p-1.5 !text-[#071437] shadow-[0_12px_32px_-8px_rgba(7,20,55,0.16)]">
+                                                        <DropdownMenuContent
+                                                            align="end"
+                                                            className="w-48 rounded-xl border-[#F1F1F4] !bg-white p-1.5 !text-[#071437] shadow-[0_12px_32px_-8px_rgba(7,20,55,0.16)]"
+                                                        >
                                                             <DropdownMenuItem
-                                                                onSelect={() => router.visit(`/admin/businesses/${b.id}/edit`)}
+                                                                onSelect={() =>
+                                                                    router.visit(
+                                                                        `/admin/businesses/${b.id}/edit`,
+                                                                    )
+                                                                }
                                                                 className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#071437] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]"
                                                             >
                                                                 <Pencil className="size-4 text-[#1B84FF]" />
                                                                 Edit Business
                                                             </DropdownMenuItem>
                                                             <DropdownMenuItem
-                                                                onSelect={() => handleToggleFeatured(b.id)}
+                                                                onSelect={() =>
+                                                                    handleToggleFeatured(
+                                                                        b.id,
+                                                                    )
+                                                                }
                                                                 className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#071437] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]"
                                                             >
                                                                 <Star className="size-4 text-amber-500" />
-                                                                {b.is_featured ? 'Unfeature' : 'Mark Featured'}
+                                                                {b.is_featured
+                                                                    ? 'Unfeature'
+                                                                    : 'Mark Featured'}
                                                             </DropdownMenuItem>
-                                                            {b.status !== 'approved' && (
+                                                            {b.status !==
+                                                                'approved' && (
                                                                 <DropdownMenuItem
-                                                                    onSelect={() => handleVerify(b.id)}
+                                                                    onSelect={() =>
+                                                                        handleVerify(
+                                                                            b.id,
+                                                                        )
+                                                                    }
                                                                     className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#17C653] focus:!bg-[#EAFFF1] focus:!text-[#17C653]"
                                                                 >
                                                                     <CheckCircle2 className="size-4 text-[#17C653]" />
-                                                                    Approve Business
+                                                                    Approve
+                                                                    Business
                                                                 </DropdownMenuItem>
                                                             )}
-                                                            {b.status !== 'rejected' && (
+                                                            {b.status !==
+                                                                'rejected' && (
                                                                 <>
                                                                     <DropdownMenuSeparator className="my-1 bg-[#F1F1F4]" />
                                                                     <DropdownMenuItem
-                                                                        onSelect={() => handleReject(b.id)}
+                                                                        onSelect={() =>
+                                                                            handleReject(
+                                                                                b.id,
+                                                                            )
+                                                                        }
                                                                         className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#F8285A] focus:!bg-[#FFEEF3] focus:!text-[#F8285A]"
                                                                     >
                                                                         <XCircle className="size-4 text-[#F8285A]" />
-                                                                        Reject Business
+                                                                        Reject
+                                                                        Business
                                                                     </DropdownMenuItem>
                                                                 </>
                                                             )}
@@ -320,12 +426,25 @@ export default function BusinessesIndex({ businesses, filters }: BusinessesIndex
                     <div className="flex flex-col items-center justify-between gap-3 border-t border-[#F1F1F4] px-5 py-3.5 text-[12.5px] text-[#78829D] sm:flex-row">
                         <div className="flex flex-wrap items-center gap-3">
                             <span>
-                                Showing <strong className="font-semibold text-[#071437]">{businesses.from || 0}</strong>–
-                                <strong className="font-semibold text-[#071437]">{businesses.to || 0}</strong> of{' '}
-                                <strong className="font-semibold text-[#071437]">{businesses.total}</strong> · Page {businesses.current_page} of {businesses.last_page}
+                                Showing{' '}
+                                <strong className="font-semibold text-[#071437]">
+                                    {businesses.from || 0}
+                                </strong>
+                                –
+                                <strong className="font-semibold text-[#071437]">
+                                    {businesses.to || 0}
+                                </strong>{' '}
+                                of{' '}
+                                <strong className="font-semibold text-[#071437]">
+                                    {businesses.total}
+                                </strong>{' '}
+                                · Page {businesses.current_page} of{' '}
+                                {businesses.last_page}
                             </span>
                             <div className="flex items-center gap-1.5">
-                                <span className="text-[12px] text-[#78829D]">Rows:</span>
+                                <span className="text-[12px] text-[#78829D]">
+                                    Rows:
+                                </span>
                                 <Select
                                     value={perPage}
                                     onValueChange={(val) => {
@@ -337,11 +456,17 @@ export default function BusinessesIndex({ businesses, filters }: BusinessesIndex
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent className={selectMenuClass}>
-                                        {['10', '25', '50', '100'].map((size) => (
-                                            <SelectItem key={size} value={size} className={selectItemClass}>
-                                                {size}
-                                            </SelectItem>
-                                        ))}
+                                        {['10', '25', '50', '100'].map(
+                                            (size) => (
+                                                <SelectItem
+                                                    key={size}
+                                                    value={size}
+                                                    className={selectItemClass}
+                                                >
+                                                    {size}
+                                                </SelectItem>
+                                            ),
+                                        )}
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -353,7 +478,9 @@ export default function BusinessesIndex({ businesses, filters }: BusinessesIndex
                                     href={link.url || '#'}
                                     preserveScroll
                                     disabled={!link.url}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                    dangerouslySetInnerHTML={{
+                                        __html: link.label,
+                                    }}
                                     className={`rounded-lg px-2.5 py-1 text-[12px] font-medium transition-colors ${
                                         link.active
                                             ? 'bg-[#1B84FF] font-semibold text-white'

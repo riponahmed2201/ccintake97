@@ -42,7 +42,8 @@ export default function MemberArticlesIndex({
                         Association News &amp; Announcements
                     </h1>
                     <p className="mt-1 text-[13px] text-[#78829D]">
-                        Read official association updates, batch stories, notices, and alumni achievements.
+                        Read official association updates, batch stories,
+                        notices, and alumni achievements.
                     </p>
                 </div>
 
@@ -60,7 +61,8 @@ export default function MemberArticlesIndex({
                         All Categories
                     </button>
                     {categories.map((c) => {
-                        const active = String(c.id) === String(selectedCategoryId);
+                        const active =
+                            String(c.id) === String(selectedCategoryId);
                         return (
                             <button
                                 key={c.id}
@@ -85,9 +87,12 @@ export default function MemberArticlesIndex({
                             <div className="mb-3 flex size-11 items-center justify-center rounded-full bg-[#F1F6FF] text-[#1B84FF]">
                                 <Newspaper className="size-5" />
                             </div>
-                            <p className="text-[13.5px] font-semibold text-[#071437]">No articles found</p>
+                            <p className="text-[13.5px] font-semibold text-[#071437]">
+                                No articles found
+                            </p>
                             <p className="mt-1 max-w-md text-[12.5px] text-[#78829D]">
-                                No articles or notices were found in this category.
+                                No articles or notices were found in this
+                                category.
                             </p>
                         </div>
                     ) : (
@@ -103,7 +108,10 @@ export default function MemberArticlesIndex({
                                         </span>
                                         <span className="inline-flex items-center gap-1">
                                             <Calendar className="size-3" />
-                                            {new Date(art.published_at || art.created_at).toLocaleDateString('en-US', {
+                                            {new Date(
+                                                art.published_at ||
+                                                    art.created_at,
+                                            ).toLocaleDateString('en-US', {
                                                 month: 'short',
                                                 day: 'numeric',
                                                 year: 'numeric',
@@ -119,7 +127,8 @@ export default function MemberArticlesIndex({
                                     </Link>
 
                                     <p className="line-clamp-3 text-[12.5px] leading-relaxed text-[#78829D]">
-                                        {art.excerpt || 'Read the full announcement for details.'}
+                                        {art.excerpt ||
+                                            'Read the full announcement for details.'}
                                     </p>
                                 </div>
 
@@ -128,7 +137,8 @@ export default function MemberArticlesIndex({
                                         href={`/member/articles/${art.slug}`}
                                         className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#1B84FF] hover:text-[#006AE6]"
                                     >
-                                        Read Article <ArrowRight className="size-3.5" />
+                                        Read Article{' '}
+                                        <ArrowRight className="size-3.5" />
                                     </Link>
                                 </div>
                             </div>

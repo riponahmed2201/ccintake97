@@ -50,16 +50,19 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         ];
     }
 
+    /** @return HasOne<Member, $this> */
     public function member(): HasOne
     {
         return $this->hasOne(Member::class);
     }
 
+    /** @return HasMany<SupportTicket, $this> */
     public function supportTickets(): HasMany
     {
         return $this->hasMany(SupportTicket::class);
     }
 
+    /** @return HasMany<AuditLog, $this> */
     public function auditLogs(): HasMany
     {
         return $this->hasMany(AuditLog::class);

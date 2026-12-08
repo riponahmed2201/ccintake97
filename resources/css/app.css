@@ -10,10 +10,12 @@
 @theme {
     /* Editorial serif for prestigious display headings + Manrope for crisp modern UI. */
     --font-sans:
-        'Manrope', 'Noto Sans Bengali', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
-        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+        'Manrope', 'Noto Sans Bengali', ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
     --font-serif:
-        'Playfair Display', 'Noto Serif Bengali', Georgia, 'Times New Roman', serif;
+        'Playfair Display', 'Noto Serif Bengali', Georgia, 'Times New Roman',
+        serif;
     --font-nav:
         'Manrope', 'Noto Sans Bengali', ui-sans-serif, system-ui, sans-serif;
     /* Admin and member panels: dense data UI reads best in Inter. */
@@ -21,7 +23,8 @@
         'Inter', 'Noto Sans Bengali', ui-sans-serif, system-ui, sans-serif;
     /* Brand wordmark only — matches the outlined lettering in the crest logo. */
     --font-brand:
-        'Playfair Display', 'Noto Serif Bengali', Georgia, 'Times New Roman', serif;
+        'Playfair Display', 'Noto Serif Bengali', Georgia, 'Times New Roman',
+        serif;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -71,12 +74,12 @@
     --color-sidebar-ring: var(--sidebar-ring);
 
     --color-brand-navy: #101a2c;
-    --color-brand-cream: #F8FAFC;
-    --color-brand-gold: #5E0A0A;
-    --color-brand-gold-bright: #FFC27D;
-    --color-brand-gold-muted: #8B0505;
+    --color-brand-cream: #f8fafc;
+    --color-brand-gold: #5e0a0a;
+    --color-brand-gold-bright: #ffc27d;
+    --color-brand-gold-muted: #8b0505;
     --color-brand-ink-deep: #071018;
-    --color-brand-cream-text: #F8FAFC;
+    --color-brand-cream-text: #f8fafc;
 }
 
 :root {
@@ -190,7 +193,7 @@
     }
 
     ::selection {
-        background-color: #5E0A0A;
+        background-color: #5e0a0a;
         color: #fff;
     }
 

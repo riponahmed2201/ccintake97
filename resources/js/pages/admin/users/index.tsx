@@ -4,7 +4,13 @@ import AdminLayout from '@/layouts/admin-layout';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import {
     Dialog,
     DialogContent,
@@ -27,7 +33,16 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Ban, CheckCircle2, MoreHorizontal, Plus, Search, ShieldCheck, UserCog, UserPlus } from 'lucide-react';
+import {
+    Ban,
+    CheckCircle2,
+    MoreHorizontal,
+    Plus,
+    Search,
+    ShieldCheck,
+    UserCog,
+    UserPlus,
+} from 'lucide-react';
 
 interface RoleOption {
     id: number;
@@ -80,8 +95,10 @@ const selectItemClass =
     'cursor-pointer rounded-lg py-2 pr-8 pl-2.5 text-[13px] text-[#071437] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF] dark:text-[#071437]';
 
 const statusBadgeClass = (status: string) => {
-    if (status === 'active') return 'border-emerald-200 bg-emerald-50 text-emerald-700';
-    if (status === 'suspended') return 'border-rose-200 bg-rose-50 text-rose-700';
+    if (status === 'active')
+        return 'border-emerald-200 bg-emerald-50 text-emerald-700';
+    if (status === 'suspended')
+        return 'border-rose-200 bg-rose-50 text-rose-700';
     return 'border-amber-200 bg-amber-50 text-amber-700';
 };
 
@@ -90,7 +107,9 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
     const [scope, setScope] = useState(filters?.scope || 'all');
     const [selectedRole, setSelectedRole] = useState(filters?.role || '');
     const [selectedStatus, setSelectedStatus] = useState(filters?.status || '');
-    const [perPage, setPerPage] = useState(filters?.per_page || String(users.per_page || 20));
+    const [perPage, setPerPage] = useState(
+        filters?.per_page || String(users.per_page || 20),
+    );
 
     // Assign Roles modal state
     const [assignUser, setAssignUser] = useState<UserItem | null>(null);
@@ -104,7 +123,9 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
     const [newPhone, setNewPhone] = useState('');
     const [newPassword, setNewPassword] = useState('');
     const [newRoles, setNewRoles] = useState<string[]>([]);
-    const [createErrors, setCreateErrors] = useState<Record<string, string>>({});
+    const [createErrors, setCreateErrors] = useState<Record<string, string>>(
+        {},
+    );
     const [creating, setCreating] = useState(false);
 
     const applyFilter = (key: string, val: string) => {
@@ -129,13 +150,16 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
 
     const toggleAssignRole = (roleName: string) => {
         setAssignRolesList((prev) =>
-            prev.includes(roleName) ? prev.filter((r) => r !== roleName) : [...prev, roleName],
+            prev.includes(roleName)
+                ? prev.filter((r) => r !== roleName)
+                : [...prev, roleName],
         );
     };
 
     const handleAssignSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (!assignUser || assignRolesList.length === 0 || assignSubmitting) return;
+        if (!assignUser || assignRolesList.length === 0 || assignSubmitting)
+            return;
 
         router.post(
             `/admin/users/${assignUser.id}/roles`,
@@ -161,7 +185,9 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
 
     const toggleNewRole = (roleName: string) => {
         setNewRoles((prev) =>
-            prev.includes(roleName) ? prev.filter((r) => r !== roleName) : [...prev, roleName],
+            prev.includes(roleName)
+                ? prev.filter((r) => r !== roleName)
+                : [...prev, roleName],
         );
     };
 
@@ -192,13 +218,22 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
     };
 
     const handleToggleStatus = (u: UserItem) => {
-        const actionLabel = u.account_status === 'active' ? 'suspend' : 'activate';
-        if (!confirm(`Are you sure you want to ${actionLabel} ${u.name}?`)) return;
-        router.post(`/admin/users/${u.id}/toggle-status`, {}, { preserveScroll: true });
+        const actionLabel =
+            u.account_status === 'active' ? 'suspend' : 'activate';
+        if (!confirm(`Are you sure you want to ${actionLabel} ${u.name}?`))
+            return;
+        router.post(
+            `/admin/users/${u.id}/toggle-status`,
+            {},
+            { preserveScroll: true },
+        );
     };
 
     return (
-        <AdminLayout title="Users & Role Assignments" breadcrumbs={[{ title: 'Users' }]}>
+        <AdminLayout
+            title="Users & Role Assignments"
+            breadcrumbs={[{ title: 'Users' }]}
+        >
             <Head title="Users - CCINTAKE 97 Admin" />
 
             <div className="space-y-6">
@@ -208,7 +243,8 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                             User Management & Role Assignments
                         </h1>
                         <p className="mt-1 text-[13px] text-[#78829D]">
-                            Manage user accounts, assign RBAC roles, and control portal access across the platform.
+                            Manage user accounts, assign RBAC roles, and control
+                            portal access across the platform.
                         </p>
                     </div>
                     <Button
@@ -249,9 +285,24 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                                 <SelectValue placeholder="All Users" />
                             </SelectTrigger>
                             <SelectContent className={selectMenuClass}>
-                                <SelectItem value="all" className={selectItemClass}>All Users</SelectItem>
-                                <SelectItem value="staff" className={selectItemClass}>Admin & Staff</SelectItem>
-                                <SelectItem value="members" className={selectItemClass}>Members Only</SelectItem>
+                                <SelectItem
+                                    value="all"
+                                    className={selectItemClass}
+                                >
+                                    All Users
+                                </SelectItem>
+                                <SelectItem
+                                    value="staff"
+                                    className={selectItemClass}
+                                >
+                                    Admin & Staff
+                                </SelectItem>
+                                <SelectItem
+                                    value="members"
+                                    className={selectItemClass}
+                                >
+                                    Members Only
+                                </SelectItem>
                             </SelectContent>
                         </Select>
                         <Select
@@ -266,9 +317,18 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                                 <SelectValue placeholder="All Roles" />
                             </SelectTrigger>
                             <SelectContent className={selectMenuClass}>
-                                <SelectItem value={ALL} className={selectItemClass}>All Roles</SelectItem>
+                                <SelectItem
+                                    value={ALL}
+                                    className={selectItemClass}
+                                >
+                                    All Roles
+                                </SelectItem>
                                 {roles.map((r) => (
-                                    <SelectItem key={r.id} value={r.name} className={`${selectItemClass} uppercase`}>
+                                    <SelectItem
+                                        key={r.id}
+                                        value={r.name}
+                                        className={`${selectItemClass} uppercase`}
+                                    >
                                         {r.name.replace(/_/g, ' ')}
                                     </SelectItem>
                                 ))}
@@ -286,10 +346,30 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                                 <SelectValue placeholder="All Statuses" />
                             </SelectTrigger>
                             <SelectContent className={selectMenuClass}>
-                                <SelectItem value={ALL} className={selectItemClass}>All Statuses</SelectItem>
-                                <SelectItem value="active" className={selectItemClass}>Active</SelectItem>
-                                <SelectItem value="suspended" className={selectItemClass}>Suspended</SelectItem>
-                                <SelectItem value="pending" className={selectItemClass}>Pending</SelectItem>
+                                <SelectItem
+                                    value={ALL}
+                                    className={selectItemClass}
+                                >
+                                    All Statuses
+                                </SelectItem>
+                                <SelectItem
+                                    value="active"
+                                    className={selectItemClass}
+                                >
+                                    Active
+                                </SelectItem>
+                                <SelectItem
+                                    value="suspended"
+                                    className={selectItemClass}
+                                >
+                                    Suspended
+                                </SelectItem>
+                                <SelectItem
+                                    value="pending"
+                                    className={selectItemClass}
+                                >
+                                    Pending
+                                </SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
@@ -324,8 +404,12 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                             <TableBody>
                                 {users.data.length === 0 ? (
                                     <TableRow className="border-[#F1F1F4] hover:bg-transparent">
-                                        <TableCell colSpan={6} className="h-32 text-center text-[13px] text-[#78829D]">
-                                            No users found matching your filters.
+                                        <TableCell
+                                            colSpan={6}
+                                            className="h-32 text-center text-[13px] text-[#78829D]"
+                                        >
+                                            No users found matching your
+                                            filters.
                                         </TableCell>
                                     </TableRow>
                                 ) : (
@@ -343,20 +427,27 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                                                 </div>
                                                 <div className="text-[11.5px] text-[#78829D]">
                                                     {u.email}
-                                                    {u.phone ? ` · ${u.phone}` : ''}
+                                                    {u.phone
+                                                        ? ` · ${u.phone}`
+                                                        : ''}
                                                 </div>
                                             </TableCell>
                                             <TableCell className="px-4 py-3.5">
                                                 <div className="flex flex-wrap gap-1.5">
                                                     {u.roles.length === 0 ? (
-                                                        <span className="text-[12px] text-[#99A1B7]">No Role</span>
+                                                        <span className="text-[12px] text-[#99A1B7]">
+                                                            No Role
+                                                        </span>
                                                     ) : (
                                                         u.roles.map((r) => (
                                                             <span
                                                                 key={r.id}
                                                                 className="inline-flex items-center rounded-md border border-[#DCEBFF] bg-[#F1F6FF] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#1B84FF] uppercase"
                                                             >
-                                                                {r.name.replace(/_/g, ' ')}
+                                                                {r.name.replace(
+                                                                    /_/g,
+                                                                    ' ',
+                                                                )}
                                                             </span>
                                                         ))
                                                     )}
@@ -370,12 +461,16 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                                                 </span>
                                             </TableCell>
                                             <TableCell className="px-4 py-3.5 text-[12.5px] text-[#78829D]">
-                                                {new Date(u.created_at).toLocaleDateString()}
+                                                {new Date(
+                                                    u.created_at,
+                                                ).toLocaleDateString()}
                                             </TableCell>
                                             <TableCell className="px-5 py-3.5 text-right">
                                                 <div className="flex justify-end">
                                                     <DropdownMenu modal={false}>
-                                                        <DropdownMenuTrigger asChild>
+                                                        <DropdownMenuTrigger
+                                                            asChild
+                                                        >
                                                             <button
                                                                 type="button"
                                                                 className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-transparent text-[#78829D] transition-colors hover:border-[#DBDFE9] hover:bg-[#F9F9F9] hover:text-[#071437]"
@@ -384,9 +479,16 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                                                                 <MoreHorizontal className="size-4" />
                                                             </button>
                                                         </DropdownMenuTrigger>
-                                                        <DropdownMenuContent align="end" className="w-48 rounded-xl border-[#F1F1F4] !bg-white p-1.5 !text-[#071437] shadow-[0_12px_32px_-8px_rgba(7,20,55,0.16)]">
+                                                        <DropdownMenuContent
+                                                            align="end"
+                                                            className="w-48 rounded-xl border-[#F1F1F4] !bg-white p-1.5 !text-[#071437] shadow-[0_12px_32px_-8px_rgba(7,20,55,0.16)]"
+                                                        >
                                                             <DropdownMenuItem
-                                                                onSelect={() => openAssignModal(u)}
+                                                                onSelect={() =>
+                                                                    openAssignModal(
+                                                                        u,
+                                                                    )
+                                                                }
                                                                 className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#071437] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]"
                                                             >
                                                                 <UserCog className="size-4 text-[#78829D]" />
@@ -394,22 +496,30 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                                                             </DropdownMenuItem>
                                                             <DropdownMenuSeparator className="my-1 bg-[#F1F1F4]" />
                                                             <DropdownMenuItem
-                                                                onSelect={() => handleToggleStatus(u)}
+                                                                onSelect={() =>
+                                                                    handleToggleStatus(
+                                                                        u,
+                                                                    )
+                                                                }
                                                                 className={`cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium ${
-                                                                    u.account_status === 'active'
+                                                                    u.account_status ===
+                                                                    'active'
                                                                         ? 'text-[#F8285A] focus:!bg-[#FFEEF3] focus:!text-[#F8285A]'
                                                                         : 'text-[#17C653] focus:!bg-[#EAFFF1] focus:!text-[#17C653]'
                                                                 }`}
                                                             >
-                                                                {u.account_status === 'active' ? (
+                                                                {u.account_status ===
+                                                                'active' ? (
                                                                     <>
                                                                         <Ban className="size-4 text-[#F8285A]" />
-                                                                        Suspend User
+                                                                        Suspend
+                                                                        User
                                                                     </>
                                                                 ) : (
                                                                     <>
                                                                         <CheckCircle2 className="size-4 text-[#17C653]" />
-                                                                        Activate User
+                                                                        Activate
+                                                                        User
                                                                     </>
                                                                 )}
                                                             </DropdownMenuItem>
@@ -428,12 +538,24 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                     <div className="flex flex-col items-center justify-between gap-3 border-t border-[#F1F1F4] px-5 py-3.5 text-[12.5px] text-[#78829D] sm:flex-row">
                         <div className="flex flex-wrap items-center gap-3">
                             <span>
-                                Showing <strong className="font-semibold text-[#071437]">{users.from || 0}</strong>–
-                                <strong className="font-semibold text-[#071437]">{users.to || 0}</strong> of{' '}
-                                <strong className="font-semibold text-[#071437]">{users.total}</strong> · Page {users.current_page} of {users.last_page}
+                                Showing{' '}
+                                <strong className="font-semibold text-[#071437]">
+                                    {users.from || 0}
+                                </strong>
+                                –
+                                <strong className="font-semibold text-[#071437]">
+                                    {users.to || 0}
+                                </strong>{' '}
+                                of{' '}
+                                <strong className="font-semibold text-[#071437]">
+                                    {users.total}
+                                </strong>{' '}
+                                · Page {users.current_page} of {users.last_page}
                             </span>
                             <div className="flex items-center gap-1.5">
-                                <span className="text-[12px] text-[#78829D]">Rows:</span>
+                                <span className="text-[12px] text-[#78829D]">
+                                    Rows:
+                                </span>
                                 <Select
                                     value={perPage}
                                     onValueChange={(val) => {
@@ -445,11 +567,17 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent className={selectMenuClass}>
-                                        {['10', '20', '50', '100'].map((size) => (
-                                            <SelectItem key={size} value={size} className={selectItemClass}>
-                                                {size}
-                                            </SelectItem>
-                                        ))}
+                                        {['10', '20', '50', '100'].map(
+                                            (size) => (
+                                                <SelectItem
+                                                    key={size}
+                                                    value={size}
+                                                    className={selectItemClass}
+                                                >
+                                                    {size}
+                                                </SelectItem>
+                                            ),
+                                        )}
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -461,7 +589,9 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                                     href={link.url || '#'}
                                     preserveScroll
                                     disabled={!link.url}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                    dangerouslySetInnerHTML={{
+                                        __html: link.label,
+                                    }}
                                     className={`rounded-lg px-2.5 py-1 text-[12px] font-medium transition-colors ${
                                         link.active
                                             ? 'bg-[#1B84FF] font-semibold text-white'
@@ -477,7 +607,10 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
             </div>
 
             {/* Assign Roles Modal */}
-            <Dialog open={!!assignUser} onOpenChange={(open) => !open && setAssignUser(null)}>
+            <Dialog
+                open={!!assignUser}
+                onOpenChange={(open) => !open && setAssignUser(null)}
+            >
                 <DialogContent className="flex max-h-[85vh] flex-col gap-0 overflow-hidden rounded-2xl border-[#F1F1F4] !bg-white p-0 !text-[#071437] shadow-[0_20px_50px_-12px_rgba(7,20,55,0.18)] sm:max-w-2xl">
                     <DialogHeader className="shrink-0 border-b border-[#F1F1F4] bg-[#FCFCFC] px-6 py-5">
                         <div className="flex items-start gap-3 pr-6">
@@ -490,7 +623,9 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                                 </DialogTitle>
                                 {assignUser && (
                                     <p className="mt-0.5 truncate text-[12.5px] text-[#78829D]">
-                                        <span className="font-semibold text-[#4B5675]">{assignUser.name}</span>
+                                        <span className="font-semibold text-[#4B5675]">
+                                            {assignUser.name}
+                                        </span>
                                         {' · '}
                                         {assignUser.email}
                                     </p>
@@ -498,15 +633,22 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                             </div>
                         </div>
                     </DialogHeader>
-                    <form onSubmit={handleAssignSubmit} className="flex min-h-0 flex-1 flex-col">
+                    <form
+                        onSubmit={handleAssignSubmit}
+                        className="flex min-h-0 flex-1 flex-col"
+                    >
                         <div className="flex shrink-0 items-center justify-between px-6 pt-4 pb-3 text-[12px] text-[#78829D]">
                             <span>Select one or more roles for this user</span>
-                            <span className="font-semibold text-[#1B84FF]">{assignRolesList.length} selected</span>
+                            <span className="font-semibold text-[#1B84FF]">
+                                {assignRolesList.length} selected
+                            </span>
                         </div>
                         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-4">
                             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                                 {roles.map((r) => {
-                                    const checked = assignRolesList.includes(r.name);
+                                    const checked = assignRolesList.includes(
+                                        r.name,
+                                    );
                                     return (
                                         <label
                                             key={r.id}
@@ -518,8 +660,10 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                                         >
                                             <Checkbox
                                                 checked={checked}
-                                                onCheckedChange={() => toggleAssignRole(r.name)}
-                                                className="size-4.5 shrink-0 cursor-pointer rounded-[5px] !border-[#DBDFE9] !bg-white data-[state=checked]:!border-[#1B84FF] data-[state=checked]:!bg-[#1B84FF] data-[state=checked]:!text-white focus-visible:!ring-[#1B84FF]/20"
+                                                onCheckedChange={() =>
+                                                    toggleAssignRole(r.name)
+                                                }
+                                                className="size-4.5 shrink-0 cursor-pointer rounded-[5px] !border-[#DBDFE9] !bg-white focus-visible:!ring-[#1B84FF]/20 data-[state=checked]:!border-[#1B84FF] data-[state=checked]:!bg-[#1B84FF] data-[state=checked]:!text-white"
                                             />
                                             <span className="text-[12.5px] font-semibold text-[#071437] uppercase">
                                                 {r.name.replace(/_/g, ' ')}
@@ -546,10 +690,15 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                             </Button>
                             <Button
                                 type="submit"
-                                disabled={assignSubmitting || assignRolesList.length === 0}
+                                disabled={
+                                    assignSubmitting ||
+                                    assignRolesList.length === 0
+                                }
                                 className="h-9 cursor-pointer rounded-lg bg-[#1B84FF] px-4 text-[13px] font-semibold text-white hover:bg-[#1B84FF]/90 disabled:cursor-not-allowed disabled:opacity-50"
                             >
-                                {assignSubmitting ? 'Saving...' : 'Save Role Assignments'}
+                                {assignSubmitting
+                                    ? 'Saving...'
+                                    : 'Save Role Assignments'}
                             </Button>
                         </DialogFooter>
                     </form>
@@ -557,7 +706,10 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
             </Dialog>
 
             {/* Create User Modal */}
-            <Dialog open={createOpen} onOpenChange={(open) => !open && setCreateOpen(false)}>
+            <Dialog
+                open={createOpen}
+                onOpenChange={(open) => !open && setCreateOpen(false)}
+            >
                 <DialogContent className="flex max-h-[88vh] flex-col gap-0 overflow-hidden rounded-2xl border-[#F1F1F4] !bg-white p-0 !text-[#071437] shadow-[0_20px_50px_-12px_rgba(7,20,55,0.18)] sm:max-w-lg">
                     <DialogHeader className="shrink-0 border-b border-[#F1F1F4] bg-[#FCFCFC] px-6 py-5">
                         <div className="flex items-start gap-3 pr-6">
@@ -569,12 +721,16 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                                     Create New User
                                 </DialogTitle>
                                 <p className="mt-0.5 text-[12.5px] text-[#78829D]">
-                                    Add a new user account and assign their initial RBAC roles.
+                                    Add a new user account and assign their
+                                    initial RBAC roles.
                                 </p>
                             </div>
                         </div>
                     </DialogHeader>
-                    <form onSubmit={handleCreateSubmit} className="flex min-h-0 flex-1 flex-col">
+                    <form
+                        onSubmit={handleCreateSubmit}
+                        className="flex min-h-0 flex-1 flex-col"
+                    >
                         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-6 py-5">
                             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                                 <div className="sm:col-span-2">
@@ -583,13 +739,17 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                                     </label>
                                     <Input
                                         value={newName}
-                                        onChange={(e) => setNewName(e.target.value)}
+                                        onChange={(e) =>
+                                            setNewName(e.target.value)
+                                        }
                                         placeholder="e.g. Asifur Rahman"
                                         className={fieldClass}
                                         required
                                     />
                                     {createErrors.name && (
-                                        <p className="mt-1 text-[12px] text-rose-600">{createErrors.name}</p>
+                                        <p className="mt-1 text-[12px] text-rose-600">
+                                            {createErrors.name}
+                                        </p>
                                     )}
                                 </div>
                                 <div>
@@ -599,13 +759,17 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                                     <Input
                                         type="email"
                                         value={newEmail}
-                                        onChange={(e) => setNewEmail(e.target.value)}
+                                        onChange={(e) =>
+                                            setNewEmail(e.target.value)
+                                        }
                                         placeholder="name@intake97.com"
                                         className={fieldClass}
                                         required
                                     />
                                     {createErrors.email && (
-                                        <p className="mt-1 text-[12px] text-rose-600">{createErrors.email}</p>
+                                        <p className="mt-1 text-[12px] text-rose-600">
+                                            {createErrors.email}
+                                        </p>
                                     )}
                                 </div>
                                 <div>
@@ -614,7 +778,9 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                                     </label>
                                     <Input
                                         value={newPhone}
-                                        onChange={(e) => setNewPhone(e.target.value)}
+                                        onChange={(e) =>
+                                            setNewPhone(e.target.value)
+                                        }
                                         placeholder="+88017..."
                                         className={fieldClass}
                                     />
@@ -626,25 +792,35 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                                     <Input
                                         type="password"
                                         value={newPassword}
-                                        onChange={(e) => setNewPassword(e.target.value)}
+                                        onChange={(e) =>
+                                            setNewPassword(e.target.value)
+                                        }
                                         placeholder="Minimum 8 characters"
                                         className={fieldClass}
                                         required
                                     />
                                     {createErrors.password && (
-                                        <p className="mt-1 text-[12px] text-rose-600">{createErrors.password}</p>
+                                        <p className="mt-1 text-[12px] text-rose-600">
+                                            {createErrors.password}
+                                        </p>
                                     )}
                                 </div>
                             </div>
 
                             <div>
                                 <div className="mb-2 flex items-center justify-between text-[12.5px]">
-                                    <span className="font-semibold text-[#071437]">Assign Roles</span>
-                                    <span className="font-semibold text-[#1B84FF]">{newRoles.length} selected</span>
+                                    <span className="font-semibold text-[#071437]">
+                                        Assign Roles
+                                    </span>
+                                    <span className="font-semibold text-[#1B84FF]">
+                                        {newRoles.length} selected
+                                    </span>
                                 </div>
                                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                     {roles.map((r) => {
-                                        const checked = newRoles.includes(r.name);
+                                        const checked = newRoles.includes(
+                                            r.name,
+                                        );
                                         return (
                                             <label
                                                 key={r.id}
@@ -656,7 +832,9 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                                             >
                                                 <Checkbox
                                                     checked={checked}
-                                                    onCheckedChange={() => toggleNewRole(r.name)}
+                                                    onCheckedChange={() =>
+                                                        toggleNewRole(r.name)
+                                                    }
                                                     className="size-4.5 cursor-pointer rounded-[5px] !border-[#DBDFE9] !bg-white data-[state=checked]:!border-[#1B84FF] data-[state=checked]:!bg-[#1B84FF] data-[state=checked]:!text-white"
                                                 />
                                                 <span className="text-[12px] font-semibold text-[#071437] uppercase">
@@ -667,7 +845,9 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                                     })}
                                 </div>
                                 {createErrors.roles && (
-                                    <p className="mt-1.5 text-[12px] text-rose-600">{createErrors.roles}</p>
+                                    <p className="mt-1.5 text-[12px] text-rose-600">
+                                        {createErrors.roles}
+                                    </p>
                                 )}
                             </div>
                         </div>
@@ -684,7 +864,13 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                             </Button>
                             <Button
                                 type="submit"
-                                disabled={creating || !newName.trim() || !newEmail.trim() || !newPassword || newRoles.length === 0}
+                                disabled={
+                                    creating ||
+                                    !newName.trim() ||
+                                    !newEmail.trim() ||
+                                    !newPassword ||
+                                    newRoles.length === 0
+                                }
                                 className="h-9 cursor-pointer rounded-lg bg-[#1B84FF] px-4 text-[13px] font-semibold text-white hover:bg-[#1B84FF]/90 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {creating ? 'Creating...' : 'Create User'}

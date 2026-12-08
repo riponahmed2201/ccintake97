@@ -27,7 +27,9 @@ class FavoriteController extends Controller
     public function toggle(Request $request): RedirectResponse
     {
         $member = $request->user()->member;
-        if (! $member) abort(403);
+        if (! $member) {
+            abort(403);
+        }
 
         $request->validate([
             'favoritable_type' => 'required|string',
@@ -41,6 +43,7 @@ class FavoriteController extends Controller
 
         if ($existing) {
             $existing->delete();
+
             return back()->with('info', 'Item removed from favorites.');
         }
 

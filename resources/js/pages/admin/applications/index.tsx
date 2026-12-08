@@ -1,9 +1,22 @@
 import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '@/layouts/admin-layout';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { Search, ArrowRight } from 'lucide-react';
 import type { MembershipApplication, College } from '@/types';
 
@@ -57,8 +70,12 @@ export default function ApplicationsIndex({
 }: ApplicationsIndexProps) {
     const [search, setSearch] = useState(filters.search || '');
     const [selectedStatus, setSelectedStatus] = useState(filters.status || '');
-    const [selectedCollege, setSelectedCollege] = useState(filters.college_id || '');
-    const [perPage, setPerPage] = useState(filters.per_page || String(applications.per_page || 10));
+    const [selectedCollege, setSelectedCollege] = useState(
+        filters.college_id || '',
+    );
+    const [perPage, setPerPage] = useState(
+        filters.per_page || String(applications.per_page || 10),
+    );
 
     const applyFilter = (key: string, val: string) => {
         const query = {
@@ -68,14 +85,25 @@ export default function ApplicationsIndex({
             per_page: perPage,
             [key]: val,
         };
-        router.get('/admin/applications', query, { preserveState: true, replace: true });
+        router.get('/admin/applications', query, {
+            preserveState: true,
+            replace: true,
+        });
     };
 
     const statusTabs = [
         { key: '', label: 'All', count: counts?.total ?? applications.total },
         { key: 'submitted', label: 'Submitted', count: counts?.submitted ?? 0 },
-        { key: 'under_review', label: 'Under Review', count: counts?.under_review ?? 0 },
-        { key: 'info_required', label: 'Info Required', count: counts?.info_required ?? 0 },
+        {
+            key: 'under_review',
+            label: 'Under Review',
+            count: counts?.under_review ?? 0,
+        },
+        {
+            key: 'info_required',
+            label: 'Info Required',
+            count: counts?.info_required ?? 0,
+        },
         { key: 'approved', label: 'Approved', count: counts?.approved ?? 0 },
         { key: 'rejected', label: 'Rejected', count: counts?.rejected ?? 0 },
     ];
@@ -93,7 +121,10 @@ export default function ApplicationsIndex({
                         Membership Application Review Queue
                     </h1>
                     <p className="mt-1 text-[13px] text-[#78829D]">
-                        Showing {applications.from || 0} to {applications.to || 0} of {applications.total} applications · Review declared Cadet College intake credentials.
+                        Showing {applications.from || 0} to{' '}
+                        {applications.to || 0} of {applications.total}{' '}
+                        applications · Review declared Cadet College intake
+                        credentials.
                     </p>
                 </div>
 
@@ -130,7 +161,10 @@ export default function ApplicationsIndex({
                                 placeholder="Search by name, email or application #..."
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                onKeyDown={(e) => e.key === 'Enter' && applyFilter('search', search)}
+                                onKeyDown={(e) =>
+                                    e.key === 'Enter' &&
+                                    applyFilter('search', search)
+                                }
                                 className={`${fieldClass} pl-9`}
                             />
                         </div>
@@ -147,12 +181,42 @@ export default function ApplicationsIndex({
                                 <SelectValue placeholder="All Application Statuses" />
                             </SelectTrigger>
                             <SelectContent className={selectMenuClass}>
-                                <SelectItem value={ALL} className={selectItemClass}>All Application Statuses</SelectItem>
-                                <SelectItem value="submitted" className={selectItemClass}>Submitted (New)</SelectItem>
-                                <SelectItem value="under_review" className={selectItemClass}>Under Review</SelectItem>
-                                <SelectItem value="info_required" className={selectItemClass}>Info Required</SelectItem>
-                                <SelectItem value="approved" className={selectItemClass}>Approved</SelectItem>
-                                <SelectItem value="rejected" className={selectItemClass}>Rejected</SelectItem>
+                                <SelectItem
+                                    value={ALL}
+                                    className={selectItemClass}
+                                >
+                                    All Application Statuses
+                                </SelectItem>
+                                <SelectItem
+                                    value="submitted"
+                                    className={selectItemClass}
+                                >
+                                    Submitted (New)
+                                </SelectItem>
+                                <SelectItem
+                                    value="under_review"
+                                    className={selectItemClass}
+                                >
+                                    Under Review
+                                </SelectItem>
+                                <SelectItem
+                                    value="info_required"
+                                    className={selectItemClass}
+                                >
+                                    Info Required
+                                </SelectItem>
+                                <SelectItem
+                                    value="approved"
+                                    className={selectItemClass}
+                                >
+                                    Approved
+                                </SelectItem>
+                                <SelectItem
+                                    value="rejected"
+                                    className={selectItemClass}
+                                >
+                                    Rejected
+                                </SelectItem>
                             </SelectContent>
                         </Select>
 
@@ -168,9 +232,18 @@ export default function ApplicationsIndex({
                                 <SelectValue placeholder="All Cadet Colleges" />
                             </SelectTrigger>
                             <SelectContent className={selectMenuClass}>
-                                <SelectItem value={ALL} className={selectItemClass}>All Cadet Colleges</SelectItem>
+                                <SelectItem
+                                    value={ALL}
+                                    className={selectItemClass}
+                                >
+                                    All Cadet Colleges
+                                </SelectItem>
                                 {colleges.map((c) => (
-                                    <SelectItem key={c.id} value={String(c.id)} className={selectItemClass}>
+                                    <SelectItem
+                                        key={c.id}
+                                        value={String(c.id)}
+                                        className={selectItemClass}
+                                    >
                                         {c.name}
                                     </SelectItem>
                                 ))}
@@ -184,25 +257,45 @@ export default function ApplicationsIndex({
                     <Table>
                         <TableHeader className="bg-[#FCFCFC]">
                             <TableRow className="border-[#F1F1F4] hover:bg-transparent">
-                                <TableHead className="w-14 px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">SL</TableHead>
-                                <TableHead className="px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">Application #</TableHead>
-                                <TableHead className="px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">Applicant</TableHead>
-                                <TableHead className="px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">Declared College &amp; Cadet Number</TableHead>
-                                <TableHead className="px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">Status</TableHead>
-                                <TableHead className="px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">Submitted</TableHead>
-                                <TableHead className="px-5 py-3.5 text-right text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">Action</TableHead>
+                                <TableHead className="w-14 px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">
+                                    SL
+                                </TableHead>
+                                <TableHead className="px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">
+                                    Application #
+                                </TableHead>
+                                <TableHead className="px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">
+                                    Applicant
+                                </TableHead>
+                                <TableHead className="px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">
+                                    Declared College &amp; Cadet Number
+                                </TableHead>
+                                <TableHead className="px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">
+                                    Status
+                                </TableHead>
+                                <TableHead className="px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">
+                                    Submitted
+                                </TableHead>
+                                <TableHead className="px-5 py-3.5 text-right text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">
+                                    Action
+                                </TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {applications.data.length === 0 ? (
                                 <TableRow className="hover:bg-transparent">
-                                    <TableCell colSpan={7} className="h-28 text-center text-[13px] text-[#99A1B7]">
+                                    <TableCell
+                                        colSpan={7}
+                                        className="h-28 text-center text-[13px] text-[#99A1B7]"
+                                    >
                                         No applications match your query.
                                     </TableCell>
                                 </TableRow>
                             ) : (
                                 applications.data.map((app, idx) => (
-                                    <TableRow key={app.id} className="border-[#F1F1F4] hover:bg-[#FCFCFC]">
+                                    <TableRow
+                                        key={app.id}
+                                        className="border-[#F1F1F4] hover:bg-[#FCFCFC]"
+                                    >
                                         <TableCell className="px-5 py-3.5 text-[12.5px] font-medium text-[#78829D] tabular-nums">
                                             {(applications.from || 1) + idx}
                                         </TableCell>
@@ -219,10 +312,13 @@ export default function ApplicationsIndex({
                                         </TableCell>
                                         <TableCell className="px-5 py-3.5">
                                             <div className="text-[12.5px] font-medium text-[#071437]">
-                                                {app.declared_college?.name || 'Not assigned'}
+                                                {app.declared_college?.name ||
+                                                    'Not assigned'}
                                             </div>
                                             <div className="text-[11px] text-[#99A1B7]">
-                                                {app.declared_cadet_no ? `Cadet No. ${app.declared_cadet_no} (Intake 1997)` : 'Intake 1997'}
+                                                {app.declared_cadet_no
+                                                    ? `Cadet No. ${app.declared_cadet_no} (Intake 1997)`
+                                                    : 'Intake 1997'}
                                             </div>
                                         </TableCell>
                                         <TableCell className="px-5 py-3.5">
@@ -230,11 +326,14 @@ export default function ApplicationsIndex({
                                                 className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold capitalize ${
                                                     app.status === 'approved'
                                                         ? 'bg-[#EAFFF1] text-[#17C653]'
-                                                        : app.status === 'submitted'
+                                                        : app.status ===
+                                                            'submitted'
                                                           ? 'bg-[#FFF8DD] text-[#B45309]'
-                                                          : app.status === 'under_review'
+                                                          : app.status ===
+                                                              'under_review'
                                                             ? 'bg-[#F1F6FF] text-[#1B84FF]'
-                                                            : app.status === 'info_required'
+                                                            : app.status ===
+                                                                'info_required'
                                                               ? 'bg-[#F8F5FF] text-[#7239EA]'
                                                               : 'bg-[#FFEEF3] text-[#F8285A]'
                                                 }`}
@@ -243,7 +342,9 @@ export default function ApplicationsIndex({
                                             </span>
                                         </TableCell>
                                         <TableCell className="px-5 py-3.5 text-[12.5px] text-[#78829D]">
-                                            {new Date(app.submitted_at).toLocaleDateString('en-US', {
+                                            {new Date(
+                                                app.submitted_at,
+                                            ).toLocaleDateString('en-US', {
                                                 month: 'short',
                                                 day: 'numeric',
                                                 year: 'numeric',
@@ -254,7 +355,8 @@ export default function ApplicationsIndex({
                                                 href={`/admin/applications/${app.id}`}
                                                 className="inline-flex items-center gap-1 rounded-lg border border-[#DBDFE9] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#4B5675] transition-colors hover:bg-[#F1F6FF] hover:text-[#1B84FF]"
                                             >
-                                                Inspect <ArrowRight className="size-3.5" />
+                                                Inspect{' '}
+                                                <ArrowRight className="size-3.5" />
                                             </Link>
                                         </TableCell>
                                     </TableRow>
@@ -267,12 +369,25 @@ export default function ApplicationsIndex({
                     <div className="flex flex-col items-center justify-between gap-3 border-t border-[#F1F1F4] px-5 py-3.5 text-[12.5px] text-[#78829D] sm:flex-row">
                         <div className="flex flex-wrap items-center gap-3">
                             <span>
-                                Showing <strong className="font-semibold text-[#071437]">{applications.from || 0}</strong>–
-                                <strong className="font-semibold text-[#071437]">{applications.to || 0}</strong> of{' '}
-                                <strong className="font-semibold text-[#071437]">{applications.total}</strong> · Page {applications.current_page} of {applications.last_page}
+                                Showing{' '}
+                                <strong className="font-semibold text-[#071437]">
+                                    {applications.from || 0}
+                                </strong>
+                                –
+                                <strong className="font-semibold text-[#071437]">
+                                    {applications.to || 0}
+                                </strong>{' '}
+                                of{' '}
+                                <strong className="font-semibold text-[#071437]">
+                                    {applications.total}
+                                </strong>{' '}
+                                · Page {applications.current_page} of{' '}
+                                {applications.last_page}
                             </span>
                             <div className="flex items-center gap-1.5">
-                                <span className="text-[12px] text-[#78829D]">Rows:</span>
+                                <span className="text-[12px] text-[#78829D]">
+                                    Rows:
+                                </span>
                                 <Select
                                     value={perPage}
                                     onValueChange={(val) => {
@@ -284,11 +399,17 @@ export default function ApplicationsIndex({
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent className={selectMenuClass}>
-                                        {['10', '25', '50', '100'].map((size) => (
-                                            <SelectItem key={size} value={size} className={selectItemClass}>
-                                                {size}
-                                            </SelectItem>
-                                        ))}
+                                        {['10', '25', '50', '100'].map(
+                                            (size) => (
+                                                <SelectItem
+                                                    key={size}
+                                                    value={size}
+                                                    className={selectItemClass}
+                                                >
+                                                    {size}
+                                                </SelectItem>
+                                            ),
+                                        )}
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -300,7 +421,9 @@ export default function ApplicationsIndex({
                                     href={link.url || '#'}
                                     preserveScroll
                                     disabled={!link.url}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                    dangerouslySetInnerHTML={{
+                                        __html: link.label,
+                                    }}
                                     className={`rounded-lg px-2.5 py-1 text-[12px] font-medium transition-colors ${
                                         link.active
                                             ? 'bg-[#1B84FF] font-semibold text-white'

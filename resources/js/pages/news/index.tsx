@@ -1,18 +1,22 @@
 import { useMemo, useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowUpRight, Search, X } from 'lucide-react';
-import { FALLBACK_ARTICLES, NEWS_FALLBACK_PHOTOS } from '@/components/landing/constants';
+import {
+    FALLBACK_ARTICLES,
+    NEWS_FALLBACK_PHOTOS,
+} from '@/components/landing/constants';
 import { LandingFooter } from '@/components/landing/LandingFooter';
-import { LANDING_CONTAINER, LANDING_SECTION } from '@/components/landing/layout';
+import {
+    LANDING_CONTAINER,
+    LANDING_SECTION,
+} from '@/components/landing/layout';
 import { MarketingPageHero } from '@/components/marketing/marketing-page-hero';
 import PublicSiteHeader from '@/components/public-site-header';
 import { SignupDialogProvider } from '@/contexts/signup-dialog-context';
-import { useLandingPage } from '@/hooks/use-landing-page';
 import { assetUrl } from '@/lib/utils';
 import type { Article } from '@/types/intake97';
 
 export default function NewsIndex({ articles = [] }: { articles?: Article[] }) {
-    const landing = useLandingPage();
     const [selectedCategory, setSelectedCategory] = useState<string>('All');
     const [query, setQuery] = useState('');
 
@@ -24,11 +28,20 @@ export default function NewsIndex({ articles = [] }: { articles?: Article[] }) {
                       title: a.title,
                       cat: a.category?.name || 'Gazette',
                       date: a.published_at
-                          ? new Date(a.published_at).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })
+                          ? new Date(a.published_at).toLocaleDateString(
+                                undefined,
+                                {
+                                    month: 'long',
+                                    day: 'numeric',
+                                    year: 'numeric',
+                                },
+                            )
                           : 'Recent',
                       excerpt: a.excerpt || a.body?.slice(0, 160) || '',
                       author: a.author?.name || 'Central Secretariat',
-                      image: a.cover_image_path ? `/storage/${a.cover_image_path.replace(/^\/+/, '')}` : null,
+                      image: a.cover_image_path
+                          ? `/storage/${a.cover_image_path.replace(/^\/+/, '')}`
+                          : null,
                       href: `/news/${a.slug}`,
                   }))
                 : FALLBACK_ARTICLES.map((a) => ({
@@ -44,17 +57,27 @@ export default function NewsIndex({ articles = [] }: { articles?: Article[] }) {
 
         return list.map((item, i) => ({
             ...item,
-            image: item.image || NEWS_FALLBACK_PHOTOS[i % NEWS_FALLBACK_PHOTOS.length],
+            image:
+                item.image ||
+                NEWS_FALLBACK_PHOTOS[i % NEWS_FALLBACK_PHOTOS.length],
         }));
     }, [articles]);
 
-    const categories = useMemo(() => ['All', ...Array.from(new Set(items.map((i) => i.cat)))], [items]);
+    const categories = useMemo(
+        () => ['All', ...Array.from(new Set(items.map((i) => i.cat)))],
+        [items],
+    );
 
     const filtered = useMemo(() => {
         const q = query.trim().toLowerCase();
         return items.filter((item) => {
-            const matchesCat = selectedCategory === 'All' || item.cat === selectedCategory;
-            const matchesQuery = !q || item.title.toLowerCase().includes(q) || item.excerpt.toLowerCase().includes(q) || item.cat.toLowerCase().includes(q);
+            const matchesCat =
+                selectedCategory === 'All' || item.cat === selectedCategory;
+            const matchesQuery =
+                !q ||
+                item.title.toLowerCase().includes(q) ||
+                item.excerpt.toLowerCase().includes(q) ||
+                item.cat.toLowerCase().includes(q);
             return matchesCat && matchesQuery;
         });
     }, [items, selectedCategory, query]);
@@ -70,8 +93,6 @@ export default function NewsIndex({ articles = [] }: { articles?: Article[] }) {
                     title="News & Dispatches"
                     intro="Official announcements from the Central Secretariat, batch milestones, and stories from across the 1997 cadet community."
                     image={assetUrl('/images/campus/hero-mcc.jpg')}
-                    cta="Apply for Membership"
-                    onCtaClick={() => landing.openSignup()}
                 />
 
                 <section className={`${LANDING_SECTION} bg-[#FAF5F6]`}>
@@ -100,7 +121,9 @@ export default function NewsIndex({ articles = [] }: { articles?: Article[] }) {
                                     <input
                                         type="text"
                                         value={query}
-                                        onChange={(e) => setQuery(e.target.value)}
+                                        onChange={(e) =>
+                                            setQuery(e.target.value)
+                                        }
                                         placeholder="Search dispatches..."
                                         aria-label="Search dispatches"
                                         className="h-10 w-full rounded-full border border-[#091324]/12 bg-[#F8FAFC] pr-9 pl-10 text-sm text-[#091324] placeholder:text-[#091324]/40 focus:border-[#5E0A0A] focus:bg-white focus:outline-none"
@@ -117,15 +140,23 @@ export default function NewsIndex({ articles = [] }: { articles?: Article[] }) {
                                     )}
                                 </div>
                                 <span className="hidden shrink-0 text-sm font-medium text-[#4A4F5C] sm:inline">
-                                    {filtered.length} {filtered.length === 1 ? 'dispatch' : 'dispatches'}
+                                    {filtered.length}{' '}
+                                    {filtered.length === 1
+                                        ? 'dispatch'
+                                        : 'dispatches'}
                                 </span>
                             </div>
                         </div>
 
                         {filtered.length === 0 ? (
                             <div className="rounded-3xl border border-[#5E0A0A]/10 bg-white p-14 text-center">
-                                <p className="font-serif text-xl font-medium text-[#091324]">No matching dispatches found</p>
-                                <p className="mt-2 text-sm text-[#4A4F5C]">Try clearing your search or selecting another category.</p>
+                                <p className="font-serif text-xl font-medium text-[#091324]">
+                                    No matching dispatches found
+                                </p>
+                                <p className="mt-2 text-sm text-[#4A4F5C]">
+                                    Try clearing your search or selecting
+                                    another category.
+                                </p>
                             </div>
                         ) : (
                             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -149,7 +180,9 @@ export default function NewsIndex({ articles = [] }: { articles?: Article[] }) {
                                         <div className="flex flex-1 flex-col p-6">
                                             <div className="flex items-center justify-between gap-2 text-xs font-medium tracking-[0.14em] text-[#8B0505] uppercase">
                                                 <span>{item.date}</span>
-                                                <span className="text-[#4A4F5C] normal-case tracking-normal">{item.author}</span>
+                                                <span className="tracking-normal text-[#4A4F5C] normal-case">
+                                                    {item.author}
+                                                </span>
                                             </div>
                                             <h2 className="mt-2.5 line-clamp-2 font-serif text-xl leading-snug font-medium text-[#091324] transition-colors group-hover:text-[#5E0A0A]">
                                                 {item.title}

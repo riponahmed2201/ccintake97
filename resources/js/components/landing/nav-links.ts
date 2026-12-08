@@ -8,4 +8,10 @@ export const NAV_LINKS = [
     { href: '/contact', label: 'Contact', spyId: 'contact' },
 ] as const;
 
-export const SCROLL_SPY_SECTIONS = ['about', 'colleges', 'news', 'contact', 'reunion'] as const;
+export const SCROLL_SPY_SECTIONS = [
+    'about',
+    'colleges',
+    'news',
+    'contact',
+    'reunion',
+] as const;

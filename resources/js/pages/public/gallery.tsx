@@ -3,7 +3,10 @@ import { Head } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 import { CAMPUS_LIFE } from '@/components/landing/constants';
 import { LandingFooter } from '@/components/landing/LandingFooter';
-import { LANDING_CONTAINER, LANDING_SECTION } from '@/components/landing/layout';
+import {
+    LANDING_CONTAINER,
+    LANDING_SECTION,
+} from '@/components/landing/layout';
 import { MarketingPageHero } from '@/components/marketing/marketing-page-hero';
 import PublicSiteHeader from '@/components/public-site-header';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
@@ -18,12 +21,23 @@ interface GalleryItem {
     image_url: string;
 }
 
-const DESCRIPTION = 'Moments from parade grounds, inter-house championships, and batch gatherings across ten cadet colleges.';
+const DESCRIPTION =
+    'Moments from parade grounds, inter-house championships, and batch gatherings across ten cadet colleges.';
 
-export default function PublicGallery({ items = [] }: { items?: GalleryItem[] }) {
-    const base = (import.meta.env.VITE_APP_URL as string | undefined)?.replace(/\/$/, '') ?? '';
+export default function PublicGallery({
+    items = [],
+}: {
+    items?: GalleryItem[];
+}) {
+    const base =
+        (import.meta.env.VITE_APP_URL as string | undefined)?.replace(
+            /\/$/,
+            '',
+        ) ?? '';
     const url = `${base}/gallery`;
-    const [category, setCategory] = useState<'all' | 'campus_life' | 'reunion' | 'events'>('all');
+    const [category, setCategory] = useState<
+        'all' | 'campus_life' | 'reunion' | 'events'
+    >('all');
     const [activePhoto, setActivePhoto] = useState<GalleryItem | null>(null);
     const touchStartX = useRef<number | null>(null);
 
@@ -31,8 +45,18 @@ export default function PublicGallery({ items = [] }: { items?: GalleryItem[] })
         if (items.length > 0) return items;
         // Fallback shown until photos are uploaded from the admin panel. The reunion parade is RCC's own 2025 reunion.
         return [
-            ...CAMPUS_LIFE.map((c) => ({ title: c.title, place_label: c.place, category: 'campus_life' as const, image_url: c.src })),
-            { title: 'Reunion parade, 2025', place_label: 'RCC', category: 'reunion' as const, image_url: assetUrl('/images/campus/reunion-parade-rcc.jpg') },
+            ...CAMPUS_LIFE.map((c) => ({
+                title: c.title,
+                place_label: c.place,
+                category: 'campus_life' as const,
+                image_url: c.src,
+            })),
+            {
+                title: 'Reunion parade, 2025',
+                place_label: 'RCC',
+                category: 'reunion' as const,
+                image_url: assetUrl('/images/campus/reunion-parade-rcc.jpg'),
+            },
         ].map((g, idx) => ({ ...g, id: idx + 1 }));
     }, [items]);
 
@@ -43,21 +67,31 @@ export default function PublicGallery({ items = [] }: { items?: GalleryItem[] })
         { key: 'events', label: 'Events' },
     ] as const;
     // Only offer categories that actually have photos, so no tab ever leads to an empty page.
-    const visibleTabs = TABS.filter((t) => t.key === 'all' || galleryItems.some((g) => g.category === t.key));
+    const visibleTabs = TABS.filter(
+        (t) =>
+            t.key === 'all' || galleryItems.some((g) => g.category === t.key),
+    );
     const showTabs = visibleTabs.length > 2;
 
     const filtered = useMemo(
-        () => (category === 'all' ? galleryItems : galleryItems.filter((g) => g.category === category)),
+        () =>
+            category === 'all'
+                ? galleryItems
+                : galleryItems.filter((g) => g.category === category),
         [galleryItems, category],
     );
 
     // With 2 mod 3 photos a featured first image (2 columns wide) completes every row of the 3-column grid.
     const featureFirst = filtered.length >= 5 && filtered.length % 3 === 2;
 
-    const activeIndex = activePhoto ? filtered.findIndex((g) => g.id === activePhoto.id) : -1;
+    const activeIndex = activePhoto
+        ? filtered.findIndex((g) => g.id === activePhoto.id)
+        : -1;
     const stepPhoto = (dir: 1 | -1) => {
         if (filtered.length < 2 || activeIndex === -1) return;
-        setActivePhoto(filtered[(activeIndex + dir + filtered.length) % filtered.length]);
+        setActivePhoto(
+            filtered[(activeIndex + dir + filtered.length) % filtered.length],
+        );
     };
 
     useEffect(() => {
@@ -73,13 +107,33 @@ export default function PublicGallery({ items = [] }: { items?: GalleryItem[] })
     return (
         <SignupDialogProvider>
             <Head title="Gallery">
-                <meta head-key="description" name="description" content={DESCRIPTION} />
+                <meta
+                    head-key="description"
+                    name="description"
+                    content={DESCRIPTION}
+                />
                 <meta head-key="og:type" property="og:type" content="website" />
-                <meta head-key="og:title" property="og:title" content="Gallery - ccIntake97" />
-                <meta head-key="og:description" property="og:description" content={DESCRIPTION} />
+                <meta
+                    head-key="og:title"
+                    property="og:title"
+                    content="Gallery - ccIntake97"
+                />
+                <meta
+                    head-key="og:description"
+                    property="og:description"
+                    content={DESCRIPTION}
+                />
                 <meta head-key="og:url" property="og:url" content={url} />
-                <meta head-key="og:image" property="og:image" content={assetUrl('/images/campus/hero-rcc-sunset.jpg')} />
-                <meta head-key="twitter:card" name="twitter:card" content="summary_large_image" />
+                <meta
+                    head-key="og:image"
+                    property="og:image"
+                    content={assetUrl('/images/campus/hero-rcc-sunset.jpg')}
+                />
+                <meta
+                    head-key="twitter:card"
+                    name="twitter:card"
+                    content="summary_large_image"
+                />
                 <link head-key="canonical" rel="canonical" href={url} />
                 <script
                     head-key="ld-gallery"
@@ -91,7 +145,11 @@ export default function PublicGallery({ items = [] }: { items?: GalleryItem[] })
                             name: 'Campus & Reunion Gallery',
                             description: DESCRIPTION,
                             url,
-                            image: galleryItems.slice(0, 20).map((g) => ({ '@type': 'ImageObject', name: g.title, contentUrl: g.image_url })),
+                            image: galleryItems.slice(0, 20).map((g) => ({
+                                '@type': 'ImageObject',
+                                name: g.title,
+                                contentUrl: g.image_url,
+                            })),
                         }).replace(/</g, '\\u003c'),
                     }}
                 />
@@ -112,7 +170,11 @@ export default function PublicGallery({ items = [] }: { items?: GalleryItem[] })
                     <div className={LANDING_CONTAINER}>
                         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
                             {showTabs ? (
-                                <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Photo categories">
+                                <div
+                                    className="flex flex-wrap items-center gap-2"
+                                    role="tablist"
+                                    aria-label="Photo categories"
+                                >
                                     {visibleTabs.map((t) => (
                                         <button
                                             key={t.key}
@@ -134,7 +196,8 @@ export default function PublicGallery({ items = [] }: { items?: GalleryItem[] })
                                 <span />
                             )}
                             <span className="text-sm font-medium text-[#4A4F5C]">
-                                {filtered.length} {filtered.length === 1 ? 'photo' : 'photos'}
+                                {filtered.length}{' '}
+                                {filtered.length === 1 ? 'photo' : 'photos'}
                             </span>
                         </div>
 
@@ -180,9 +243,14 @@ export default function PublicGallery({ items = [] }: { items?: GalleryItem[] })
                 <LandingFooter />
             </div>
 
-            <Dialog open={!!activePhoto} onOpenChange={(open) => !open && setActivePhoto(null)}>
+            <Dialog
+                open={!!activePhoto}
+                onOpenChange={(open) => !open && setActivePhoto(null)}
+            >
                 <DialogContent className="max-w-3xl overflow-hidden rounded-2xl border-[#F1F1F4] !bg-white p-0 !text-[#071437]">
-                    <DialogTitle className="sr-only">{activePhoto?.title}</DialogTitle>
+                    <DialogTitle className="sr-only">
+                        {activePhoto?.title}
+                    </DialogTitle>
                     {activePhoto && (
                         <div>
                             <div
@@ -192,12 +260,19 @@ export default function PublicGallery({ items = [] }: { items?: GalleryItem[] })
                                 }}
                                 onTouchEnd={(e) => {
                                     if (touchStartX.current === null) return;
-                                    const dx = e.changedTouches[0].clientX - touchStartX.current;
+                                    const dx =
+                                        e.changedTouches[0].clientX -
+                                        touchStartX.current;
                                     touchStartX.current = null;
-                                    if (Math.abs(dx) > 50) stepPhoto(dx < 0 ? 1 : -1);
+                                    if (Math.abs(dx) > 50)
+                                        stepPhoto(dx < 0 ? 1 : -1);
                                 }}
                             >
-                                <img src={activePhoto.image_url} alt={activePhoto.title} className="max-h-[72vh] w-full object-contain" />
+                                <img
+                                    src={activePhoto.image_url}
+                                    alt={activePhoto.title}
+                                    className="max-h-[72vh] w-full object-contain"
+                                />
                                 {filtered.length > 1 && (
                                     <>
                                         <button
@@ -221,7 +296,9 @@ export default function PublicGallery({ items = [] }: { items?: GalleryItem[] })
                             </div>
                             <div className="flex items-center justify-between px-6 py-4">
                                 <div>
-                                    <h3 className="font-serif text-xl font-semibold text-[#071437]">{activePhoto.title}</h3>
+                                    <h3 className="font-serif text-xl font-semibold text-[#071437]">
+                                        {activePhoto.title}
+                                    </h3>
                                     {activePhoto.place_label && (
                                         <p className="text-xs font-semibold tracking-wide text-[#8B0505] uppercase">
                                             {activePhoto.place_label}
@@ -233,8 +310,12 @@ export default function PublicGallery({ items = [] }: { items?: GalleryItem[] })
                                         {activePhoto.category.replace('_', ' ')}
                                     </span>
                                     {activeIndex >= 0 && (
-                                        <span className="text-xs font-medium text-[#4A4F5C] tabular-nums" aria-live="polite">
-                                            {activeIndex + 1} / {filtered.length}
+                                        <span
+                                            className="text-xs font-medium text-[#4A4F5C] tabular-nums"
+                                            aria-live="polite"
+                                        >
+                                            {activeIndex + 1} /{' '}
+                                            {filtered.length}
                                         </span>
                                     )}
                                 </div>

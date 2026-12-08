@@ -68,21 +68,34 @@ const selectItemClass =
 const labelClass = 'mb-1.5 block text-[12.5px] font-semibold text-[#071437]';
 
 const statusPill = (status: string) => {
-    if (status === 'active') return 'border border-emerald-200 bg-emerald-50 text-emerald-700';
-    if (status === 'completed') return 'border border-blue-200 bg-blue-50 text-blue-700';
-    if (status === 'draft') return 'border border-amber-200 bg-amber-50 text-amber-700';
+    if (status === 'active')
+        return 'border border-emerald-200 bg-emerald-50 text-emerald-700';
+    if (status === 'completed')
+        return 'border border-blue-200 bg-blue-50 text-blue-700';
+    if (status === 'draft')
+        return 'border border-amber-200 bg-amber-50 text-amber-700';
     return 'border border-[#E5E7EB] bg-[#F9FAFB] text-[#78829D]';
 };
 
-export default function InitiativesIndex({ initiatives, approvedMembers, filters }: InitiativesIndexProps) {
+export default function InitiativesIndex({
+    initiatives,
+    approvedMembers,
+    filters,
+}: InitiativesIndexProps) {
     const [search, setSearch] = useState(filters?.search || '');
-    const [selectedCategory, setSelectedCategory] = useState(filters?.category || '');
+    const [selectedCategory, setSelectedCategory] = useState(
+        filters?.category || '',
+    );
     const [selectedStatus, setSelectedStatus] = useState(filters?.status || '');
-    const [perPage, setPerPage] = useState(filters?.per_page || String(initiatives.per_page || 10));
+    const [perPage, setPerPage] = useState(
+        filters?.per_page || String(initiatives.per_page || 10),
+    );
 
     const [createOpen, setCreateOpen] = useState(false);
     const [title, setTitle] = useState('');
-    const [category, setCategory] = useState<'scholarship' | 'welfare' | 'medical' | 'emergency' | 'mentorship'>('welfare');
+    const [category, setCategory] = useState<
+        'scholarship' | 'welfare' | 'medical' | 'emergency' | 'mentorship'
+    >('welfare');
     const [coordinatorId, setCoordinatorId] = useState('none');
     const [budget] = useState('');
     const [targetAmount, setTargetAmount] = useState('');
@@ -96,7 +109,10 @@ export default function InitiativesIndex({ initiatives, approvedMembers, filters
             per_page: perPage,
             [key]: val,
         };
-        router.get('/admin/initiatives', query, { preserveState: true, replace: true });
+        router.get('/admin/initiatives', query, {
+            preserveState: true,
+            replace: true,
+        });
     };
 
     const handleCreate = (e: React.FormEvent) => {
@@ -106,7 +122,10 @@ export default function InitiativesIndex({ initiatives, approvedMembers, filters
             {
                 title,
                 category,
-                coordinator_member_id: coordinatorId && coordinatorId !== 'none' ? parseInt(coordinatorId) : null,
+                coordinator_member_id:
+                    coordinatorId && coordinatorId !== 'none'
+                        ? parseInt(coordinatorId)
+                        : null,
                 budget: budget ? parseFloat(budget) : null,
                 target_amount: targetAmount ? parseFloat(targetAmount) : null,
                 description,
@@ -138,7 +157,8 @@ export default function InitiativesIndex({ initiatives, approvedMembers, filters
                             Community Welfare & Initiatives
                         </h1>
                         <p className="mt-1 text-[13px] text-[#78829D]">
-                            Track social impact projects, scholarship programs, and emergency assistance funds.
+                            Track social impact projects, scholarship programs,
+                            and emergency assistance funds.
                         </p>
                     </div>
                     <Button
@@ -179,12 +199,42 @@ export default function InitiativesIndex({ initiatives, approvedMembers, filters
                                 <SelectValue placeholder="All Categories" />
                             </SelectTrigger>
                             <SelectContent className={selectMenuClass}>
-                                <SelectItem value={ALL} className={selectItemClass}>All Categories</SelectItem>
-                                <SelectItem value="welfare" className={selectItemClass}>Social Welfare</SelectItem>
-                                <SelectItem value="scholarship" className={selectItemClass}>Scholarship Program</SelectItem>
-                                <SelectItem value="medical" className={selectItemClass}>Medical Assistance</SelectItem>
-                                <SelectItem value="emergency" className={selectItemClass}>Emergency Relief</SelectItem>
-                                <SelectItem value="mentorship" className={selectItemClass}>Mentorship &amp; Development</SelectItem>
+                                <SelectItem
+                                    value={ALL}
+                                    className={selectItemClass}
+                                >
+                                    All Categories
+                                </SelectItem>
+                                <SelectItem
+                                    value="welfare"
+                                    className={selectItemClass}
+                                >
+                                    Social Welfare
+                                </SelectItem>
+                                <SelectItem
+                                    value="scholarship"
+                                    className={selectItemClass}
+                                >
+                                    Scholarship Program
+                                </SelectItem>
+                                <SelectItem
+                                    value="medical"
+                                    className={selectItemClass}
+                                >
+                                    Medical Assistance
+                                </SelectItem>
+                                <SelectItem
+                                    value="emergency"
+                                    className={selectItemClass}
+                                >
+                                    Emergency Relief
+                                </SelectItem>
+                                <SelectItem
+                                    value="mentorship"
+                                    className={selectItemClass}
+                                >
+                                    Mentorship &amp; Development
+                                </SelectItem>
                             </SelectContent>
                         </Select>
                         <Select
@@ -199,11 +249,36 @@ export default function InitiativesIndex({ initiatives, approvedMembers, filters
                                 <SelectValue placeholder="All Statuses" />
                             </SelectTrigger>
                             <SelectContent className={selectMenuClass}>
-                                <SelectItem value={ALL} className={selectItemClass}>All Statuses</SelectItem>
-                                <SelectItem value="active" className={selectItemClass}>Active</SelectItem>
-                                <SelectItem value="completed" className={selectItemClass}>Completed</SelectItem>
-                                <SelectItem value="draft" className={selectItemClass}>Draft</SelectItem>
-                                <SelectItem value="archived" className={selectItemClass}>Archived</SelectItem>
+                                <SelectItem
+                                    value={ALL}
+                                    className={selectItemClass}
+                                >
+                                    All Statuses
+                                </SelectItem>
+                                <SelectItem
+                                    value="active"
+                                    className={selectItemClass}
+                                >
+                                    Active
+                                </SelectItem>
+                                <SelectItem
+                                    value="completed"
+                                    className={selectItemClass}
+                                >
+                                    Completed
+                                </SelectItem>
+                                <SelectItem
+                                    value="draft"
+                                    className={selectItemClass}
+                                >
+                                    Draft
+                                </SelectItem>
+                                <SelectItem
+                                    value="archived"
+                                    className={selectItemClass}
+                                >
+                                    Archived
+                                </SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
@@ -240,7 +315,10 @@ export default function InitiativesIndex({ initiatives, approvedMembers, filters
                             <TableBody>
                                 {initiatives.data.length === 0 ? (
                                     <TableRow className="border-[#F1F1F4] hover:bg-transparent">
-                                        <TableCell colSpan={7} className="h-32 text-center text-[13px] text-[#78829D]">
+                                        <TableCell
+                                            colSpan={7}
+                                            className="h-32 text-center text-[13px] text-[#78829D]"
+                                        >
                                             No initiatives recorded yet.
                                         </TableCell>
                                     </TableRow>
@@ -263,7 +341,8 @@ export default function InitiativesIndex({ initiatives, approvedMembers, filters
                                                             {ini.title}
                                                         </div>
                                                         <div className="line-clamp-1 text-[11.5px] text-[#78829D]">
-                                                            {ini.description || '—'}
+                                                            {ini.description ||
+                                                                '—'}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -274,16 +353,27 @@ export default function InitiativesIndex({ initiatives, approvedMembers, filters
                                                 </span>
                                             </TableCell>
                                             <TableCell className="px-4 py-3.5 text-[13px] text-[#4B5675]">
-                                                {ini.coordinator?.user?.name || 'Central Committee'}
+                                                {ini.coordinator?.user?.name ||
+                                                    'Central Committee'}
                                             </TableCell>
                                             <TableCell className="px-4 py-3.5 text-[13px] font-semibold text-[#071437]">
-                                                BDT {Number(ini.target_amount || ini.budget || 0).toLocaleString()}
+                                                BDT{' '}
+                                                {Number(
+                                                    ini.target_amount ||
+                                                        ini.budget ||
+                                                        0,
+                                                ).toLocaleString()}
                                             </TableCell>
                                             <TableCell className="px-4 py-3.5 text-[13px] font-bold text-emerald-600">
-                                                BDT {Number(ini.raised_amount || 0).toLocaleString()}
+                                                BDT{' '}
+                                                {Number(
+                                                    ini.raised_amount || 0,
+                                                ).toLocaleString()}
                                             </TableCell>
                                             <TableCell className="px-5 py-3.5">
-                                                <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${statusPill(ini.status)}`}>
+                                                <span
+                                                    className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${statusPill(ini.status)}`}
+                                                >
                                                     {ini.status}
                                                 </span>
                                             </TableCell>
@@ -298,12 +388,25 @@ export default function InitiativesIndex({ initiatives, approvedMembers, filters
                     <div className="flex flex-col items-center justify-between gap-3 border-t border-[#F1F1F4] px-5 py-3.5 text-[12.5px] text-[#78829D] sm:flex-row">
                         <div className="flex flex-wrap items-center gap-3">
                             <span>
-                                Showing <strong className="font-semibold text-[#071437]">{initiatives.from || 0}</strong>–
-                                <strong className="font-semibold text-[#071437]">{initiatives.to || 0}</strong> of{' '}
-                                <strong className="font-semibold text-[#071437]">{initiatives.total}</strong> · Page {initiatives.current_page} of {initiatives.last_page}
+                                Showing{' '}
+                                <strong className="font-semibold text-[#071437]">
+                                    {initiatives.from || 0}
+                                </strong>
+                                –
+                                <strong className="font-semibold text-[#071437]">
+                                    {initiatives.to || 0}
+                                </strong>{' '}
+                                of{' '}
+                                <strong className="font-semibold text-[#071437]">
+                                    {initiatives.total}
+                                </strong>{' '}
+                                · Page {initiatives.current_page} of{' '}
+                                {initiatives.last_page}
                             </span>
                             <div className="flex items-center gap-1.5">
-                                <span className="text-[12px] text-[#78829D]">Rows:</span>
+                                <span className="text-[12px] text-[#78829D]">
+                                    Rows:
+                                </span>
                                 <Select
                                     value={perPage}
                                     onValueChange={(val) => {
@@ -315,11 +418,17 @@ export default function InitiativesIndex({ initiatives, approvedMembers, filters
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent className={selectMenuClass}>
-                                        {['10', '25', '50', '100'].map((size) => (
-                                            <SelectItem key={size} value={size} className={selectItemClass}>
-                                                {size}
-                                            </SelectItem>
-                                        ))}
+                                        {['10', '25', '50', '100'].map(
+                                            (size) => (
+                                                <SelectItem
+                                                    key={size}
+                                                    value={size}
+                                                    className={selectItemClass}
+                                                >
+                                                    {size}
+                                                </SelectItem>
+                                            ),
+                                        )}
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -331,7 +440,9 @@ export default function InitiativesIndex({ initiatives, approvedMembers, filters
                                     href={link.url || '#'}
                                     preserveScroll
                                     disabled={!link.url}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                    dangerouslySetInnerHTML={{
+                                        __html: link.label,
+                                    }}
                                     className={`rounded-lg px-2.5 py-1 text-[12px] font-medium transition-colors ${
                                         link.active
                                             ? 'bg-[#1B84FF] font-semibold text-white'
@@ -354,7 +465,10 @@ export default function InitiativesIndex({ initiatives, approvedMembers, filters
                             Launch Community Initiative
                         </DialogTitle>
                     </DialogHeader>
-                    <form onSubmit={handleCreate} className="space-y-4 px-6 py-5">
+                    <form
+                        onSubmit={handleCreate}
+                        className="space-y-4 px-6 py-5"
+                    >
                         <div>
                             <label className={labelClass}>Title *</label>
                             <input
@@ -370,53 +484,88 @@ export default function InitiativesIndex({ initiatives, approvedMembers, filters
                                 <label className={labelClass}>Category *</label>
                                 <Select
                                     value={category}
-                                    onValueChange={(val) => setCategory(val as typeof category)}
+                                    onValueChange={(val) =>
+                                        setCategory(val as typeof category)
+                                    }
                                 >
-                                    <SelectTrigger className={selectTriggerClass}>
+                                    <SelectTrigger
+                                        className={selectTriggerClass}
+                                    >
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent className={selectMenuClass}>
-                                        <SelectItem value="welfare" className={selectItemClass}>
+                                        <SelectItem
+                                            value="welfare"
+                                            className={selectItemClass}
+                                        >
                                             Social Welfare
                                         </SelectItem>
-                                        <SelectItem value="scholarship" className={selectItemClass}>
+                                        <SelectItem
+                                            value="scholarship"
+                                            className={selectItemClass}
+                                        >
                                             Scholarship Program
                                         </SelectItem>
-                                        <SelectItem value="medical" className={selectItemClass}>
+                                        <SelectItem
+                                            value="medical"
+                                            className={selectItemClass}
+                                        >
                                             Medical Assistance
                                         </SelectItem>
-                                        <SelectItem value="emergency" className={selectItemClass}>
+                                        <SelectItem
+                                            value="emergency"
+                                            className={selectItemClass}
+                                        >
                                             Emergency Relief
                                         </SelectItem>
-                                        <SelectItem value="mentorship" className={selectItemClass}>
+                                        <SelectItem
+                                            value="mentorship"
+                                            className={selectItemClass}
+                                        >
                                             Mentorship & Development
                                         </SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
                             <div>
-                                <label className={labelClass}>Target Amount (BDT)</label>
+                                <label className={labelClass}>
+                                    Target Amount (BDT)
+                                </label>
                                 <input
                                     type="number"
                                     className={fieldClass}
                                     placeholder="e.g. 500000"
                                     value={targetAmount}
-                                    onChange={(e) => setTargetAmount(e.target.value)}
+                                    onChange={(e) =>
+                                        setTargetAmount(e.target.value)
+                                    }
                                 />
                             </div>
                         </div>
                         <div>
-                            <label className={labelClass}>Assigned Coordinator</label>
-                            <Select value={coordinatorId} onValueChange={setCoordinatorId}>
+                            <label className={labelClass}>
+                                Assigned Coordinator
+                            </label>
+                            <Select
+                                value={coordinatorId}
+                                onValueChange={setCoordinatorId}
+                            >
                                 <SelectTrigger className={selectTriggerClass}>
                                     <SelectValue placeholder="Select an alumnus coordinator..." />
                                 </SelectTrigger>
                                 <SelectContent className={selectMenuClass}>
-                                    <SelectItem value="none" className={selectItemClass}>
+                                    <SelectItem
+                                        value="none"
+                                        className={selectItemClass}
+                                    >
                                         Central Committee (Unassigned)
                                     </SelectItem>
                                     {approvedMembers.map((m) => (
-                                        <SelectItem key={m.id} value={String(m.id)} className={selectItemClass}>
+                                        <SelectItem
+                                            key={m.id}
+                                            value={String(m.id)}
+                                            className={selectItemClass}
+                                        >
                                             {m.user?.name}
                                         </SelectItem>
                                     ))}
@@ -424,7 +573,9 @@ export default function InitiativesIndex({ initiatives, approvedMembers, filters
                             </Select>
                         </div>
                         <div>
-                            <label className={labelClass}>Scope & Objectives</label>
+                            <label className={labelClass}>
+                                Scope & Objectives
+                            </label>
                             <textarea
                                 rows={3}
                                 className={textareaClass}

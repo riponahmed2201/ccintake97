@@ -48,51 +48,110 @@ const NAV_GROUPS = [
     {
         label: null,
         color: '#4C9AFF',
-        items: [{ label: 'Overview', href: '/member/dashboard', icon: LayoutDashboard }],
+        items: [
+            {
+                label: 'Overview',
+                href: '/member/dashboard',
+                icon: LayoutDashboard,
+            },
+        ],
     },
     {
         label: 'Identity & Network',
         color: '#A78BFA',
         items: [
             { label: 'My Profile', href: '/member/profile', icon: UserCircle },
-            { label: 'Digital Alumni ID', href: '/member/id-card', icon: QrCode },
-            { label: 'Alumni Directory', href: '/member/directory', icon: Users },
-            { label: 'My Connections', href: '/member/connections', icon: UserCheck },
+            {
+                label: 'Digital Alumni ID',
+                href: '/member/id-card',
+                icon: QrCode,
+            },
+            {
+                label: 'Alumni Directory',
+                href: '/member/directory',
+                icon: Users,
+            },
+            {
+                label: 'My Connections',
+                href: '/member/connections',
+                icon: UserCheck,
+            },
         ],
     },
     {
         label: 'Community',
         color: '#34D399',
         items: [
-            { label: 'Reunions & Events', href: '/member/events', icon: Calendar },
-            { label: 'News & Notices', href: '/member/articles', icon: Newspaper },
+            {
+                label: 'Reunions & Events',
+                href: '/member/events',
+                icon: Calendar,
+            },
+            {
+                label: 'News & Notices',
+                href: '/member/articles',
+                icon: Newspaper,
+            },
             { label: 'Gallery', href: '/member/gallery', icon: Images },
-            { label: 'Business Network', href: '/member/businesses', icon: Briefcase },
-            { label: 'Mentorship Hub', href: '/member/mentorship', icon: GraduationCap },
+            {
+                label: 'Business Network',
+                href: '/member/businesses',
+                icon: Briefcase,
+            },
+            {
+                label: 'Mentorship Hub',
+                href: '/member/mentorship',
+                icon: GraduationCap,
+            },
         ],
     },
     {
         label: 'Account',
         color: '#FBBF24',
         items: [
-            { label: 'Notifications', href: '/member/notifications', icon: Bell },
+            {
+                label: 'Notifications',
+                href: '/member/notifications',
+                icon: Bell,
+            },
             { label: 'Saved Items', href: '/member/favorites', icon: Bookmark },
-            { label: 'Help & Support', href: '/member/tickets', icon: LifeBuoy },
+            {
+                label: 'Help & Support',
+                href: '/member/tickets',
+                icon: LifeBuoy,
+            },
         ],
     },
 ];
 
-export default function MemberLayout({ children, title, breadcrumbs = [], fluid = false }: MemberLayoutProps) {
+export default function MemberLayout({
+    children,
+    title,
+    breadcrumbs = [],
+    fluid = false,
+}: MemberLayoutProps) {
     const page = usePage();
-    const auth = (page.props as { auth?: { user?: AuthUser } }).auth?.user;
+    const auth = (page.props as unknown as { auth?: { user?: AuthUser } }).auth
+        ?.user;
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [collapsed, setCollapsed] = useState(false);
 
     const isStaff = auth?.roles?.some((r) =>
-        ['super_admin', 'association_admin', 'membership_manager', 'membership_reviewer', 'event_manager', 'content_editor', 'content_publisher'].includes(r)
+        [
+            'super_admin',
+            'association_admin',
+            'membership_manager',
+            'membership_reviewer',
+            'event_manager',
+            'content_editor',
+            'content_publisher',
+        ].includes(r),
     );
 
-    const currentPath = typeof window !== 'undefined' ? window.location.pathname : '/member/dashboard';
+    const currentPath =
+        typeof window !== 'undefined'
+            ? window.location.pathname
+            : '/member/dashboard';
 
     return (
         <div className="flex min-h-screen bg-[#F4F5F9] font-ui text-[#071437] antialiased">
@@ -112,12 +171,19 @@ export default function MemberLayout({ children, title, breadcrumbs = [], fluid 
             >
                 {/* Brand Header + Metronic Floating Collapse Toggle */}
                 <div className="relative flex h-[64px] shrink-0 items-center justify-between border-b border-white/[0.06] bg-[#1B1B29] px-5">
-                    <Link href="/member/dashboard" className="flex min-w-0 items-center gap-3">
-                        <BrandMark tone="light" className="h-11 w-11 shrink-0" />
+                    <Link
+                        href="/member/dashboard"
+                        className="flex min-w-0 items-center gap-3"
+                    >
+                        <BrandMark
+                            tone="light"
+                            className="h-11 w-11 shrink-0"
+                        />
                         {!collapsed && (
                             <div className="min-w-0">
                                 <div className="truncate text-[16px] leading-tight font-bold tracking-tight text-white">
-                                    ccIntake<span className="text-[#4C9AFF]">97</span>
+                                    ccIntake
+                                    <span className="text-[#4C9AFF]">97</span>
                                 </div>
                                 <div className="text-[10px] font-medium tracking-[0.08em] text-[#8F93A8] uppercase">
                                     Alumni Portal
@@ -139,15 +205,21 @@ export default function MemberLayout({ children, title, breadcrumbs = [], fluid 
                     <button
                         type="button"
                         onClick={() => setCollapsed((c) => !c)}
-                        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                        aria-label={
+                            collapsed ? 'Expand sidebar' : 'Collapse sidebar'
+                        }
                         className="absolute top-1/2 -right-3.5 hidden size-7 -translate-y-1/2 items-center justify-center rounded-md border border-white/10 bg-[#1B1B29] text-[#A1A5B7] shadow-[0_2px_6px_rgba(0,0,0,0.3)] transition-colors hover:border-[#4C9AFF]/50 hover:text-[#4C9AFF] md:flex"
                     >
-                        {collapsed ? <ChevronsRight className="size-3.5" /> : <ChevronsLeft className="size-3.5" />}
+                        {collapsed ? (
+                            <ChevronsRight className="size-3.5" />
+                        ) : (
+                            <ChevronsLeft className="size-3.5" />
+                        )}
                     </button>
                 </div>
 
                 {/* Metronic Demo 1 Categorized Navigation */}
-                <nav className="flex-1 space-y-5 overflow-y-auto px-3.5 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <nav className="flex-1 [scrollbar-width:none] space-y-5 overflow-y-auto px-3.5 py-4 [&::-webkit-scrollbar]:hidden">
                     {NAV_GROUPS.map((group, gi) => (
                         <div key={gi}>
                             {group.label && !collapsed && (
@@ -155,20 +227,29 @@ export default function MemberLayout({ children, title, breadcrumbs = [], fluid 
                                     {group.label}
                                 </div>
                             )}
-                            {group.label && collapsed && <div className="mx-2 my-2 border-t border-white/[0.06]" />}
+                            {group.label && collapsed && (
+                                <div className="mx-2 my-2 border-t border-white/[0.06]" />
+                            )}
                             <div className="space-y-0.5">
                                 {group.items.map((item) => {
                                     const Icon = item.icon;
                                     const isActive =
                                         currentPath === item.href ||
-                                        (item.href !== '/member/dashboard' && currentPath.startsWith(item.href));
+                                        (item.href !== '/member/dashboard' &&
+                                            currentPath.startsWith(item.href));
                                     return (
                                         <Link
                                             key={item.href}
                                             href={item.href}
-                                            title={collapsed ? item.label : undefined}
+                                            title={
+                                                collapsed
+                                                    ? item.label
+                                                    : undefined
+                                            }
                                             className={`group flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] leading-[1.35] transition-colors duration-150 ${
-                                                collapsed ? 'justify-center px-0' : ''
+                                                collapsed
+                                                    ? 'justify-center px-0'
+                                                    : ''
                                             } ${
                                                 isActive
                                                     ? 'bg-white/[0.08] font-semibold text-white'
@@ -177,10 +258,17 @@ export default function MemberLayout({ children, title, breadcrumbs = [], fluid 
                                         >
                                             <Icon
                                                 className="size-[18px] shrink-0 transition-opacity"
-                                                style={{ color: group.color, opacity: isActive ? 1 : 0.8 }}
+                                                style={{
+                                                    color: group.color,
+                                                    opacity: isActive ? 1 : 0.8,
+                                                }}
                                                 strokeWidth={1.75}
                                             />
-                                            {!collapsed && <span className="truncate">{item.label}</span>}
+                                            {!collapsed && (
+                                                <span className="truncate">
+                                                    {item.label}
+                                                </span>
+                                            )}
                                         </Link>
                                     );
                                 })}
@@ -196,14 +284,21 @@ export default function MemberLayout({ children, title, breadcrumbs = [], fluid 
                             href="/admin/dashboard"
                             title={collapsed ? 'Admin Panel' : undefined}
                             className={`flex items-center rounded-lg bg-[#34D399]/15 px-3 py-2 text-[12.5px] font-semibold text-[#34D399] transition-colors hover:bg-[#34D399]/25 ${
-                                collapsed ? 'justify-center px-0' : 'justify-between'
+                                collapsed
+                                    ? 'justify-center px-0'
+                                    : 'justify-between'
                             }`}
                         >
                             <span className="flex items-center gap-2.5">
-                                <Shield className="size-[17px] shrink-0 text-[#34D399]" strokeWidth={1.75} />
+                                <Shield
+                                    className="size-[17px] shrink-0 text-[#34D399]"
+                                    strokeWidth={1.75}
+                                />
                                 {!collapsed && <span>Admin Panel</span>}
                             </span>
-                            {!collapsed && <ChevronRight className="size-3.5 text-[#34D399]" />}
+                            {!collapsed && (
+                                <ChevronRight className="size-3.5 text-[#34D399]" />
+                            )}
                         </Link>
                     )}
                     <Link
@@ -215,7 +310,10 @@ export default function MemberLayout({ children, title, breadcrumbs = [], fluid 
                             collapsed ? 'justify-center px-0' : ''
                         }`}
                     >
-                        <LogOut className="size-[18px] shrink-0" strokeWidth={1.75} />
+                        <LogOut
+                            className="size-[18px] shrink-0"
+                            strokeWidth={1.75}
+                        />
                         {!collapsed && <span>Sign out</span>}
                     </Link>
                 </div>
@@ -246,14 +344,20 @@ export default function MemberLayout({ children, title, breadcrumbs = [], fluid 
                                 </div>
                             )}
                             <div className="mt-0.5 flex items-center gap-1.5 overflow-hidden text-[12px] text-[#99A1B7]">
-                                <Link href="/member/dashboard" className="hover:text-[#1B84FF]">
+                                <Link
+                                    href="/member/dashboard"
+                                    className="hover:text-[#1B84FF]"
+                                >
                                     Portal
                                 </Link>
                                 {breadcrumbs.map((b, i) => (
                                     <React.Fragment key={i}>
                                         <span>/</span>
                                         {b.href ? (
-                                            <Link href={b.href} className="hover:text-[#1B84FF]">
+                                            <Link
+                                                href={b.href}
+                                                className="hover:text-[#1B84FF]"
+                                            >
                                                 {b.title}
                                             </Link>
                                         ) : (
@@ -332,26 +436,38 @@ export default function MemberLayout({ children, title, breadcrumbs = [], fluid 
                                 </div>
 
                                 <div className="py-1">
-                                    <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#4B5675] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]">
+                                    <DropdownMenuItem
+                                        asChild
+                                        className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#4B5675] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]"
+                                    >
                                         <Link href="/member/profile">
                                             <UserCircle className="size-4 text-[#99A1B7]" />
                                             <span>My Profile</span>
                                         </Link>
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#4B5675] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]">
+                                    <DropdownMenuItem
+                                        asChild
+                                        className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#4B5675] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]"
+                                    >
                                         <Link href="/settings/security">
                                             <KeyRound className="size-4 text-[#99A1B7]" />
                                             <span>Password &amp; Security</span>
                                         </Link>
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#4B5675] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]">
+                                    <DropdownMenuItem
+                                        asChild
+                                        className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#4B5675] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]"
+                                    >
                                         <Link href="/member/id-card">
                                             <QrCode className="size-4 text-[#99A1B7]" />
                                             <span>Digital Alumni ID</span>
                                         </Link>
                                     </DropdownMenuItem>
                                     {isStaff && (
-                                        <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#17C653] focus:!bg-[#EAFFF1] focus:!text-[#17C653]">
+                                        <DropdownMenuItem
+                                            asChild
+                                            className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#17C653] focus:!bg-[#EAFFF1] focus:!text-[#17C653]"
+                                        >
                                             <Link href="/admin/dashboard">
                                                 <Shield className="size-4 text-[#17C653]" />
                                                 <span>Admin Panel</span>
@@ -362,8 +478,16 @@ export default function MemberLayout({ children, title, breadcrumbs = [], fluid 
 
                                 <DropdownMenuSeparator className="my-1 bg-[#F1F1F4]" />
 
-                                <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#F8285A] focus:!bg-[#FFEEF3] focus:!text-[#F8285A]">
-                                    <Link href="/logout" method="post" as="button" className="w-full">
+                                <DropdownMenuItem
+                                    asChild
+                                    className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#F8285A] focus:!bg-[#FFEEF3] focus:!text-[#F8285A]"
+                                >
+                                    <Link
+                                        href="/logout"
+                                        method="post"
+                                        as="button"
+                                        className="w-full"
+                                    >
                                         <LogOut className="size-4 text-[#F8285A]" />
                                         <span>Sign out</span>
                                     </Link>
@@ -374,26 +498,36 @@ export default function MemberLayout({ children, title, breadcrumbs = [], fluid 
                 </header>
 
                 {/* Incomplete College Profile Alert */}
-                {auth?.member && !auth.member.college_id && currentPath !== '/member/profile' && (
-                    <div className="flex flex-col justify-between gap-2 border-b border-[#F1F1F4] bg-[#FFFBEB] px-4 py-2.5 sm:flex-row sm:items-center sm:px-7">
-                        <div className="flex items-center gap-2 text-[12.5px] font-medium text-[#92400E]">
-                            <AlertCircle className="size-4 shrink-0 text-[#D97706]" />
-                            <span>
-                                Complete your college profile to unlock alumni directory access and membership verification.
-                            </span>
+                {auth?.member &&
+                    !auth.member.college_id &&
+                    currentPath !== '/member/profile' && (
+                        <div className="flex flex-col justify-between gap-2 border-b border-[#F1F1F4] bg-[#FFFBEB] px-4 py-2.5 sm:flex-row sm:items-center sm:px-7">
+                            <div className="flex items-center gap-2 text-[12.5px] font-medium text-[#92400E]">
+                                <AlertCircle className="size-4 shrink-0 text-[#D97706]" />
+                                <span>
+                                    Complete your college profile to unlock
+                                    alumni directory access and membership
+                                    verification.
+                                </span>
+                            </div>
+                            <Link
+                                href="/member/profile"
+                                className="inline-flex shrink-0 items-center gap-1 self-start rounded-md bg-[#1B84FF] px-3 py-1 text-[12px] font-semibold text-white transition-colors hover:bg-[#006AE6] sm:self-auto"
+                            >
+                                Complete Profile
+                                <ChevronRight className="size-3.5" />
+                            </Link>
                         </div>
-                        <Link
-                            href="/member/profile"
-                            className="inline-flex shrink-0 items-center gap-1 self-start rounded-md bg-[#1B84FF] px-3 py-1 text-[12px] font-semibold text-white transition-colors hover:bg-[#006AE6] sm:self-auto"
-                        >
-                            Complete Profile
-                            <ChevronRight className="size-3.5" />
-                        </Link>
-                    </div>
-                )}
+                    )}
 
                 {/* Page Content (Fluid Full-Width White Container) */}
-                <main className={fluid ? 'w-full flex-1 bg-[#F4F5F9]' : 'w-full flex-1 bg-[#F4F5F9] p-4 sm:p-6 lg:p-7'}>
+                <main
+                    className={
+                        fluid
+                            ? 'w-full flex-1 bg-[#F4F5F9]'
+                            : 'w-full flex-1 bg-[#F4F5F9] p-4 sm:p-6 lg:p-7'
+                    }
+                >
                     {children}
                 </main>
 
@@ -401,20 +535,34 @@ export default function MemberLayout({ children, title, breadcrumbs = [], fluid 
                 <footer className="border-t border-[#F1F1F4] bg-white px-4 py-4 sm:px-6 lg:px-7">
                     <div className="flex flex-col items-center justify-between gap-2 text-[12px] text-[#78829D] sm:flex-row">
                         <div className="flex flex-wrap items-center justify-center gap-1.5">
-                            <span className="font-semibold text-[#071437]">CCINTAKE97.COM</span>
+                            <span className="font-semibold text-[#071437]">
+                                CCINTAKE97.COM
+                            </span>
                             <span>·</span>
-                            <span>© {new Date().getFullYear()} Cadet College 1997 Intake Alumni Network</span>
+                            <span>
+                                © {new Date().getFullYear()} Cadet College 1997
+                                Intake Alumni Network
+                            </span>
                             <span>·</span>
                             <span className="italic">Friends Forever</span>
                         </div>
                         <div className="flex flex-wrap items-center gap-4 font-medium">
-                            <Link href="/member/tickets" className="transition-colors hover:text-[#1B84FF]">
+                            <Link
+                                href="/member/tickets"
+                                className="transition-colors hover:text-[#1B84FF]"
+                            >
                                 Help &amp; Support
                             </Link>
-                            <Link href="/contact" className="transition-colors hover:text-[#1B84FF]">
+                            <Link
+                                href="/contact"
+                                className="transition-colors hover:text-[#1B84FF]"
+                            >
                                 Contact
                             </Link>
-                            <Link href="/" className="transition-colors hover:text-[#1B84FF]">
+                            <Link
+                                href="/"
+                                className="transition-colors hover:text-[#1B84FF]"
+                            >
                                 Public Site
                             </Link>
                         </div>

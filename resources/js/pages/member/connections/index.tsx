@@ -26,7 +26,11 @@ function PeerAvatar({ member }: { member?: Member }) {
     return (
         <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#F1F6FF] text-[14px] font-semibold text-[#1B84FF] ring-1 ring-[#1B84FF]/15">
             {avatarPath ? (
-                <img src={`/storage/${avatarPath}`} alt={member?.user?.name || 'Alumnus'} className="size-full object-cover" />
+                <img
+                    src={`/storage/${avatarPath}`}
+                    alt={member?.user?.name || 'Alumnus'}
+                    className="size-full object-cover"
+                />
             ) : (
                 initial
             )}
@@ -34,7 +38,15 @@ function PeerAvatar({ member }: { member?: Member }) {
     );
 }
 
-function EmptyState({ message, actionHref, actionLabel }: { message: string; actionHref?: string; actionLabel?: string }) {
+function EmptyState({
+    message,
+    actionHref,
+    actionLabel,
+}: {
+    message: string;
+    actionHref?: string;
+    actionLabel?: string;
+}) {
     return (
         <div className="col-span-full flex flex-col items-center justify-center rounded-xl border border-[#F1F1F4] bg-[#FCFCFC] px-6 py-12 text-center">
             <div className="mb-3 flex size-11 items-center justify-center rounded-full bg-[#F1F6FF] text-[#1B84FF]">
@@ -61,24 +73,42 @@ export default function ConnectionsIndex({
     suggestions,
 }: ConnectionsIndexProps) {
     const page = usePage();
-    const authUserId = (page.props as { auth?: { user?: AuthUser } }).auth?.user?.id;
+    const authUserId = (page.props as unknown as { auth?: { user?: AuthUser } })
+        .auth?.user?.id;
 
     const handleAccept = (id: number) => {
-        router.put(`/member/connections/${id}/accept`, {}, { preserveScroll: true });
+        router.put(
+            `/member/connections/${id}/accept`,
+            {},
+            { preserveScroll: true },
+        );
     };
 
     const handleReject = (id: number) => {
-        router.put(`/member/connections/${id}/reject`, {}, { preserveScroll: true });
+        router.put(
+            `/member/connections/${id}/reject`,
+            {},
+            { preserveScroll: true },
+        );
     };
 
-    const handleRemove = (id: number, label = 'Disconnect from this alumnus?') => {
+    const handleRemove = (
+        id: number,
+        label = 'Disconnect from this alumnus?',
+    ) => {
         if (confirm(label)) {
-            router.delete(`/member/connections/${id}`, { preserveScroll: true });
+            router.delete(`/member/connections/${id}`, {
+                preserveScroll: true,
+            });
         }
     };
 
     const handleConnect = (memberId: number) => {
-        router.post(`/member/connections/${memberId}/send`, {}, { preserveScroll: true });
+        router.post(
+            `/member/connections/${memberId}/send`,
+            {},
+            { preserveScroll: true },
+        );
     };
 
     return (
@@ -96,7 +126,8 @@ export default function ConnectionsIndex({
                             Alumni Peer Network
                         </h1>
                         <p className="mt-1 text-[13px] text-[#78829D]">
-                            Connect, network, and collaborate with 1997 intake Cadet College batchmates.
+                            Connect, network, and collaborate with 1997 intake
+                            Cadet College batchmates.
                         </p>
                     </div>
                     <Link
@@ -147,7 +178,10 @@ export default function ConnectionsIndex({
                                 />
                             ) : (
                                 connections.map((c) => {
-                                    const peer = c.requester?.user?.id === authUserId ? c.addressee : c.requester;
+                                    const peer =
+                                        c.requester?.user?.id === authUserId
+                                            ? c.addressee
+                                            : c.requester;
                                     return (
                                         <div
                                             key={c.id}
@@ -163,12 +197,20 @@ export default function ConnectionsIndex({
                                                         {peer?.user?.name}
                                                     </Link>
                                                     <div className="truncate text-[12px] text-[#78829D]">
-                                                        {peer?.college?.name || 'Intake 1997'}
+                                                        {peer?.college?.name ||
+                                                            'Intake 1997'}
                                                     </div>
-                                                    {peer?.profile?.designation && (
+                                                    {peer?.profile
+                                                        ?.designation && (
                                                         <div className="mt-0.5 truncate text-[11.5px] text-[#99A1B7]">
-                                                            {peer.profile.designation}
-                                                            {peer.profile.organization ? ` · ${peer.profile.organization}` : ''}
+                                                            {
+                                                                peer.profile
+                                                                    .designation
+                                                            }
+                                                            {peer.profile
+                                                                .organization
+                                                                ? ` · ${peer.profile.organization}`
+                                                                : ''}
                                                         </div>
                                                     )}
                                                 </div>
@@ -184,7 +226,9 @@ export default function ConnectionsIndex({
                                                 </Link>
                                                 <button
                                                     type="button"
-                                                    onClick={() => handleRemove(c.id)}
+                                                    onClick={() =>
+                                                        handleRemove(c.id)
+                                                    }
                                                     className="cursor-pointer text-[12px] font-medium text-[#99A1B7] transition-colors hover:text-[#F8285A]"
                                                 >
                                                     Remove
@@ -209,7 +253,9 @@ export default function ConnectionsIndex({
                                         className="flex flex-col justify-between gap-4 rounded-xl border border-[#F1F1F4] bg-white p-5 shadow-[0_3px_4px_0_rgba(0,0,0,0.03)] sm:flex-row sm:items-center"
                                     >
                                         <div className="flex min-w-0 items-center gap-3.5">
-                                            <PeerAvatar member={req.requester} />
+                                            <PeerAvatar
+                                                member={req.requester}
+                                            />
                                             <div className="min-w-0">
                                                 <Link
                                                     href={`/member/directory/${req.requester?.id}`}
@@ -218,7 +264,8 @@ export default function ConnectionsIndex({
                                                     {req.requester?.user?.name}
                                                 </Link>
                                                 <div className="truncate text-[12px] text-[#78829D]">
-                                                    {req.requester?.college?.name || 'Intake 1997'}
+                                                    {req.requester?.college
+                                                        ?.name || 'Intake 1997'}
                                                 </div>
                                             </div>
                                         </div>
@@ -227,16 +274,21 @@ export default function ConnectionsIndex({
                                             <Button
                                                 type="button"
                                                 size="sm"
-                                                onClick={() => handleAccept(req.id)}
+                                                onClick={() =>
+                                                    handleAccept(req.id)
+                                                }
                                                 className="h-8.5 rounded-lg bg-[#17C653] px-3 text-[12px] font-semibold text-white hover:bg-[#13a845]"
                                             >
-                                                <Check className="mr-1 size-3.5" /> Accept
+                                                <Check className="mr-1 size-3.5" />{' '}
+                                                Accept
                                             </Button>
                                             <Button
                                                 type="button"
                                                 size="sm"
                                                 variant="outline"
-                                                onClick={() => handleReject(req.id)}
+                                                onClick={() =>
+                                                    handleReject(req.id)
+                                                }
                                                 className="h-8.5 rounded-lg border-[#DBDFE9] !bg-white px-2.5 text-[12px] font-semibold text-[#F8285A] hover:!bg-[#FFEEF3]"
                                             >
                                                 <X className="size-3.5" />
@@ -260,7 +312,9 @@ export default function ConnectionsIndex({
                                         className="flex flex-col justify-between gap-4 rounded-xl border border-[#F1F1F4] bg-white p-5 shadow-[0_3px_4px_0_rgba(0,0,0,0.03)] sm:flex-row sm:items-center"
                                     >
                                         <div className="flex min-w-0 items-center gap-3.5">
-                                            <PeerAvatar member={req.addressee} />
+                                            <PeerAvatar
+                                                member={req.addressee}
+                                            />
                                             <div className="min-w-0">
                                                 <Link
                                                     href={`/member/directory/${req.addressee?.id}`}
@@ -269,14 +323,20 @@ export default function ConnectionsIndex({
                                                     {req.addressee?.user?.name}
                                                 </Link>
                                                 <div className="truncate text-[12px] text-[#78829D]">
-                                                    {req.addressee?.college?.name || 'Intake 1997'}
+                                                    {req.addressee?.college
+                                                        ?.name || 'Intake 1997'}
                                                 </div>
                                             </div>
                                         </div>
 
                                         <button
                                             type="button"
-                                            onClick={() => handleRemove(req.id, 'Cancel this connection request?')}
+                                            onClick={() =>
+                                                handleRemove(
+                                                    req.id,
+                                                    'Cancel this connection request?',
+                                                )
+                                            }
                                             className="cursor-pointer self-start text-[12px] font-semibold text-[#78829D] transition-colors hover:text-[#F8285A] sm:self-auto"
                                         >
                                             Cancel Request
@@ -313,13 +373,18 @@ export default function ConnectionsIndex({
                                                         {m.user?.name}
                                                     </Link>
                                                     <div className="truncate text-[12px] text-[#78829D]">
-                                                        {m.college?.name || 'Intake 1997'}
+                                                        {m.college?.name ||
+                                                            'Intake 1997'}
                                                     </div>
                                                 </div>
                                             </div>
                                             <div className="line-clamp-1 text-[12px] text-[#4B5675]">
-                                                {m.profile?.designation ? m.profile.designation : '1997 Alumnus'}
-                                                {m.profile?.organization ? ` at ${m.profile.organization}` : ''}
+                                                {m.profile?.designation
+                                                    ? m.profile.designation
+                                                    : '1997 Alumnus'}
+                                                {m.profile?.organization
+                                                    ? ` at ${m.profile.organization}`
+                                                    : ''}
                                             </div>
                                         </div>
 
@@ -327,10 +392,13 @@ export default function ConnectionsIndex({
                                             <Button
                                                 type="button"
                                                 size="sm"
-                                                onClick={() => handleConnect(m.id)}
+                                                onClick={() =>
+                                                    handleConnect(m.id)
+                                                }
                                                 className="h-8.5 rounded-lg bg-[#1B84FF] px-3.5 text-[12px] font-semibold text-white hover:bg-[#006AE6]"
                                             >
-                                                <UserPlus className="mr-1.5 size-3.5" /> Connect
+                                                <UserPlus className="mr-1.5 size-3.5" />{' '}
+                                                Connect
                                             </Button>
                                         </div>
                                     </div>

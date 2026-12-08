@@ -2,14 +2,11 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class GalleryMedia extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
         'album_id',
         'file_path',
@@ -24,6 +21,7 @@ class GalleryMedia extends Model
         'display_order' => 'integer',
     ];
 
+    /** @return BelongsTo<GalleryAlbum, $this> */
     public function album(): BelongsTo
     {
         return $this->belongsTo(GalleryAlbum::class);

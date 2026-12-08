@@ -1,29 +1,58 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import {
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+    type FormEvent,
+} from 'react';
 import { router } from '@inertiajs/react';
-import { CADET_COLLEGES_DATA, HERO_INTERVAL, HERO_SLIDES } from '@/components/landing/constants';
+import {
+    CADET_COLLEGES_DATA,
+    HERO_INTERVAL,
+    HERO_SLIDES,
+} from '@/components/landing/constants';
 import type { MergedCollege, WelcomeProps } from '@/components/landing/types';
 
 export const CONTACT_INPUT_CLASS =
     'w-full border-0 border-b border-[#0B1220]/15 bg-transparent px-0 py-3 text-[15px] text-[#0B1220] placeholder:text-[#0B1220]/35 focus:border-[#8B0505] focus:outline-none focus:ring-0 transition-colors';
-export const CONTACT_LABEL_CLASS = 'block text-[11px] font-medium uppercase tracking-[0.2em] text-[#0B1220]/50';
+export const CONTACT_LABEL_CLASS =
+    'block text-[11px] font-medium uppercase tracking-[0.2em] text-[#0B1220]/50';
 
 export function useLandingPage(colleges: WelcomeProps['colleges'] = []) {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const [selectedRegion, setSelectedRegion] = useState('All');
-    const [activeCollegeCode, setActiveCollegeCode] = useState(CADET_COLLEGES_DATA[0].short_name);
+    const [activeCollegeCode, setActiveCollegeCode] = useState(
+        CADET_COLLEGES_DATA[0].short_name,
+    );
     const featureRef = useRef<HTMLDivElement>(null);
     const [heroSlide, setHeroSlide] = useState(0);
     const [heroPaused, setHeroPaused] = useState(false);
 
     const [contactSubmitted, setContactSubmitted] = useState(false);
-    const [contactForm, setContactForm] = useState({ name: '', email: '', subject: '', message: '', website: '' });
-    const [contactErrors, setContactErrors] = useState<Record<string, string>>({});
+    const [contactForm, setContactForm] = useState({
+        name: '',
+        email: '',
+        subject: '',
+        message: '',
+        website: '',
+    });
+    const [contactErrors, setContactErrors] = useState<Record<string, string>>(
+        {},
+    );
     const [contactSending, setContactSending] = useState(false);
 
     useEffect(() => {
-        if (heroPaused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const t = window.setTimeout(() => setHeroSlide((i) => (i + 1) % HERO_SLIDES.length), HERO_INTERVAL);
+        if (
+            heroPaused ||
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        )
+            return;
+        const t = window.setTimeout(
+            () => setHeroSlide((i) => (i + 1) % HERO_SLIDES.length),
+            HERO_INTERVAL,
+        );
         return () => window.clearTimeout(t);
     }, [heroSlide, heroPaused]);
 
@@ -44,8 +73,13 @@ export function useLandingPage(colleges: WelcomeProps['colleges'] = []) {
         return CADET_COLLEGES_DATA.map((canonical) => {
             const dbMatch = colleges.find(
                 (c) =>
-                    (c.short_name && c.short_name.toLowerCase() === canonical.short_name.toLowerCase()) ||
-                    (c.name && c.name.toLowerCase().includes(canonical.short_name.toLowerCase())),
+                    (c.short_name &&
+                        c.short_name.toLowerCase() ===
+                            canonical.short_name.toLowerCase()) ||
+                    (c.name &&
+                        c.name
+                            .toLowerCase()
+                            .includes(canonical.short_name.toLowerCase())),
             );
             return {
                 ...canonical,
@@ -54,7 +88,9 @@ export function useLandingPage(colleges: WelcomeProps['colleges'] = []) {
                 cadets: dbMatch?.cadet_count ?? null,
                 houseList: dbMatch?.houses ?? [],
                 tagline: dbMatch?.tagline || canonical.tagline,
-                houses: dbMatch?.houses?.length ? `${dbMatch.houses.map((h) => h.name).join(', ')} Houses` : canonical.houses,
+                houses: dbMatch?.houses?.length
+                    ? `${dbMatch.houses.map((h) => h.name).join(', ')} Houses`
+                    : canonical.houses,
                 association_url: dbMatch?.ex_cadet_association_url || '',
                 id: dbMatch?.id ?? canonical.short_name,
                 members_count: dbMatch?.members_count ?? 0,
@@ -69,11 +105,18 @@ export function useLandingPage(colleges: WelcomeProps['colleges'] = []) {
         return mergedColleges.filter((c) => c.region === selectedRegion);
     }, [mergedColleges, selectedRegion]);
 
-    const activeCollege = filteredColleges.find((c) => c.short_name === activeCollegeCode) ?? filteredColleges[0];
-    const activeIndex = activeCollege ? filteredColleges.indexOf(activeCollege) : 0;
+    const activeCollege =
+        filteredColleges.find((c) => c.short_name === activeCollegeCode) ??
+        filteredColleges[0];
+    const activeIndex = activeCollege
+        ? filteredColleges.indexOf(activeCollege)
+        : 0;
 
     useEffect(() => {
-        if (!filteredColleges.some((c) => c.short_name === activeCollegeCode) && filteredColleges[0]) {
+        if (
+            !filteredColleges.some((c) => c.short_name === activeCollegeCode) &&
+            filteredColleges[0]
+        ) {
             setActiveCollegeCode(filteredColleges[0].short_name);
         }
     }, [filteredColleges, activeCollegeCode]);
@@ -81,13 +124,20 @@ export function useLandingPage(colleges: WelcomeProps['colleges'] = []) {
     const selectCollege = useCallback((code: string, scroll = false) => {
         setActiveCollegeCode(code);
         if (scroll && window.innerWidth < 1024) {
-            featureRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            featureRef.current?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start',
+            });
         }
     }, []);
 
     const stepCollege = useCallback(
         (dir: 1 | -1) => {
-            const next = filteredColleges[(activeIndex + dir + filteredColleges.length) % filteredColleges.length];
+            const next =
+                filteredColleges[
+                    (activeIndex + dir + filteredColleges.length) %
+                        filteredColleges.length
+                ];
             if (next) setActiveCollegeCode(next.short_name);
         },
         [activeIndex, filteredColleges],
@@ -105,7 +155,13 @@ export function useLandingPage(colleges: WelcomeProps['colleges'] = []) {
                 },
                 onSuccess: () => {
                     setContactSubmitted(true);
-                    setContactForm({ name: '', email: '', subject: '', message: '', website: '' });
+                    setContactForm({
+                        name: '',
+                        email: '',
+                        subject: '',
+                        message: '',
+                        website: '',
+                    });
                 },
                 onError: (errors) => setContactErrors(errors),
                 onFinish: () => setContactSending(false),

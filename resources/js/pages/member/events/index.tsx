@@ -9,7 +9,10 @@ interface EventsIndexProps {
     myRegistrations: EventRegistration[];
 }
 
-export default function MemberEventsIndex({ events, myRegistrations }: EventsIndexProps) {
+export default function MemberEventsIndex({
+    events,
+    myRegistrations,
+}: EventsIndexProps) {
     const registeredEventIds = new Set(myRegistrations.map((r) => r.event_id));
 
     return (
@@ -26,7 +29,8 @@ export default function MemberEventsIndex({ events, myRegistrations }: EventsInd
                         Alumni Reunions &amp; Events
                     </h1>
                     <p className="mt-1 text-[13px] text-[#78829D]">
-                        Register for upcoming batch reunions, national gatherings, and sports tournaments.
+                        Register for upcoming batch reunions, national
+                        gatherings, and sports tournaments.
                     </p>
                 </div>
 
@@ -49,7 +53,12 @@ export default function MemberEventsIndex({ events, myRegistrations }: EventsInd
                                                 {reg.status}
                                             </span>
                                             <span className="font-mono text-[11px] text-[#78829D]">
-                                                Pass #{reg.qr_token ? reg.qr_token.substring(0, 10).toUpperCase() : 'PENDING'}
+                                                Pass #
+                                                {reg.qr_token
+                                                    ? reg.qr_token
+                                                          .substring(0, 10)
+                                                          .toUpperCase()
+                                                    : 'PENDING'}
                                             </span>
                                         </div>
 
@@ -60,12 +69,18 @@ export default function MemberEventsIndex({ events, myRegistrations }: EventsInd
                                         {reg.event?.venue && (
                                             <div className="flex items-center gap-2 text-[12.5px] text-[#78829D]">
                                                 <MapPin className="size-3.5 shrink-0 text-[#99A1B7]" />
-                                                <span className="truncate">{reg.event.venue}</span>
+                                                <span className="truncate">
+                                                    {reg.event.venue}
+                                                </span>
                                             </div>
                                         )}
 
                                         <div className="text-[12px] text-[#4B5675]">
-                                            Guests: <span className="font-semibold text-[#071437]">{reg.guest_count}</span> additional
+                                            Guests:{' '}
+                                            <span className="font-semibold text-[#071437]">
+                                                {reg.guest_count}
+                                            </span>{' '}
+                                            additional
                                         </div>
                                     </div>
 
@@ -97,14 +112,19 @@ export default function MemberEventsIndex({ events, myRegistrations }: EventsInd
                                 <div className="mb-3 flex size-11 items-center justify-center rounded-full bg-[#F1F6FF] text-[#1B84FF]">
                                     <Calendar className="size-5" />
                                 </div>
-                                <p className="text-[13.5px] font-semibold text-[#071437]">No upcoming events</p>
+                                <p className="text-[13.5px] font-semibold text-[#071437]">
+                                    No upcoming events
+                                </p>
                                 <p className="mt-1 max-w-md text-[12.5px] text-[#78829D]">
-                                    No upcoming reunions or gatherings are scheduled right now. Check back soon.
+                                    No upcoming reunions or gatherings are
+                                    scheduled right now. Check back soon.
                                 </p>
                             </div>
                         ) : (
                             events.map((ev) => {
-                                const isRegistered = registeredEventIds.has(ev.id);
+                                const isRegistered = registeredEventIds.has(
+                                    ev.id,
+                                );
                                 return (
                                     <div
                                         key={ev.id}
@@ -113,10 +133,15 @@ export default function MemberEventsIndex({ events, myRegistrations }: EventsInd
                                         <div className="space-y-3">
                                             <div className="flex items-center justify-between gap-2">
                                                 <span className="inline-flex rounded-md bg-[#F1F6FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#1B84FF]">
-                                                    {ev.category?.name || 'Event'}
+                                                    {ev.category?.name ||
+                                                        'Event'}
                                                 </span>
                                                 <span className="text-[12.5px] font-semibold text-[#071437]">
-                                                    {Number(ev.registration_fee) > 0 ? `BDT ${ev.registration_fee}` : 'Free'}
+                                                    {Number(
+                                                        ev.registration_fee,
+                                                    ) > 0
+                                                        ? `BDT ${ev.registration_fee}`
+                                                        : 'Free'}
                                                 </span>
                                             </div>
 
@@ -131,16 +156,23 @@ export default function MemberEventsIndex({ events, myRegistrations }: EventsInd
                                                 <div className="flex items-center gap-2">
                                                     <Calendar className="size-3.5 shrink-0 text-[#1B84FF]" />
                                                     <span>
-                                                        {new Date(ev.starts_on).toLocaleDateString('en-US', {
-                                                            month: 'short',
-                                                            day: 'numeric',
-                                                            year: 'numeric',
-                                                        })}
+                                                        {new Date(
+                                                            ev.starts_on,
+                                                        ).toLocaleDateString(
+                                                            'en-US',
+                                                            {
+                                                                month: 'short',
+                                                                day: 'numeric',
+                                                                year: 'numeric',
+                                                            },
+                                                        )}
                                                     </span>
                                                 </div>
                                                 <div className="flex items-center gap-2">
                                                     <MapPin className="size-3.5 shrink-0 text-[#99A1B7]" />
-                                                    <span className="truncate">{ev.venue}</span>
+                                                    <span className="truncate">
+                                                        {ev.venue}
+                                                    </span>
                                                 </div>
                                             </div>
                                         </div>
@@ -154,7 +186,9 @@ export default function MemberEventsIndex({ events, myRegistrations }: EventsInd
                                                         : 'bg-[#1B84FF] text-white hover:bg-[#006AE6]'
                                                 }`}
                                             >
-                                                {isRegistered ? 'View Pass & Details' : 'Event Details & RSVP'}
+                                                {isRegistered
+                                                    ? 'View Pass & Details'
+                                                    : 'Event Details & RSVP'}
                                                 <ArrowRight className="size-3.5" />
                                             </Link>
                                         </div>

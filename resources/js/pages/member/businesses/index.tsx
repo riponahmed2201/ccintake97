@@ -36,8 +36,12 @@ export default function MemberBusinessesIndex({
 }: BusinessesIndexProps) {
     const [createOpen, setCreateOpen] = useState(false);
     const [name, setName] = useState('');
-    const [categoryId, setCategoryId] = useState(categories[0]?.id ? String(categories[0].id) : '');
-    const [industryId, setIndustryId] = useState(industries[0]?.id ? String(industries[0].id) : '');
+    const [categoryId, setCategoryId] = useState(
+        categories[0]?.id ? String(categories[0].id) : '',
+    );
+    const [industryId, setIndustryId] = useState(
+        industries[0]?.id ? String(industries[0].id) : '',
+    );
     const [website, setWebsite] = useState('');
     const [city, setCity] = useState('');
     const [description, setDescription] = useState('');
@@ -57,7 +61,7 @@ export default function MemberBusinessesIndex({
             {
                 preserveScroll: true,
                 onSuccess: () => setCreateOpen(false),
-            }
+            },
         );
     };
 
@@ -76,7 +80,8 @@ export default function MemberBusinessesIndex({
                             Alumni Business Network
                         </h1>
                         <p className="mt-1 text-[13px] text-[#78829D]">
-                            Discover alumni-owned enterprises, patronize batchmate businesses, and promote your own services.
+                            Discover alumni-owned enterprises, patronize
+                            batchmate businesses, and promote your own services.
                         </p>
                     </div>
 
@@ -86,7 +91,8 @@ export default function MemberBusinessesIndex({
                             onClick={() => setCreateOpen(true)}
                             className="h-9 self-start rounded-lg bg-[#1B84FF] px-4 text-[12.5px] font-semibold text-white hover:bg-[#006AE6] sm:self-auto"
                         >
-                            <Plus className="mr-1.5 size-3.5" /> Submit My Business
+                            <Plus className="mr-1.5 size-3.5" /> Submit My
+                            Business
                         </Button>
                     )}
                 </div>
@@ -129,9 +135,13 @@ export default function MemberBusinessesIndex({
                             <div className="mb-3 flex size-11 items-center justify-center rounded-full bg-[#F1F6FF] text-[#1B84FF]">
                                 <Briefcase className="size-5" />
                             </div>
-                            <p className="text-[13.5px] font-semibold text-[#071437]">No businesses listed yet</p>
+                            <p className="text-[13.5px] font-semibold text-[#071437]">
+                                No businesses listed yet
+                            </p>
                             <p className="mt-1 max-w-md text-[12.5px] text-[#78829D]">
-                                No verified alumni businesses are in the directory yet. Be the first to list your enterprise.
+                                No verified alumni businesses are in the
+                                directory yet. Be the first to list your
+                                enterprise.
                             </p>
                         </div>
                     ) : (
@@ -147,7 +157,8 @@ export default function MemberBusinessesIndex({
                                                 {biz.name}
                                             </div>
                                             <div className="truncate text-[12px] font-medium text-[#1B84FF]">
-                                                {biz.industry?.name || 'Enterprise'}
+                                                {biz.industry?.name ||
+                                                    'Enterprise'}
                                             </div>
                                         </div>
                                         <span className="shrink-0 rounded-md bg-[#F1F6FF] px-2 py-0.5 text-[11px] font-semibold text-[#1B84FF]">
@@ -166,7 +177,11 @@ export default function MemberBusinessesIndex({
                                                 {biz.owner?.user?.name}
                                             </strong>{' '}
                                             <span className="text-[#78829D]">
-                                                ({biz.owner?.college?.short_name || biz.owner?.college?.name})
+                                                (
+                                                {biz.owner?.college
+                                                    ?.short_name ||
+                                                    biz.owner?.college?.name}
+                                                )
                                             </span>
                                         </div>
                                         {biz.city && (
@@ -174,7 +189,9 @@ export default function MemberBusinessesIndex({
                                                 <MapPin className="size-3.5 text-[#99A1B7]" />
                                                 <span>
                                                     {biz.city}
-                                                    {biz.country_code ? `, ${biz.country_code}` : ''}
+                                                    {biz.country_code
+                                                        ? `, ${biz.country_code}`
+                                                        : ''}
                                                 </span>
                                             </div>
                                         )}
@@ -189,10 +206,13 @@ export default function MemberBusinessesIndex({
                                             rel="noreferrer"
                                             className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#1B84FF] hover:text-[#006AE6]"
                                         >
-                                            Visit Website <ExternalLink className="size-3.5" />
+                                            Visit Website{' '}
+                                            <ExternalLink className="size-3.5" />
                                         </a>
                                     ) : (
-                                        <span className="text-[12px] text-[#99A1B7]">Direct inquiries via profile</span>
+                                        <span className="text-[12px] text-[#99A1B7]">
+                                            Direct inquiries via profile
+                                        </span>
                                     )}
                                 </div>
                             </div>
@@ -212,18 +232,27 @@ export default function MemberBusinessesIndex({
                     <form onSubmit={handleSubmit} className="space-y-4 pt-2">
                         <div>
                             <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
-                                Company / Business Name <span className="text-[#F8285A]">*</span>
+                                Company / Business Name{' '}
+                                <span className="text-[#F8285A]">*</span>
                             </label>
-                            <Input required value={name} onChange={(e) => setName(e.target.value)} className={fieldClass} />
+                            <Input
+                                required
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                                className={fieldClass}
+                            />
                         </div>
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div>
                                 <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
-                                    Business Category <span className="text-[#F8285A]">*</span>
+                                    Business Category{' '}
+                                    <span className="text-[#F8285A]">*</span>
                                 </label>
                                 <select
                                     value={categoryId}
-                                    onChange={(e) => setCategoryId(e.target.value)}
+                                    onChange={(e) =>
+                                        setCategoryId(e.target.value)
+                                    }
                                     className={fieldClass}
                                 >
                                     {categories.map((c) => (
@@ -235,11 +264,14 @@ export default function MemberBusinessesIndex({
                             </div>
                             <div>
                                 <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
-                                    Industry Sector <span className="text-[#F8285A]">*</span>
+                                    Industry Sector{' '}
+                                    <span className="text-[#F8285A]">*</span>
                                 </label>
                                 <select
                                     value={industryId}
-                                    onChange={(e) => setIndustryId(e.target.value)}
+                                    onChange={(e) =>
+                                        setIndustryId(e.target.value)
+                                    }
                                     className={fieldClass}
                                 >
                                     {industries.map((i) => (
@@ -254,21 +286,36 @@ export default function MemberBusinessesIndex({
                             <div>
                                 <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
                                     Official Website
-                                    <span className="ml-1.5 font-normal text-[#99A1B7]">(Optional)</span>
+                                    <span className="ml-1.5 font-normal text-[#99A1B7]">
+                                        (Optional)
+                                    </span>
                                 </label>
-                                <Input placeholder="https://..." value={website} onChange={(e) => setWebsite(e.target.value)} className={fieldClass} />
+                                <Input
+                                    placeholder="https://..."
+                                    value={website}
+                                    onChange={(e) => setWebsite(e.target.value)}
+                                    className={fieldClass}
+                                />
                             </div>
                             <div>
                                 <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
                                     City of Operation
-                                    <span className="ml-1.5 font-normal text-[#99A1B7]">(Optional)</span>
+                                    <span className="ml-1.5 font-normal text-[#99A1B7]">
+                                        (Optional)
+                                    </span>
                                 </label>
-                                <Input placeholder="Dhaka, London..." value={city} onChange={(e) => setCity(e.target.value)} className={fieldClass} />
+                                <Input
+                                    placeholder="Dhaka, London..."
+                                    value={city}
+                                    onChange={(e) => setCity(e.target.value)}
+                                    className={fieldClass}
+                                />
                             </div>
                         </div>
                         <div>
                             <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
-                                Business Description &amp; Services <span className="text-[#F8285A]">*</span>
+                                Business Description &amp; Services{' '}
+                                <span className="text-[#F8285A]">*</span>
                             </label>
                             <textarea
                                 required

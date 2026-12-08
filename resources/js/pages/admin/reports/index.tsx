@@ -23,11 +23,17 @@ export default function ReportsIndex({
     collegeBreakdown,
     statusBreakdown,
     verificationBreakdown,
-    eventsBreakdown = [],
+    eventsBreakdown,
 }: ReportsIndexProps) {
-    const totalCollegeMembers = collegeBreakdown.reduce((sum, c) => sum + (c.members_count || 0), 0);
-    const totalStatusMembers = Object.values(statusBreakdown).reduce((sum, n) => sum + n, 0) || 1;
-    const totalVerificationMembers = Object.values(verificationBreakdown).reduce((sum, n) => sum + n, 0) || 1;
+    const totalCollegeMembers = collegeBreakdown.reduce(
+        (sum, c) => sum + (c.members_count || 0),
+        0,
+    );
+    const totalStatusMembers =
+        Object.values(statusBreakdown).reduce((sum, n) => sum + n, 0) || 1;
+    const totalVerificationMembers =
+        Object.values(verificationBreakdown).reduce((sum, n) => sum + n, 0) ||
+        1;
     return (
         <AdminLayout
             title="Reports & Analytics"
@@ -42,7 +48,8 @@ export default function ReportsIndex({
                             Association Reports & Analytic Summaries
                         </h1>
                         <p className="mt-1 text-[13px] text-[#78829D]">
-                            Exportable breakdowns based on actual database records.
+                            Exportable breakdowns based on actual database
+                            records.
                         </p>
                     </div>
 
@@ -51,13 +58,15 @@ export default function ReportsIndex({
                             href="/admin/reports/download/colleges"
                             className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#DBDFE9] bg-white px-4 text-[13px] font-semibold text-[#071437] transition-colors hover:border-[#1B84FF] hover:bg-[#F1F6FF] hover:text-[#1B84FF]"
                         >
-                            <Download className="size-4" /> Export College Report (CSV)
+                            <Download className="size-4" /> Export College
+                            Report (CSV)
                         </a>
                         <a
                             href="/admin/members/export"
                             className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#1B84FF] px-4 text-[13px] font-semibold text-white shadow-xs transition-colors hover:bg-[#1B84FF]/90"
                         >
-                            <Download className="size-4" /> Full Member Roll (CSV)
+                            <Download className="size-4" /> Full Member Roll
+                            (CSV)
                         </a>
                     </div>
                 </div>
@@ -73,24 +82,37 @@ export default function ReportsIndex({
                             </h2>
                         </div>
                         <div className="divide-y divide-[#F1F1F4] px-6 py-2">
-                            {Object.entries(statusBreakdown).map(([status, count]) => {
-                                const pct = Math.round((count / totalStatusMembers) * 100);
-                                return (
-                                    <div key={status} className="space-y-1.5 py-3 text-[13px]">
-                                        <div className="flex items-center justify-between">
-                                            <span className="font-medium text-[#4B5675] capitalize">
-                                                {status.replace('_', ' ')}
-                                            </span>
-                                            <span className="font-bold text-[#071437] tabular-nums">
-                                                {count} alumni <span className="font-normal text-[#99A1B7]">({pct}%)</span>
-                                            </span>
+                            {Object.entries(statusBreakdown).map(
+                                ([status, count]) => {
+                                    const pct = Math.round(
+                                        (count / totalStatusMembers) * 100,
+                                    );
+                                    return (
+                                        <div
+                                            key={status}
+                                            className="space-y-1.5 py-3 text-[13px]"
+                                        >
+                                            <div className="flex items-center justify-between">
+                                                <span className="font-medium text-[#4B5675] capitalize">
+                                                    {status.replace('_', ' ')}
+                                                </span>
+                                                <span className="font-bold text-[#071437] tabular-nums">
+                                                    {count} alumni{' '}
+                                                    <span className="font-normal text-[#99A1B7]">
+                                                        ({pct}%)
+                                                    </span>
+                                                </span>
+                                            </div>
+                                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F1F1F4]">
+                                                <div
+                                                    className="h-full rounded-full bg-[#1B84FF]"
+                                                    style={{ width: `${pct}%` }}
+                                                />
+                                            </div>
                                         </div>
-                                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F1F1F4]">
-                                            <div className="h-full rounded-full bg-[#1B84FF]" style={{ width: `${pct}%` }} />
-                                        </div>
-                                    </div>
-                                );
-                            })}
+                                    );
+                                },
+                            )}
                         </div>
                     </div>
 
@@ -104,22 +126,38 @@ export default function ReportsIndex({
                             </h2>
                         </div>
                         <div className="divide-y divide-[#F1F1F4] px-6 py-2">
-                            {Object.entries(verificationBreakdown).map(([vStatus, count]) => {
-                                const pct = Math.round((count / totalVerificationMembers) * 100);
-                                return (
-                                    <div key={vStatus} className="space-y-1.5 py-3 text-[13px]">
-                                        <div className="flex items-center justify-between">
-                                            <span className="font-medium text-[#4B5675] capitalize">{vStatus}</span>
-                                            <span className="font-bold text-[#071437] tabular-nums">
-                                                {count} alumni <span className="font-normal text-[#99A1B7]">({pct}%)</span>
-                                            </span>
+                            {Object.entries(verificationBreakdown).map(
+                                ([vStatus, count]) => {
+                                    const pct = Math.round(
+                                        (count / totalVerificationMembers) *
+                                            100,
+                                    );
+                                    return (
+                                        <div
+                                            key={vStatus}
+                                            className="space-y-1.5 py-3 text-[13px]"
+                                        >
+                                            <div className="flex items-center justify-between">
+                                                <span className="font-medium text-[#4B5675] capitalize">
+                                                    {vStatus}
+                                                </span>
+                                                <span className="font-bold text-[#071437] tabular-nums">
+                                                    {count} alumni{' '}
+                                                    <span className="font-normal text-[#99A1B7]">
+                                                        ({pct}%)
+                                                    </span>
+                                                </span>
+                                            </div>
+                                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F1F1F4]">
+                                                <div
+                                                    className="h-full rounded-full bg-emerald-500"
+                                                    style={{ width: `${pct}%` }}
+                                                />
+                                            </div>
                                         </div>
-                                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F1F1F4]">
-                                            <div className="h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} />
-                                        </div>
-                                    </div>
-                                );
-                            })}
+                                    );
+                                },
+                            )}
                         </div>
                     </div>
                 </div>
@@ -181,7 +219,10 @@ export default function ReportsIndex({
                                     </TableRow>
                                 ))}
                                 <TableRow className="border-t-2 border-[#F1F1F4] bg-[#FCFCFC] hover:bg-[#FCFCFC]">
-                                    <TableCell colSpan={5} className="px-5 py-3.5 text-right text-[12.5px] font-bold tracking-wide text-[#4B5675] uppercase">
+                                    <TableCell
+                                        colSpan={5}
+                                        className="px-5 py-3.5 text-right text-[12.5px] font-bold tracking-wide text-[#4B5675] uppercase"
+                                    >
                                         Total Registered Alumni
                                     </TableCell>
                                     <TableCell className="px-5 py-3.5 text-right text-[14px] font-bold text-[#071437] tabular-nums">
@@ -226,7 +267,10 @@ export default function ReportsIndex({
                                 </TableHeader>
                                 <TableBody>
                                     {eventsBreakdown.map((ev, idx) => (
-                                        <TableRow key={ev.id} className="border-[#F1F1F4] transition-colors hover:bg-[#FCFCFC]">
+                                        <TableRow
+                                            key={ev.id}
+                                            className="border-[#F1F1F4] transition-colors hover:bg-[#FCFCFC]"
+                                        >
                                             <TableCell className="px-5 py-3.5 text-[12.5px] font-medium text-[#78829D] tabular-nums">
                                                 {idx + 1}
                                             </TableCell>
@@ -234,7 +278,18 @@ export default function ReportsIndex({
                                                 {ev.title}
                                             </TableCell>
                                             <TableCell className="px-4 py-3.5 text-[13px] text-[#4B5675]">
-                                                {ev.starts_on ? new Date(ev.starts_on).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'}
+                                                {ev.starts_on
+                                                    ? new Date(
+                                                          ev.starts_on,
+                                                      ).toLocaleDateString(
+                                                          'en-US',
+                                                          {
+                                                              month: 'short',
+                                                              day: 'numeric',
+                                                              year: 'numeric',
+                                                          },
+                                                      )
+                                                    : '—'}
                                             </TableCell>
                                             <TableCell className="px-4 py-3.5">
                                                 <span className="inline-flex items-center rounded-full border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-0.5 text-[11px] font-semibold text-[#4B5675] capitalize">

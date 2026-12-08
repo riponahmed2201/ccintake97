@@ -67,7 +67,7 @@ class InitiativeController extends Controller
             'status' => 'required|in:draft,active,completed,archived',
         ]);
 
-        $validated['slug'] = Str::slug($validated['title']) . '-' . Str::random(4);
+        $validated['slug'] = Str::slug($validated['title']).'-'.Str::random(4);
 
         $initiative = Initiative::create($validated);
         AuditLog::log('initiative.created', 'initiatives', $initiative->id, null, $initiative->toArray());

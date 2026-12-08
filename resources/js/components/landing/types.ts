@@ -1,4 +1,10 @@
-import type { Article, Business, College, Committee, Event } from '@/types/intake97';
+import type {
+    Article,
+    Business,
+    College,
+    Committee,
+    Event,
+} from '@/types/intake97';
 
 export interface WelcomeMetrics {
     total_members: number;

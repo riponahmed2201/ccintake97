@@ -34,7 +34,10 @@ export default function ConfirmPassword() {
                 {({ processing, errors }) => (
                     <div className="space-y-5">
                         <div className="grid gap-2">
-                            <Label htmlFor="password" className="text-[13px] font-medium text-[#0B1220]/80">
+                            <Label
+                                htmlFor="password"
+                                className="text-[13px] font-medium text-[#0B1220]/80"
+                            >
                                 Password
                             </Label>
                             <div className="relative">

@@ -63,7 +63,7 @@ class RoleController extends Controller
         ]);
 
         $perms = $request->input('permissions', []);
-        if (!empty($perms)) {
+        if (! empty($perms)) {
             $role->syncPermissions($perms);
         }
 
@@ -72,7 +72,7 @@ class RoleController extends Controller
             'permissions' => $perms,
         ]);
 
-        return back()->with('success', 'Role "' . str_replace('_', ' ', $role->name) . '" created.');
+        return back()->with('success', 'Role "'.str_replace('_', ' ', $role->name).'" created.');
     }
 
     public function update(Request $request, int $roleId): RedirectResponse
@@ -117,7 +117,7 @@ class RoleController extends Controller
             'permissions' => $perms,
         ]);
 
-        return back()->with('success', 'Role "' . str_replace('_', ' ', $role->name) . '" updated.');
+        return back()->with('success', 'Role "'.str_replace('_', ' ', $role->name).'" updated.');
     }
 
     public function destroy(int $roleId): RedirectResponse
@@ -126,7 +126,7 @@ class RoleController extends Controller
         $protectedRoles = ['super_admin', 'regular_member', 'verified_member'];
 
         if (in_array($role->name, $protectedRoles, true)) {
-            return back()->with('error', 'System default role "' . str_replace('_', ' ', $role->name) . '" cannot be deleted.');
+            return back()->with('error', 'System default role "'.str_replace('_', ' ', $role->name).'" cannot be deleted.');
         }
 
         if ($role->users()->count() > 0) {
@@ -138,7 +138,7 @@ class RoleController extends Controller
 
         AuditLog::log('role.deleted', 'roles', $roleId, ['name' => $deletedName], null);
 
-        return back()->with('success', 'Role "' . str_replace('_', ' ', $deletedName) . '" deleted.');
+        return back()->with('success', 'Role "'.str_replace('_', ' ', $deletedName).'" deleted.');
     }
 
     public function assign(Request $request, int $userId): RedirectResponse

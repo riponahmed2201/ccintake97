@@ -12,7 +12,9 @@ interface FavoritesIndexProps {
     };
 }
 
-export default function MemberFavoritesIndex({ favorites }: FavoritesIndexProps) {
+export default function MemberFavoritesIndex({
+    favorites,
+}: FavoritesIndexProps) {
     const items = favorites.data || [];
 
     return (
@@ -29,7 +31,8 @@ export default function MemberFavoritesIndex({ favorites }: FavoritesIndexProps)
                         My Saved Items &amp; Bookmarks
                     </h1>
                     <p className="mt-1 text-[13px] text-[#78829D]">
-                        Convenient access to bookmarked alumni profiles, articles, and directory resources.
+                        Convenient access to bookmarked alumni profiles,
+                        articles, and directory resources.
                     </p>
                 </div>
 
@@ -40,9 +43,12 @@ export default function MemberFavoritesIndex({ favorites }: FavoritesIndexProps)
                             <div className="mb-3 flex size-11 items-center justify-center rounded-full bg-[#F1F6FF] text-[#1B84FF]">
                                 <Bookmark className="size-5" />
                             </div>
-                            <p className="text-[13.5px] font-semibold text-[#071437]">No saved items yet</p>
+                            <p className="text-[13.5px] font-semibold text-[#071437]">
+                                No saved items yet
+                            </p>
                             <p className="mt-1 max-w-md text-[12.5px] text-[#78829D]">
-                                You have not bookmarked any alumni profiles, articles, or resources yet.
+                                You have not bookmarked any alumni profiles,
+                                articles, or resources yet.
                             </p>
                             <div className="mt-4 flex flex-wrap justify-center gap-2.5">
                                 <Link
@@ -69,10 +75,14 @@ export default function MemberFavoritesIndex({ favorites }: FavoritesIndexProps)
                             >
                                 <div className="min-w-0 space-y-1.5">
                                     <span className="inline-flex rounded-md bg-[#F1F6FF] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#1B84FF] capitalize">
-                                        {fav.favoritable_type?.split('\\').pop() || 'Bookmark'}
+                                        {fav.favoritable_type
+                                            ?.split('\\')
+                                            .pop() || 'Bookmark'}
                                     </span>
                                     <div className="truncate text-[14px] font-semibold text-[#071437]">
-                                        {fav.favoritable?.title || fav.favoritable?.name || 'Saved Item'}
+                                        {fav.favoritable?.title ||
+                                            fav.favoritable?.name ||
+                                            'Saved Item'}
                                     </div>
                                 </div>
                                 <Bookmark className="size-4 shrink-0 text-[#1B84FF]" />

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\College;
 use App\Models\Committee;
 use App\Models\GalleryItem;
+use Illuminate\Database\Eloquent\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -69,7 +70,7 @@ class MarketingPageController extends Controller
         ]);
     }
 
-    /** @return \Illuminate\Database\Eloquent\Collection<int, College> */
+    /** @return Collection<int, College> */
     private function collegeList()
     {
         return College::withCount('members')

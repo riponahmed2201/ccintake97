@@ -51,15 +51,29 @@ const NAV_GROUPS = [
     {
         label: null,
         color: '#4C9AFF',
-        items: [{ label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard }],
+        items: [
+            {
+                label: 'Dashboard',
+                href: '/admin/dashboard',
+                icon: LayoutDashboard,
+            },
+        ],
     },
     {
         label: 'Directory & Governance',
         color: '#A78BFA',
         items: [
             { label: 'Members', href: '/admin/members', icon: Users },
-            { label: 'Applications', href: '/admin/applications', icon: FileCheck2 },
-            { label: 'Cadet Colleges', href: '/admin/colleges', icon: GraduationCap },
+            {
+                label: 'Applications',
+                href: '/admin/applications',
+                icon: FileCheck2,
+            },
+            {
+                label: 'Cadet Colleges',
+                href: '/admin/colleges',
+                icon: GraduationCap,
+            },
             { label: 'Committees', href: '/admin/committees', icon: Award },
         ],
     },
@@ -67,19 +81,47 @@ const NAV_GROUPS = [
         label: 'Community & Operations',
         color: '#34D399',
         items: [
-            { label: 'Events & Reunions', href: '/admin/events', icon: Calendar },
-            { label: 'News & Notices', href: '/admin/articles', icon: Newspaper },
-            { label: 'Business Directory', href: '/admin/businesses', icon: Briefcase },
-            { label: 'Initiatives', href: '/admin/initiatives', icon: HeartHandshake },
-            { label: 'Support Tickets', href: '/admin/tickets', icon: LifeBuoy },
+            {
+                label: 'Events & Reunions',
+                href: '/admin/events',
+                icon: Calendar,
+            },
+            {
+                label: 'News & Notices',
+                href: '/admin/articles',
+                icon: Newspaper,
+            },
+            {
+                label: 'Business Directory',
+                href: '/admin/businesses',
+                icon: Briefcase,
+            },
+            {
+                label: 'Initiatives',
+                href: '/admin/initiatives',
+                icon: HeartHandshake,
+            },
+            {
+                label: 'Support Tickets',
+                href: '/admin/tickets',
+                icon: LifeBuoy,
+            },
         ],
     },
     {
         label: 'Website & CMS',
         color: '#FBBF24',
         items: [
-            { label: 'Hero & Banners', href: '/admin/cms/hero', icon: Sparkles },
-            { label: 'Landing Sections', href: '/admin/cms/sections', icon: LayoutTemplate },
+            {
+                label: 'Hero & Banners',
+                href: '/admin/cms/hero',
+                icon: Sparkles,
+            },
+            {
+                label: 'Landing Sections',
+                href: '/admin/cms/sections',
+                icon: LayoutTemplate,
+            },
             { label: 'Campus Gallery', href: '/admin/gallery', icon: Images },
         ],
     },
@@ -88,21 +130,42 @@ const NAV_GROUPS = [
         color: '#F472B6',
         items: [
             { label: 'Users', href: '/admin/users', icon: UserCog },
-            { label: 'Roles & Permissions', href: '/admin/roles', icon: ShieldCheck },
+            {
+                label: 'Roles & Permissions',
+                href: '/admin/roles',
+                icon: ShieldCheck,
+            },
             { label: 'Reports', href: '/admin/reports', icon: BarChart3 },
-            { label: 'Audit Logs', href: '/admin/audit-logs', icon: ShieldAlert },
-            { label: 'Website Settings', href: '/admin/settings', icon: Settings },
+            {
+                label: 'Audit Logs',
+                href: '/admin/audit-logs',
+                icon: ShieldAlert,
+            },
+            {
+                label: 'Website Settings',
+                href: '/admin/settings',
+                icon: Settings,
+            },
         ],
     },
 ];
 
-export default function AdminLayout({ children, title, breadcrumbs = [], fluid = false }: AdminLayoutProps) {
+export default function AdminLayout({
+    children,
+    title,
+    breadcrumbs = [],
+    fluid = false,
+}: AdminLayoutProps) {
     const page = usePage();
-    const auth = (page.props as { auth?: { user?: AuthUser } }).auth?.user;
+    const auth = (page.props as unknown as { auth?: { user?: AuthUser } }).auth
+        ?.user;
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [collapsed, setCollapsed] = useState(false);
 
-    const currentPath = typeof window !== 'undefined' ? window.location.pathname : '/admin/dashboard';
+    const currentPath =
+        typeof window !== 'undefined'
+            ? window.location.pathname
+            : '/admin/dashboard';
 
     return (
         <div className="flex min-h-screen bg-[#F4F5F9] font-ui text-[#071437] antialiased">
@@ -122,12 +185,19 @@ export default function AdminLayout({ children, title, breadcrumbs = [], fluid =
             >
                 {/* Brand Header + Edge Collapse Toggle */}
                 <div className="relative flex h-[64px] shrink-0 items-center justify-between border-b border-white/[0.06] bg-[#1B1B29] px-5">
-                    <Link href="/admin/dashboard" className="flex min-w-0 items-center gap-3">
-                        <BrandMark tone="light" className="h-11 w-11 shrink-0" />
+                    <Link
+                        href="/admin/dashboard"
+                        className="flex min-w-0 items-center gap-3"
+                    >
+                        <BrandMark
+                            tone="light"
+                            className="h-11 w-11 shrink-0"
+                        />
                         {!collapsed && (
                             <div className="min-w-0">
                                 <div className="truncate text-[16px] leading-tight font-bold tracking-tight text-white">
-                                    ccIntake<span className="text-[#4C9AFF]">97</span>
+                                    ccIntake
+                                    <span className="text-[#4C9AFF]">97</span>
                                 </div>
                                 <div className="text-[10px] font-medium tracking-[0.08em] text-[#8F93A8] uppercase">
                                     Admin Panel
@@ -148,15 +218,21 @@ export default function AdminLayout({ children, title, breadcrumbs = [], fluid =
                     <button
                         type="button"
                         onClick={() => setCollapsed((c) => !c)}
-                        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                        aria-label={
+                            collapsed ? 'Expand sidebar' : 'Collapse sidebar'
+                        }
                         className="absolute top-1/2 -right-3.5 hidden size-7 -translate-y-1/2 items-center justify-center rounded-md border border-white/10 bg-[#1B1B29] text-[#A1A5B7] shadow-[0_2px_6px_rgba(0,0,0,0.3)] transition-colors hover:border-[#4C9AFF]/50 hover:text-[#4C9AFF] md:flex"
                     >
-                        {collapsed ? <ChevronsRight className="size-3.5" /> : <ChevronsLeft className="size-3.5" />}
+                        {collapsed ? (
+                            <ChevronsRight className="size-3.5" />
+                        ) : (
+                            <ChevronsLeft className="size-3.5" />
+                        )}
                     </button>
                 </div>
 
                 {/* Navigation */}
-                <nav className="flex-1 space-y-5 overflow-y-auto px-3.5 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <nav className="flex-1 [scrollbar-width:none] space-y-5 overflow-y-auto px-3.5 py-4 [&::-webkit-scrollbar]:hidden">
                     {NAV_GROUPS.map((group, gi) => (
                         <div key={gi}>
                             {group.label && !collapsed && (
@@ -164,20 +240,29 @@ export default function AdminLayout({ children, title, breadcrumbs = [], fluid =
                                     {group.label}
                                 </div>
                             )}
-                            {group.label && collapsed && <div className="mx-2 my-2 border-t border-white/[0.06]" />}
+                            {group.label && collapsed && (
+                                <div className="mx-2 my-2 border-t border-white/[0.06]" />
+                            )}
                             <div className="space-y-0.5">
                                 {group.items.map((item) => {
                                     const Icon = item.icon;
                                     const isActive =
                                         currentPath === item.href ||
-                                        (item.href !== '/admin/dashboard' && currentPath.startsWith(item.href));
+                                        (item.href !== '/admin/dashboard' &&
+                                            currentPath.startsWith(item.href));
                                     return (
                                         <Link
                                             key={item.href}
                                             href={item.href}
-                                            title={collapsed ? item.label : undefined}
+                                            title={
+                                                collapsed
+                                                    ? item.label
+                                                    : undefined
+                                            }
                                             className={`group flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] leading-[1.35] transition-colors duration-150 ${
-                                                collapsed ? 'justify-center px-0' : ''
+                                                collapsed
+                                                    ? 'justify-center px-0'
+                                                    : ''
                                             } ${
                                                 isActive
                                                     ? 'bg-white/[0.08] font-semibold text-white'
@@ -186,10 +271,17 @@ export default function AdminLayout({ children, title, breadcrumbs = [], fluid =
                                         >
                                             <Icon
                                                 className="size-[18px] shrink-0 transition-opacity"
-                                                style={{ color: group.color, opacity: isActive ? 1 : 0.8 }}
+                                                style={{
+                                                    color: group.color,
+                                                    opacity: isActive ? 1 : 0.8,
+                                                }}
                                                 strokeWidth={1.75}
                                             />
-                                            {!collapsed && <span className="truncate">{item.label}</span>}
+                                            {!collapsed && (
+                                                <span className="truncate">
+                                                    {item.label}
+                                                </span>
+                                            )}
                                         </Link>
                                     );
                                 })}
@@ -204,14 +296,21 @@ export default function AdminLayout({ children, title, breadcrumbs = [], fluid =
                         href="/member/dashboard"
                         title={collapsed ? 'Member Portal' : undefined}
                         className={`flex items-center rounded-lg bg-[#4C9AFF]/15 px-3 py-2 text-[12.5px] font-semibold text-[#4C9AFF] transition-colors hover:bg-[#4C9AFF]/25 ${
-                            collapsed ? 'justify-center px-0' : 'justify-between'
+                            collapsed
+                                ? 'justify-center px-0'
+                                : 'justify-between'
                         }`}
                     >
                         <span className="flex items-center gap-2.5">
-                            <ExternalLink className="size-[17px] shrink-0 text-[#4C9AFF]" strokeWidth={1.75} />
+                            <ExternalLink
+                                className="size-[17px] shrink-0 text-[#4C9AFF]"
+                                strokeWidth={1.75}
+                            />
                             {!collapsed && <span>Member Portal</span>}
                         </span>
-                        {!collapsed && <ChevronRight className="size-3.5 text-[#4C9AFF]" />}
+                        {!collapsed && (
+                            <ChevronRight className="size-3.5 text-[#4C9AFF]" />
+                        )}
                     </Link>
                     <Link
                         href="/logout"
@@ -222,7 +321,10 @@ export default function AdminLayout({ children, title, breadcrumbs = [], fluid =
                             collapsed ? 'justify-center px-0' : ''
                         }`}
                     >
-                        <LogOut className="size-[18px] shrink-0" strokeWidth={1.75} />
+                        <LogOut
+                            className="size-[18px] shrink-0"
+                            strokeWidth={1.75}
+                        />
                         {!collapsed && <span>Sign out</span>}
                     </Link>
                 </div>
@@ -253,14 +355,20 @@ export default function AdminLayout({ children, title, breadcrumbs = [], fluid =
                                 </div>
                             )}
                             <div className="mt-0.5 flex items-center gap-1.5 overflow-hidden text-[12px] text-[#99A1B7]">
-                                <Link href="/admin/dashboard" className="hover:text-[#1B84FF]">
+                                <Link
+                                    href="/admin/dashboard"
+                                    className="hover:text-[#1B84FF]"
+                                >
                                     Admin
                                 </Link>
                                 {breadcrumbs.map((b, i) => (
                                     <React.Fragment key={i}>
                                         <span>/</span>
                                         {b.href ? (
-                                            <Link href={b.href} className="hover:text-[#1B84FF]">
+                                            <Link
+                                                href={b.href}
+                                                className="hover:text-[#1B84FF]"
+                                            >
                                                 {b.title}
                                             </Link>
                                         ) : (
@@ -299,7 +407,11 @@ export default function AdminLayout({ children, title, breadcrumbs = [], fluid =
                                             {auth?.name}
                                         </div>
                                         <div className="text-[10.5px] font-medium text-[#1B84FF]">
-                                            {auth?.roles?.[0] ? auth.roles[0].replace(/_/g, ' ').toUpperCase() : 'ADMIN'}
+                                            {auth?.roles?.[0]
+                                                ? auth.roles[0]
+                                                      .replace(/_/g, ' ')
+                                                      .toUpperCase()
+                                                : 'ADMIN'}
                                         </div>
                                     </div>
                                     <ChevronDown className="hidden size-3.5 text-[#99A1B7] sm:block" />
@@ -326,19 +438,28 @@ export default function AdminLayout({ children, title, breadcrumbs = [], fluid =
                                 </div>
 
                                 <div className="py-1">
-                                    <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#4B5675] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]">
+                                    <DropdownMenuItem
+                                        asChild
+                                        className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#4B5675] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]"
+                                    >
                                         <Link href="/member/dashboard">
                                             <ExternalLink className="size-4 text-[#99A1B7]" />
                                             <span>Member Portal</span>
                                         </Link>
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#4B5675] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]">
+                                    <DropdownMenuItem
+                                        asChild
+                                        className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#4B5675] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]"
+                                    >
                                         <Link href="/member/profile">
                                             <UserCircle className="size-4 text-[#99A1B7]" />
                                             <span>My Profile</span>
                                         </Link>
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#4B5675] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]">
+                                    <DropdownMenuItem
+                                        asChild
+                                        className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#4B5675] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]"
+                                    >
                                         <Link href="/settings/security">
                                             <KeyRound className="size-4 text-[#99A1B7]" />
                                             <span>Password &amp; Security</span>
@@ -348,8 +469,16 @@ export default function AdminLayout({ children, title, breadcrumbs = [], fluid =
 
                                 <DropdownMenuSeparator className="my-1 bg-[#F1F1F4]" />
 
-                                <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#F8285A] focus:!bg-[#FFEEF3] focus:!text-[#F8285A]">
-                                    <Link href="/logout" method="post" as="button" className="w-full">
+                                <DropdownMenuItem
+                                    asChild
+                                    className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#F8285A] focus:!bg-[#FFEEF3] focus:!text-[#F8285A]"
+                                >
+                                    <Link
+                                        href="/logout"
+                                        method="post"
+                                        as="button"
+                                        className="w-full"
+                                    >
                                         <LogOut className="size-4 text-[#F8285A]" />
                                         <span>Sign out</span>
                                     </Link>
@@ -360,7 +489,13 @@ export default function AdminLayout({ children, title, breadcrumbs = [], fluid =
                 </header>
 
                 {/* Fluid White Content Container */}
-                <main className={fluid ? 'w-full flex-1 bg-[#F4F5F9]' : 'w-full flex-1 bg-[#F4F5F9] p-4 sm:p-6 lg:p-7'}>
+                <main
+                    className={
+                        fluid
+                            ? 'w-full flex-1 bg-[#F4F5F9]'
+                            : 'w-full flex-1 bg-[#F4F5F9] p-4 sm:p-6 lg:p-7'
+                    }
+                >
                     {children}
                 </main>
 
@@ -368,21 +503,38 @@ export default function AdminLayout({ children, title, breadcrumbs = [], fluid =
                 <footer className="border-t border-[#F1F1F4] bg-white px-4 py-4 sm:px-6 lg:px-7">
                     <div className="flex flex-col items-center justify-between gap-2 text-[12px] text-[#78829D] sm:flex-row">
                         <div className="flex items-center gap-1.5">
-                            <span className="font-semibold text-[#071437]">CCINTAKE97.COM</span>
+                            <span className="font-semibold text-[#071437]">
+                                CCINTAKE97.COM
+                            </span>
                             <span>·</span>
-                            <span>© {new Date().getFullYear()} Cadet College 1997 Intake Alumni Network</span>
+                            <span>
+                                © {new Date().getFullYear()} Cadet College 1997
+                                Intake Alumni Network
+                            </span>
                         </div>
                         <div className="flex flex-wrap items-center gap-4 font-medium">
-                            <Link href="/admin/reports" className="transition-colors hover:text-[#1B84FF]">
+                            <Link
+                                href="/admin/reports"
+                                className="transition-colors hover:text-[#1B84FF]"
+                            >
                                 Reports
                             </Link>
-                            <Link href="/admin/audit-logs" className="transition-colors hover:text-[#1B84FF]">
+                            <Link
+                                href="/admin/audit-logs"
+                                className="transition-colors hover:text-[#1B84FF]"
+                            >
                                 Audit Logs
                             </Link>
-                            <Link href="/admin/settings" className="transition-colors hover:text-[#1B84FF]">
+                            <Link
+                                href="/admin/settings"
+                                className="transition-colors hover:text-[#1B84FF]"
+                            >
                                 Settings
                             </Link>
-                            <Link href="/" className="transition-colors hover:text-[#1B84FF]">
+                            <Link
+                                href="/"
+                                className="transition-colors hover:text-[#1B84FF]"
+                            >
                                 Public Site
                             </Link>
                         </div>

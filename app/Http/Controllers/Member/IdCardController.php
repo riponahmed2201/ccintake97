@@ -26,7 +26,7 @@ class IdCardController extends Controller
             'name' => $user->name,
             'college' => $member->college?->name,
             'verification' => $member->verification_status,
-            'token' => sha1($member->id . '-' . $member->created_at),
+            'token' => sha1($member->id.'-'.$member->created_at),
         ];
 
         return Inertia::render('member/id-card', [

@@ -13,13 +13,20 @@ export function toUrl(url: NonNullable<InertiaLinkProps['href']>): string {
 }
 
 export function assetUrl(path: string): string {
-    if (!path || /^(https?:)?\/\//i.test(path) || path.startsWith('data:') || path.startsWith('blob:')) {
+    if (
+        !path ||
+        /^(https?:)?\/\//i.test(path) ||
+        path.startsWith('data:') ||
+        path.startsWith('blob:')
+    ) {
         return path;
     }
 
     let base =
         typeof document !== 'undefined'
-            ? document.querySelector('meta[name="asset-url"]')?.getAttribute('content') || ''
+            ? document
+                  .querySelector('meta[name="asset-url"]')
+                  ?.getAttribute('content') || ''
             : '';
 
     // Same-origin base: use a root-relative path. The server render has no document to read the
@@ -44,13 +51,18 @@ export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
  * Returns the file when it is within the 5 MB image limit; otherwise shows a
  * warning toast and returns null so callers can discard the selection.
  */
-export function checkImageSize(file: File | null | undefined, maxBytes = MAX_IMAGE_BYTES): File | null {
+export function checkImageSize(
+    file: File | null | undefined,
+    maxBytes = MAX_IMAGE_BYTES,
+): File | null {
     if (!file) {
         return null;
     }
 
     if (file.size > maxBytes) {
-        toast.warning(`"${file.name}" is larger than ${Math.round(maxBytes / 1024 / 1024)} MB. Please choose a smaller image.`);
+        toast.warning(
+            `"${file.name}" is larger than ${Math.round(maxBytes / 1024 / 1024)} MB. Please choose a smaller image.`,
+        );
 
         return null;
     }

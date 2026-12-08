@@ -37,7 +37,9 @@ const labelClass = 'mb-1.5 block text-[12.5px] font-semibold text-[#071437]';
 
 export default function EventCreate({ categories }: EventCreateProps) {
     const [title, setTitle] = useState('');
-    const [categoryId, setCategoryId] = useState(categories[0]?.id ? String(categories[0].id) : '');
+    const [categoryId, setCategoryId] = useState(
+        categories[0]?.id ? String(categories[0].id) : '',
+    );
     const [venue, setVenue] = useState('');
     const [address, setAddress] = useState('');
     const [googleMapsLink, setGoogleMapsLink] = useState('');
@@ -100,14 +102,17 @@ export default function EventCreate({ categories }: EventCreateProps) {
                             Create Alumni Event / Reunion
                         </h2>
                         <p className="mt-0.5 text-[12.5px] text-[#78829D]">
-                            Configure schedule, venue, capacity, and registration rules for the event.
+                            Configure schedule, venue, capacity, and
+                            registration rules for the event.
                         </p>
                     </div>
 
                     <form onSubmit={handleSubmit} className="space-y-5 p-6">
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div className="sm:col-span-2">
-                                <label className={labelClass}>Event Title *</label>
+                                <label className={labelClass}>
+                                    Event Title *
+                                </label>
                                 <input
                                     required
                                     className={fieldClass}
@@ -119,13 +124,22 @@ export default function EventCreate({ categories }: EventCreateProps) {
 
                             <div>
                                 <label className={labelClass}>Category *</label>
-                                <Select value={categoryId} onValueChange={setCategoryId}>
-                                    <SelectTrigger className={selectTriggerClass}>
+                                <Select
+                                    value={categoryId}
+                                    onValueChange={setCategoryId}
+                                >
+                                    <SelectTrigger
+                                        className={selectTriggerClass}
+                                    >
                                         <SelectValue placeholder="Select category" />
                                     </SelectTrigger>
                                     <SelectContent className={selectMenuClass}>
                                         {categories.map((cat) => (
-                                            <SelectItem key={cat.id} value={String(cat.id)} className={selectItemClass}>
+                                            <SelectItem
+                                                key={cat.id}
+                                                value={String(cat.id)}
+                                                className={selectItemClass}
+                                            >
                                                 {cat.name}
                                             </SelectItem>
                                         ))}
@@ -134,19 +148,35 @@ export default function EventCreate({ categories }: EventCreateProps) {
                             </div>
 
                             <div>
-                                <label className={labelClass}>Visibility Audience *</label>
-                                <Select value={visibility} onValueChange={setVisibility}>
-                                    <SelectTrigger className={selectTriggerClass}>
+                                <label className={labelClass}>
+                                    Visibility Audience *
+                                </label>
+                                <Select
+                                    value={visibility}
+                                    onValueChange={setVisibility}
+                                >
+                                    <SelectTrigger
+                                        className={selectTriggerClass}
+                                    >
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent className={selectMenuClass}>
-                                        <SelectItem value="members" className={selectItemClass}>
+                                        <SelectItem
+                                            value="members"
+                                            className={selectItemClass}
+                                        >
                                             All Registered Members
                                         </SelectItem>
-                                        <SelectItem value="verified_members" className={selectItemClass}>
+                                        <SelectItem
+                                            value="verified_members"
+                                            className={selectItemClass}
+                                        >
                                             Verified Members Only
                                         </SelectItem>
-                                        <SelectItem value="public" className={selectItemClass}>
+                                        <SelectItem
+                                            value="public"
+                                            className={selectItemClass}
+                                        >
                                             Public (Open for Everyone)
                                         </SelectItem>
                                     </SelectContent>
@@ -154,7 +184,9 @@ export default function EventCreate({ categories }: EventCreateProps) {
                             </div>
 
                             <div>
-                                <label className={labelClass}>Venue / Hall *</label>
+                                <label className={labelClass}>
+                                    Venue / Hall *
+                                </label>
                                 <input
                                     required
                                     className={fieldClass}
@@ -165,7 +197,9 @@ export default function EventCreate({ categories }: EventCreateProps) {
                             </div>
 
                             <div>
-                                <label className={labelClass}>Venue Address</label>
+                                <label className={labelClass}>
+                                    Venue Address
+                                </label>
                                 <input
                                     className={fieldClass}
                                     placeholder="e.g. Airport Road, Dhaka"
@@ -175,17 +209,23 @@ export default function EventCreate({ categories }: EventCreateProps) {
                             </div>
 
                             <div>
-                                <label className={labelClass}>Google Maps Link</label>
+                                <label className={labelClass}>
+                                    Google Maps Link
+                                </label>
                                 <input
                                     className={fieldClass}
                                     placeholder="https://maps.google.com/..."
                                     value={googleMapsLink}
-                                    onChange={(e) => setGoogleMapsLink(e.target.value)}
+                                    onChange={(e) =>
+                                        setGoogleMapsLink(e.target.value)
+                                    }
                                 />
                             </div>
 
                             <div>
-                                <label className={labelClass}>Registration Closes At</label>
+                                <label className={labelClass}>
+                                    Registration Closes At
+                                </label>
                                 <DatePicker
                                     value={registrationClosesAt}
                                     onChange={setRegistrationClosesAt}
@@ -194,7 +234,9 @@ export default function EventCreate({ categories }: EventCreateProps) {
                             </div>
 
                             <div>
-                                <label className={labelClass}>Event Start Date *</label>
+                                <label className={labelClass}>
+                                    Event Start Date *
+                                </label>
                                 <DatePicker
                                     required
                                     clearable={false}
@@ -205,7 +247,9 @@ export default function EventCreate({ categories }: EventCreateProps) {
                             </div>
 
                             <div>
-                                <label className={labelClass}>Event End Date</label>
+                                <label className={labelClass}>
+                                    Event End Date
+                                </label>
                                 <DatePicker
                                     value={endsOn}
                                     onChange={setEndsOn}
@@ -219,7 +263,9 @@ export default function EventCreate({ categories }: EventCreateProps) {
                                     type="time"
                                     className={fieldClass}
                                     value={startTime}
-                                    onChange={(e) => setStartTime(e.target.value)}
+                                    onChange={(e) =>
+                                        setStartTime(e.target.value)
+                                    }
                                 />
                             </div>
 
@@ -234,24 +280,32 @@ export default function EventCreate({ categories }: EventCreateProps) {
                             </div>
 
                             <div>
-                                <label className={labelClass}>Maximum Capacity (Seats)</label>
+                                <label className={labelClass}>
+                                    Maximum Capacity (Seats)
+                                </label>
                                 <input
                                     type="number"
                                     className={fieldClass}
                                     placeholder="Leave blank for unlimited"
                                     value={capacity}
-                                    onChange={(e) => setCapacity(e.target.value)}
+                                    onChange={(e) =>
+                                        setCapacity(e.target.value)
+                                    }
                                 />
                             </div>
 
                             <div>
-                                <label className={labelClass}>Registration Fee (BDT)</label>
+                                <label className={labelClass}>
+                                    Registration Fee (BDT)
+                                </label>
                                 <input
                                     type="number"
                                     className={fieldClass}
                                     placeholder="0 for free"
                                     value={registrationFee}
-                                    onChange={(e) => setRegistrationFee(e.target.value)}
+                                    onChange={(e) =>
+                                        setRegistrationFee(e.target.value)
+                                    }
                                 />
                             </div>
 
@@ -259,35 +313,48 @@ export default function EventCreate({ categories }: EventCreateProps) {
                                 <label className="flex cursor-pointer items-center gap-2.5 text-[13px] font-medium text-[#071437]">
                                     <Checkbox
                                         checked={allowsGuests}
-                                        onCheckedChange={(checked) => setAllowsGuests(Boolean(checked))}
+                                        onCheckedChange={(checked) =>
+                                            setAllowsGuests(Boolean(checked))
+                                        }
                                         className="border-[#DBDFE9] data-[state=checked]:border-[#1B84FF] data-[state=checked]:bg-[#1B84FF] data-[state=checked]:text-white"
                                     />
-                                    <span>Allow members to register additional guests (spouse, children)</span>
+                                    <span>
+                                        Allow members to register additional
+                                        guests (spouse, children)
+                                    </span>
                                 </label>
 
                                 {allowsGuests && (
                                     <div className="flex items-center gap-2.5 text-[13px] text-[#4B5675]">
-                                        <span className="shrink-0 whitespace-nowrap font-medium text-[#071437]">Max guests:</span>
+                                        <span className="shrink-0 font-medium whitespace-nowrap text-[#071437]">
+                                            Max guests:
+                                        </span>
                                         <input
                                             type="number"
                                             min={0}
                                             max={10}
                                             className={`${fieldClass} !w-24 shrink-0`}
                                             value={maxGuests}
-                                            onChange={(e) => setMaxGuests(e.target.value)}
+                                            onChange={(e) =>
+                                                setMaxGuests(e.target.value)
+                                            }
                                         />
                                     </div>
                                 )}
                             </div>
 
                             <div className="sm:col-span-2">
-                                <label className={labelClass}>Event Description & Program Schedule</label>
+                                <label className={labelClass}>
+                                    Event Description & Program Schedule
+                                </label>
                                 <textarea
                                     rows={5}
                                     className={textareaClass}
                                     placeholder="Full details regarding reunion agenda, dress code, catering, accommodation..."
                                     value={description}
-                                    onChange={(e) => setDescription(e.target.value)}
+                                    onChange={(e) =>
+                                        setDescription(e.target.value)
+                                    }
                                 />
                             </div>
                         </div>

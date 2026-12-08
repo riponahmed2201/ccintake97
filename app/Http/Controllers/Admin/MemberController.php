@@ -17,6 +17,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -32,15 +33,15 @@ class MemberController extends Controller
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
                 $q->where('member_code', 'like', "%{$search}%")
-                  ->orWhere('college_cadet_no', 'like', "%{$search}%")
-                  ->orWhereHas('user', function ($uq) use ($search) {
-                      $uq->where('name', 'like', "%{$search}%")
-                         ->orWhere('email', 'like', "%{$search}%");
-                  })
-                  ->orWhereHas('profile', function ($pq) use ($search) {
-                      $pq->where('organization', 'like', "%{$search}%")
-                         ->orWhere('designation', 'like', "%{$search}%");
-                  });
+                    ->orWhere('college_cadet_no', 'like', "%{$search}%")
+                    ->orWhereHas('user', function ($uq) use ($search) {
+                        $uq->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('profile', function ($pq) use ($search) {
+                        $pq->where('organization', 'like', "%{$search}%")
+                            ->orWhere('designation', 'like', "%{$search}%");
+                    });
             });
         }
 
@@ -205,12 +206,12 @@ class MemberController extends Controller
             'college_cadet_no' => 'nullable|string|max:50',
             'intake_year' => 'nullable|integer|in:1997',
             'house_name' => ['nullable', 'string', 'max:100', CadetProfileOptions::houseRule($request->integer('college_id') ?: null, $member->house_name)],
-            'house_color' => ['nullable', \Illuminate\Validation\Rule::in(CadetProfileOptions::HOUSE_COLORS)],
+            'house_color' => ['nullable', Rule::in(CadetProfileOptions::HOUSE_COLORS)],
             'cadet_name' => 'nullable|string|max:255',
             'cccl_life_member_no' => 'nullable|string|max:100',
             'gender' => 'nullable|in:male,female,other',
             'date_of_birth' => 'nullable|date',
-            'blood_group' => ['nullable', \Illuminate\Validation\Rule::in(CadetProfileOptions::BLOOD_GROUPS)],
+            'blood_group' => ['nullable', Rule::in(CadetProfileOptions::BLOOD_GROUPS)],
             'spouse_name' => 'nullable|string|max:255',
             'spouse_occupation' => 'nullable|string|max:255',
             'spouse_job_location' => 'nullable|string|max:255',
@@ -227,7 +228,7 @@ class MemberController extends Controller
             'permanent_city' => 'nullable|string|max:150',
             'permanent_postal_code' => 'nullable|string|max:30',
             'permanent_country_code' => 'nullable|string|max:5',
-            'job_type' => ['nullable', \Illuminate\Validation\Rule::in(CadetProfileOptions::JOB_TYPES)],
+            'job_type' => ['nullable', Rule::in(CadetProfileOptions::JOB_TYPES)],
             'designation' => 'nullable|string|max:150',
             'organization' => 'nullable|string|max:150',
             'industry_id' => 'nullable|exists:industries,id',
@@ -241,7 +242,7 @@ class MemberController extends Controller
             'remarks' => 'nullable|string|max:2000',
         ]);
 
-        $children = collect($validated['children_names'] ?? [])
+        $children = collect($request->array('children_names'))
             ->map(fn ($name) => trim((string) $name))
             ->filter()
             ->values()
@@ -483,11 +484,15 @@ class MemberController extends Controller
 
         $headers = [
             'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="intake97_members_' . date('Y-m-d') . '.csv"',
+            'Content-Disposition' => 'attachment; filename="intake97_members_'.date('Y-m-d').'.csv"',
         ];
 
         return response()->stream(function () use ($members) {
             $handle = fopen('php://output', 'w');
+            if ($handle === false) {
+                throw new \RuntimeException('Unable to open the output stream.');
+            }
+
             fputcsv($handle, ['Member ID', 'Name', 'Email', 'Cadet College', 'Cadet Number', 'Membership Status', 'Verification Status', 'Designation', 'Organization']);
 
             foreach ($members as $m) {

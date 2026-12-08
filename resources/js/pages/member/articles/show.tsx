@@ -43,7 +43,9 @@ export default function MemberArticleShow({ article }: ArticleShowProps) {
                         <div className="flex flex-wrap items-center gap-4 pt-1 text-[12.5px] text-[#78829D]">
                             <span className="inline-flex items-center gap-1.5">
                                 <Calendar className="size-3.5 text-[#99A1B7]" />
-                                {new Date(article.published_at || article.created_at).toLocaleDateString('en-US', {
+                                {new Date(
+                                    article.published_at || article.created_at,
+                                ).toLocaleDateString('en-US', {
                                     month: 'long',
                                     day: 'numeric',
                                     year: 'numeric',
@@ -52,13 +54,14 @@ export default function MemberArticleShow({ article }: ArticleShowProps) {
                             <span className="text-[#DBDFE9]">·</span>
                             <span className="inline-flex items-center gap-1.5">
                                 <User className="size-3.5 text-[#99A1B7]" />
-                                {article.author?.name || 'Association Secretariat'}
+                                {article.author?.name ||
+                                    'Association Secretariat'}
                             </span>
                         </div>
                     </div>
 
                     <div
-                        className="prose mt-6 max-w-4xl text-[14px] leading-relaxed text-[#4B5675] prose-headings:text-[#071437] prose-a:text-[#1B84FF]"
+                        className="prose prose-headings:text-[#071437] prose-a:text-[#1B84FF] mt-6 max-w-4xl text-[14px] leading-relaxed text-[#4B5675]"
                         dangerouslySetInnerHTML={{ __html: article.body }}
                     />
                 </article>

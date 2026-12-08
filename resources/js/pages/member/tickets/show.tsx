@@ -14,7 +14,8 @@ const fieldClass =
 
 export default function MemberTicketShow({ ticket }: TicketShowProps) {
     const page = usePage();
-    const authUserId = (page.props as { auth?: { user?: AuthUser } }).auth?.user?.id;
+    const authUserId = (page.props as unknown as { auth?: { user?: AuthUser } })
+        .auth?.user?.id;
     const [replyText, setReplyText] = useState('');
 
     const handleReply = (e: React.FormEvent) => {
@@ -27,7 +28,7 @@ export default function MemberTicketShow({ ticket }: TicketShowProps) {
             {
                 preserveScroll: true,
                 onSuccess: () => setReplyText(''),
-            }
+            },
         );
     };
 
@@ -72,11 +73,14 @@ export default function MemberTicketShow({ ticket }: TicketShowProps) {
                             </span>
                         </div>
                         <span className="text-[12px] text-[#99A1B7]">
-                            {new Date(ticket.created_at).toLocaleDateString('en-US', {
-                                month: 'short',
-                                day: 'numeric',
-                                year: 'numeric',
-                            })}
+                            {new Date(ticket.created_at).toLocaleDateString(
+                                'en-US',
+                                {
+                                    month: 'short',
+                                    day: 'numeric',
+                                    year: 'numeric',
+                                },
+                            )}
                         </span>
                     </div>
                     <h1 className="mt-2.5 text-[18px] font-semibold text-[#071437]">
@@ -105,7 +109,9 @@ export default function MemberTicketShow({ ticket }: TicketShowProps) {
                                             {msg.sender?.name}
                                         </span>
                                         <span className="text-[#99A1B7]">
-                                            {new Date(msg.created_at).toLocaleString('en-US', {
+                                            {new Date(
+                                                msg.created_at,
+                                            ).toLocaleString('en-US', {
                                                 month: 'short',
                                                 day: 'numeric',
                                                 year: 'numeric',
@@ -114,7 +120,9 @@ export default function MemberTicketShow({ ticket }: TicketShowProps) {
                                             })}
                                         </span>
                                     </div>
-                                    <div className="whitespace-pre-wrap text-[#4B5675]">{msg.message}</div>
+                                    <div className="whitespace-pre-wrap text-[#4B5675]">
+                                        {msg.message}
+                                    </div>
                                 </div>
                             );
                         })}
@@ -139,7 +147,8 @@ export default function MemberTicketShow({ ticket }: TicketShowProps) {
                                 type="submit"
                                 className="h-9.5 rounded-lg bg-[#1B84FF] px-4 text-[12.5px] font-semibold text-white hover:bg-[#006AE6]"
                             >
-                                <Send className="mr-1.5 size-3.5" /> Send Message
+                                <Send className="mr-1.5 size-3.5" /> Send
+                                Message
                             </Button>
                         </div>
                     </form>

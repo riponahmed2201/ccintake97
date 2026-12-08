@@ -25,7 +25,9 @@ const fieldClass =
     'w-full rounded-md border !border-[#DBDFE9] !bg-[#FCFCFC] p-3 text-[13px] font-normal !text-[#071437] !shadow-none outline-none transition-all duration-200 placeholder:!text-[#99A1B7] hover:!border-[#C4CADA] focus:!border-[#1B84FF] focus:!bg-white focus:!ring-[3px] focus:!ring-[#1B84FF]/10 dark:!bg-[#FCFCFC] dark:!text-[#071437]';
 
 export default function ApplicationShow({ application }: ApplicationShowProps) {
-    const [selectedDecision, setSelectedDecision] = useState<'approved' | 'rejected' | 'under_review' | 'info_required'>('approved');
+    const [selectedDecision, setSelectedDecision] = useState<
+        'approved' | 'rejected' | 'under_review' | 'info_required'
+    >('approved');
     const [decisionNote, setDecisionNote] = useState('');
     const [submitting, setSubmitting] = useState(false);
 
@@ -42,7 +44,7 @@ export default function ApplicationShow({ application }: ApplicationShowProps) {
                 preserveScroll: true,
                 onSuccess: () => setDecisionNote(''),
                 onFinish: () => setSubmitting(false),
-            }
+            },
         );
     };
 
@@ -64,7 +66,9 @@ export default function ApplicationShow({ application }: ApplicationShowProps) {
                 { title: application.application_no },
             ]}
         >
-            <Head title={`Application ${application.application_no} - CCINTAKE 97 Admin`} />
+            <Head
+                title={`Application ${application.application_no} - CCINTAKE 97 Admin`}
+            />
 
             <div className="w-full space-y-6">
                 <div>
@@ -91,7 +95,10 @@ export default function ApplicationShow({ application }: ApplicationShowProps) {
                             </span>
                         </div>
                         <p className="mt-1 text-[12.5px] text-[#78829D]">
-                            Submitted on {new Date(application.submitted_at).toLocaleString()}
+                            Submitted on{' '}
+                            {new Date(
+                                application.submitted_at,
+                            ).toLocaleString()}
                         </p>
                     </div>
 
@@ -128,41 +135,65 @@ export default function ApplicationShow({ application }: ApplicationShowProps) {
                             </h2>
                             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
                                 <div>
-                                    <div className="text-[11.5px] text-[#99A1B7]">Full Name</div>
+                                    <div className="text-[11.5px] text-[#99A1B7]">
+                                        Full Name
+                                    </div>
                                     <div className="mt-0.5 text-[13.5px] font-semibold text-[#071437]">
                                         {application.member?.user?.name || '—'}
                                     </div>
                                 </div>
                                 <div>
-                                    <div className="text-[11.5px] text-[#99A1B7]">Email Address</div>
+                                    <div className="text-[11.5px] text-[#99A1B7]">
+                                        Email Address
+                                    </div>
                                     <div className="mt-0.5 text-[13px] font-medium text-[#4B5675]">
                                         {application.member?.user?.email || '—'}
                                     </div>
                                 </div>
                                 <div>
-                                    <div className="text-[11.5px] text-[#99A1B7]">Phone Number</div>
+                                    <div className="text-[11.5px] text-[#99A1B7]">
+                                        Phone Number
+                                    </div>
                                     <div className="mt-0.5 text-[13px] font-medium text-[#4B5675]">
                                         {application.member?.user?.phone || '—'}
                                     </div>
                                 </div>
                                 <div>
-                                    <div className="text-[11.5px] text-[#99A1B7]">Cadet Name</div>
+                                    <div className="text-[11.5px] text-[#99A1B7]">
+                                        Cadet Name
+                                    </div>
                                     <div className="mt-0.5 text-[13px] font-medium text-[#071437]">
-                                        {application.member?.profile?.cadet_name || '—'}
+                                        {application.member?.profile
+                                            ?.cadet_name || '—'}
                                     </div>
                                 </div>
                                 <div>
-                                    <div className="text-[11.5px] text-[#99A1B7]">Designation &amp; Organization</div>
+                                    <div className="text-[11.5px] text-[#99A1B7]">
+                                        Designation &amp; Organization
+                                    </div>
                                     <div className="mt-0.5 text-[13px] font-medium text-[#071437]">
-                                        {application.member?.profile?.designation || application.member?.profile?.organization
-                                            ? [application.member?.profile?.designation, application.member?.profile?.organization].filter(Boolean).join(' · ')
+                                        {application.member?.profile
+                                            ?.designation ||
+                                        application.member?.profile
+                                            ?.organization
+                                            ? [
+                                                  application.member?.profile
+                                                      ?.designation,
+                                                  application.member?.profile
+                                                      ?.organization,
+                                              ]
+                                                  .filter(Boolean)
+                                                  .join(' · ')
                                             : '—'}
                                     </div>
                                 </div>
                                 <div>
-                                    <div className="text-[11.5px] text-[#99A1B7]">CCCL Life Member No</div>
+                                    <div className="text-[11.5px] text-[#99A1B7]">
+                                        CCCL Life Member No
+                                    </div>
                                     <div className="mt-0.5 text-[13px] font-medium text-[#071437]">
-                                        {application.member?.profile?.cccl_life_member_no || '—'}
+                                        {application.member?.profile
+                                            ?.cccl_life_member_no || '—'}
                                     </div>
                                 </div>
                             </div>
@@ -176,34 +207,49 @@ export default function ApplicationShow({ application }: ApplicationShowProps) {
 
                             <div className="mt-4 grid grid-cols-1 gap-4 rounded-xl border border-[#F1F1F4] bg-[#FCFCFC] p-4 sm:grid-cols-2">
                                 <div>
-                                    <div className="text-[11.5px] text-[#99A1B7]">Declared Cadet College</div>
+                                    <div className="text-[11.5px] text-[#99A1B7]">
+                                        Declared Cadet College
+                                    </div>
                                     <div className="mt-0.5 text-[14px] font-semibold text-[#071437]">
                                         {application.declared_college?.name}
                                     </div>
                                 </div>
                                 <div>
-                                    <div className="text-[11.5px] text-[#99A1B7]">Declared Cadet Number</div>
+                                    <div className="text-[11.5px] text-[#99A1B7]">
+                                        Declared Cadet Number
+                                    </div>
                                     <div className="mt-0.5 text-[14px] font-semibold text-[#071437]">
                                         {application.declared_cadet_no}
                                     </div>
                                 </div>
                                 <div>
-                                    <div className="text-[11.5px] text-[#99A1B7]">Community Intake Year</div>
+                                    <div className="text-[11.5px] text-[#99A1B7]">
+                                        Community Intake Year
+                                    </div>
                                     <div className="mt-0.5 text-[13px] font-semibold text-[#071437]">
                                         1997 (Strict Batch Rule)
                                     </div>
                                 </div>
                                 <div>
-                                    <div className="text-[11.5px] text-[#99A1B7]">Alumni Reference</div>
+                                    <div className="text-[11.5px] text-[#99A1B7]">
+                                        Alumni Reference
+                                    </div>
                                     <div className="mt-0.5 text-[13px] font-semibold text-[#071437]">
-                                        {application.reference_name || 'None Declared'}{' '}
-                                        {application.reference_phone ? `(${application.reference_phone})` : ''}
+                                        {application.reference_name ||
+                                            'None Declared'}{' '}
+                                        {application.reference_phone
+                                            ? `(${application.reference_phone})`
+                                            : ''}
                                     </div>
                                 </div>
                             </div>
 
                             <div className="mt-4 rounded-xl border border-[#F6C000]/30 bg-[#FFFBEB] p-3.5 text-[12px] leading-relaxed text-[#92400E]">
-                                <strong>Important Verification Policy:</strong> Do not approve an application solely based on declared name. Cross-reference college records, batch databases, or obtain confirmation from a Cadet College intake coordinator.
+                                <strong>Important Verification Policy:</strong>{' '}
+                                Do not approve an application solely based on
+                                declared name. Cross-reference college records,
+                                batch databases, or obtain confirmation from a
+                                Cadet College intake coordinator.
                             </div>
                         </section>
 
@@ -221,18 +267,34 @@ export default function ApplicationShow({ application }: ApplicationShowProps) {
                                     </div>
                                 ) : (
                                     application.reviews?.map((r) => (
-                                        <div key={r.id} className="space-y-1 px-5 py-4 sm:px-6">
+                                        <div
+                                            key={r.id}
+                                            className="space-y-1 px-5 py-4 sm:px-6"
+                                        >
                                             <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
                                                 <span className="text-[#071437] capitalize">
-                                                    {formatStatus(r.from_status || 'new')} → {formatStatus(r.to_status)}
+                                                    {formatStatus(
+                                                        r.from_status || 'new',
+                                                    )}{' '}
+                                                    →{' '}
+                                                    {formatStatus(
+                                                        r.to_status || '',
+                                                    )}
                                                 </span>
                                                 <span className="text-[11.5px] font-normal text-[#99A1B7]">
-                                                    {new Date(r.created_at).toLocaleString()}
+                                                    {new Date(
+                                                        r.created_at,
+                                                    ).toLocaleString()}
                                                 </span>
                                             </div>
-                                            {r.note && <p className="text-[12.5px] text-[#4B5675]">Note: {r.note}</p>}
+                                            {r.note && (
+                                                <p className="text-[12.5px] text-[#4B5675]">
+                                                    Note: {r.note}
+                                                </p>
+                                            )}
                                             <div className="text-[11.5px] text-[#99A1B7]">
-                                                Action by: {r.actor?.name || 'Reviewer'}
+                                                Action by:{' '}
+                                                {r.actor?.name || 'Reviewer'}
                                             </div>
                                         </div>
                                     ))
@@ -249,20 +311,44 @@ export default function ApplicationShow({ application }: ApplicationShowProps) {
                                 Review Decision
                             </h2>
 
-                            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+                            <form
+                                onSubmit={handleSubmit}
+                                className="mt-4 space-y-4"
+                            >
                                 <div>
                                     <label className="mb-2 block text-[12.5px] font-semibold text-[#071437]">
                                         Target Decision Status
                                     </label>
                                     <div className="space-y-2">
                                         {[
-                                            { value: 'approved' as const, label: 'Approve Application', icon: CheckCircle2, color: 'text-[#17C653]' },
-                                            { value: 'under_review' as const, label: 'Mark Under Review', icon: Clock, color: 'text-[#1B84FF]' },
-                                            { value: 'info_required' as const, label: 'Request Additional Info', icon: HelpCircle, color: 'text-[#B45309]' },
-                                            { value: 'rejected' as const, label: 'Reject Application', icon: XCircle, color: 'text-[#F8285A]' },
+                                            {
+                                                value: 'approved' as const,
+                                                label: 'Approve Application',
+                                                icon: CheckCircle2,
+                                                color: 'text-[#17C653]',
+                                            },
+                                            {
+                                                value: 'under_review' as const,
+                                                label: 'Mark Under Review',
+                                                icon: Clock,
+                                                color: 'text-[#1B84FF]',
+                                            },
+                                            {
+                                                value: 'info_required' as const,
+                                                label: 'Request Additional Info',
+                                                icon: HelpCircle,
+                                                color: 'text-[#B45309]',
+                                            },
+                                            {
+                                                value: 'rejected' as const,
+                                                label: 'Reject Application',
+                                                icon: XCircle,
+                                                color: 'text-[#F8285A]',
+                                            },
                                         ].map((opt) => {
                                             const Icon = opt.icon;
-                                            const active = selectedDecision === opt.value;
+                                            const active =
+                                                selectedDecision === opt.value;
                                             return (
                                                 <label
                                                     key={opt.value}
@@ -277,11 +363,19 @@ export default function ApplicationShow({ application }: ApplicationShowProps) {
                                                         name="decision"
                                                         value={opt.value}
                                                         checked={active}
-                                                        onChange={() => setSelectedDecision(opt.value)}
+                                                        onChange={() =>
+                                                            setSelectedDecision(
+                                                                opt.value,
+                                                            )
+                                                        }
                                                         className="text-[#1B84FF]"
                                                     />
-                                                    <Icon className={`size-4 ${opt.color}`} />
-                                                    <span className={`font-semibold ${opt.value === 'rejected' ? 'text-[#F8285A]' : 'text-[#071437]'}`}>
+                                                    <Icon
+                                                        className={`size-4 ${opt.color}`}
+                                                    />
+                                                    <span
+                                                        className={`font-semibold ${opt.value === 'rejected' ? 'text-[#F8285A]' : 'text-[#071437]'}`}
+                                                    >
                                                         {opt.label}
                                                     </span>
                                                 </label>
@@ -298,7 +392,9 @@ export default function ApplicationShow({ application }: ApplicationShowProps) {
                                         rows={3}
                                         placeholder="Provide context or explanation for applicant and reviewer logs..."
                                         value={decisionNote}
-                                        onChange={(e) => setDecisionNote(e.target.value)}
+                                        onChange={(e) =>
+                                            setDecisionNote(e.target.value)
+                                        }
                                         className={fieldClass}
                                     />
                                 </div>
@@ -314,7 +410,9 @@ export default function ApplicationShow({ application }: ApplicationShowProps) {
                                               : 'bg-[#1B84FF] hover:bg-[#006AE6]'
                                     }`}
                                 >
-                                    {submitting ? 'Submitting...' : 'Submit Decision'}
+                                    {submitting
+                                        ? 'Submitting...'
+                                        : 'Submit Decision'}
                                 </Button>
                             </form>
                         </section>

@@ -35,7 +35,9 @@ const labelClass = 'mb-1.5 block text-[12.5px] font-semibold text-[#071437]';
 
 export default function ArticleCreate({ categories }: ArticleCreateProps) {
     const [title, setTitle] = useState('');
-    const [categoryId, setCategoryId] = useState(categories[0]?.id ? String(categories[0].id) : '');
+    const [categoryId, setCategoryId] = useState(
+        categories[0]?.id ? String(categories[0].id) : '',
+    );
     const [status, setStatus] = useState('published');
     const [excerpt, setExcerpt] = useState('');
     const [body, setBody] = useState('');
@@ -80,14 +82,17 @@ export default function ArticleCreate({ categories }: ArticleCreateProps) {
                             Compose News / Announcement
                         </h2>
                         <p className="mt-0.5 text-[12.5px] text-[#78829D]">
-                            Draft an association announcement or editorial story for members.
+                            Draft an association announcement or editorial story
+                            for members.
                         </p>
                     </div>
 
                     <form onSubmit={handleSubmit} className="space-y-5 p-6">
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div className="sm:col-span-2">
-                                <label className={labelClass}>Article Headline *</label>
+                                <label className={labelClass}>
+                                    Article Headline *
+                                </label>
                                 <input
                                     required
                                     className={fieldClass}
@@ -99,13 +104,22 @@ export default function ArticleCreate({ categories }: ArticleCreateProps) {
 
                             <div>
                                 <label className={labelClass}>Category *</label>
-                                <Select value={categoryId} onValueChange={setCategoryId}>
-                                    <SelectTrigger className={selectTriggerClass}>
+                                <Select
+                                    value={categoryId}
+                                    onValueChange={setCategoryId}
+                                >
+                                    <SelectTrigger
+                                        className={selectTriggerClass}
+                                    >
                                         <SelectValue placeholder="Select category" />
                                     </SelectTrigger>
                                     <SelectContent className={selectMenuClass}>
                                         {categories.map((c) => (
-                                            <SelectItem key={c.id} value={String(c.id)} className={selectItemClass}>
+                                            <SelectItem
+                                                key={c.id}
+                                                value={String(c.id)}
+                                                className={selectItemClass}
+                                            >
                                                 {c.name}
                                             </SelectItem>
                                         ))}
@@ -114,19 +128,35 @@ export default function ArticleCreate({ categories }: ArticleCreateProps) {
                             </div>
 
                             <div>
-                                <label className={labelClass}>Publishing Status *</label>
-                                <Select value={status} onValueChange={setStatus}>
-                                    <SelectTrigger className={selectTriggerClass}>
+                                <label className={labelClass}>
+                                    Publishing Status *
+                                </label>
+                                <Select
+                                    value={status}
+                                    onValueChange={setStatus}
+                                >
+                                    <SelectTrigger
+                                        className={selectTriggerClass}
+                                    >
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent className={selectMenuClass}>
-                                        <SelectItem value="published" className={selectItemClass}>
+                                        <SelectItem
+                                            value="published"
+                                            className={selectItemClass}
+                                        >
                                             Publish Immediately
                                         </SelectItem>
-                                        <SelectItem value="pending_review" className={selectItemClass}>
+                                        <SelectItem
+                                            value="pending_review"
+                                            className={selectItemClass}
+                                        >
                                             Submit for Editorial Review
                                         </SelectItem>
-                                        <SelectItem value="draft" className={selectItemClass}>
+                                        <SelectItem
+                                            value="draft"
+                                            className={selectItemClass}
+                                        >
                                             Save as Draft
                                         </SelectItem>
                                     </SelectContent>
@@ -134,7 +164,9 @@ export default function ArticleCreate({ categories }: ArticleCreateProps) {
                             </div>
 
                             <div className="sm:col-span-2">
-                                <label className={labelClass}>Short Summary / Excerpt</label>
+                                <label className={labelClass}>
+                                    Short Summary / Excerpt
+                                </label>
                                 <input
                                     className={fieldClass}
                                     placeholder="Brief summary for notification cards and social previews..."
@@ -144,7 +176,9 @@ export default function ArticleCreate({ categories }: ArticleCreateProps) {
                             </div>
 
                             <div className="sm:col-span-2">
-                                <label className={labelClass}>Full Article Body *</label>
+                                <label className={labelClass}>
+                                    Full Article Body *
+                                </label>
                                 <textarea
                                     required
                                     rows={8}

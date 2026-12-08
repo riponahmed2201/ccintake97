@@ -126,7 +126,11 @@ class CmsHeroController extends Controller
             if ($slide->image_path && ! str_starts_with($slide->image_path, '/')) {
                 Storage::disk('public')->delete($slide->image_path);
             }
-            $slide->image_path = $request->file('image')->store('cms/hero', 'public');
+            $path = $request->file('image')->store('cms/hero', 'public');
+            if ($path === false) {
+                throw new \RuntimeException('The uploaded image could not be stored.');
+            }
+            $slide->image_path = $path;
         }
 
         $slide->title = $validated['title'];

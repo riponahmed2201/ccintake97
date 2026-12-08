@@ -2,7 +2,13 @@ import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '@/layouts/admin-layout';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import {
     Dialog,
     DialogContent,
@@ -43,7 +49,9 @@ const selectItemClass =
     'cursor-pointer rounded-lg py-2 pr-8 pl-2.5 text-[13px] text-[#071437] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF] dark:text-[#071437]';
 
 export default function MemberShow({ member, auditLogs }: MemberShowProps) {
-    const [activeTab, setActiveTab] = useState<'overview' | 'applications' | 'verifications' | 'privacy' | 'audit'>('overview');
+    const [activeTab, setActiveTab] = useState<
+        'overview' | 'applications' | 'verifications' | 'privacy' | 'audit'
+    >('overview');
     const [verifyOpen, setVerifyOpen] = useState(false);
     const [verifyMethod, setVerifyMethod] = useState('committee_manual');
     const [evidenceNote, setEvidenceNote] = useState('');
@@ -52,7 +60,11 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
     const [suspendReason, setSuspendReason] = useState('');
 
     const handleApprove = () => {
-        router.post(`/admin/members/${member.id}/approve`, {}, { preserveScroll: true });
+        router.post(
+            `/admin/members/${member.id}/approve`,
+            {},
+            { preserveScroll: true },
+        );
     };
 
     const handleVerifySubmit = (e: React.FormEvent) => {
@@ -66,7 +78,7 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
                     setVerifyOpen(false);
                     setEvidenceNote('');
                 },
-            }
+            },
         );
     };
 
@@ -81,16 +93,24 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
                     setSuspendOpen(false);
                     setSuspendReason('');
                 },
-            }
+            },
         );
     };
 
     const handleReactivate = () => {
-        router.post(`/admin/members/${member.id}/reactivate`, {}, { preserveScroll: true });
+        router.post(
+            `/admin/members/${member.id}/reactivate`,
+            {},
+            { preserveScroll: true },
+        );
     };
 
     const handleAssignCode = () => {
-        router.post(`/admin/members/${member.id}/assign-code`, {}, { preserveScroll: true });
+        router.post(
+            `/admin/members/${member.id}/assign-code`,
+            {},
+            { preserveScroll: true },
+        );
     };
 
     const avatarPath = member.user?.avatar_path;
@@ -103,7 +123,9 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
                 { title: member.user?.name || 'Profile' },
             ]}
         >
-            <Head title={`${member.user?.name} - Member Profile - CCINTAKE 97 Admin`} />
+            <Head
+                title={`${member.user?.name} - Member Profile - CCINTAKE 97 Admin`}
+            />
 
             <div className="w-full space-y-6">
                 {/* Back & Action Toolbar */}
@@ -133,7 +155,8 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
                                 onClick={handleApprove}
                                 className="h-9 rounded-lg bg-[#17C653] px-3.5 text-[12.5px] font-semibold text-white hover:bg-[#13a845]"
                             >
-                                <CheckCircle2 className="mr-1.5 size-3.5" /> Approve Membership
+                                <CheckCircle2 className="mr-1.5 size-3.5" />{' '}
+                                Approve Membership
                             </Button>
                         )}
                         {member.verification_status !== 'verified' && (
@@ -142,7 +165,8 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
                                 onClick={() => setVerifyOpen(true)}
                                 className="h-9 rounded-lg bg-[#1B84FF] px-3.5 text-[12.5px] font-semibold text-white hover:bg-[#006AE6]"
                             >
-                                <ShieldCheck className="mr-1.5 size-3.5" /> Verify 1997 Affiliation
+                                <ShieldCheck className="mr-1.5 size-3.5" />{' '}
+                                Verify 1997 Affiliation
                             </Button>
                         )}
                         {member.membership_status !== 'suspended' ? (
@@ -160,7 +184,8 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
                                 onClick={handleReactivate}
                                 className="h-9 rounded-lg bg-[#B45309] px-3.5 text-[12.5px] font-semibold text-white hover:bg-[#92400E]"
                             >
-                                <RotateCcw className="mr-1.5 size-3.5" /> Reactivate Member
+                                <RotateCcw className="mr-1.5 size-3.5" />{' '}
+                                Reactivate Member
                             </Button>
                         )}
                     </div>
@@ -171,7 +196,11 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
                     <div className="flex items-center gap-4">
                         <div className="flex size-18 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#F1F6FF] text-[22px] font-semibold text-[#1B84FF] ring-2 ring-[#F1F1F4] sm:size-20">
                             {avatarPath ? (
-                                <img src={`/storage/${avatarPath}`} alt={member.user?.name || 'Member'} className="size-full object-cover" />
+                                <img
+                                    src={`/storage/${avatarPath}`}
+                                    alt={member.user?.name || 'Member'}
+                                    className="size-full object-cover"
+                                />
                             ) : (
                                 member.user?.name?.charAt(0) || 'A'
                             )}
@@ -195,7 +224,8 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
                                     className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold capitalize ${
                                         member.membership_status === 'approved'
                                             ? 'bg-[#EAFFF1] text-[#17C653]'
-                                            : member.membership_status === 'suspended'
+                                            : member.membership_status ===
+                                                'suspended'
                                               ? 'bg-[#FFEEF3] text-[#F8285A]'
                                               : 'bg-[#FFF8DD] text-[#B45309]'
                                     }`}
@@ -204,7 +234,8 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
                                 </span>
                                 <span
                                     className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold capitalize ${
-                                        member.verification_status === 'verified'
+                                        member.verification_status ===
+                                        'verified'
                                             ? 'bg-[#EAFFF1] text-[#17C653]'
                                             : 'bg-[#FFF8DD] text-[#B45309]'
                                     }`}
@@ -218,13 +249,17 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
                     <div className="min-w-[230px] rounded-xl border border-[#F1F1F4] bg-[#FCFCFC] p-4">
                         <div className="flex items-center gap-2 text-[12.5px] font-semibold text-[#1B84FF]">
                             <GraduationCap className="size-4" />
-                            <span>{member.college?.name || 'College not selected'}</span>
+                            <span>
+                                {member.college?.name || 'College not selected'}
+                            </span>
                         </div>
                         <div className="mt-1 text-[12px] text-[#4B5675]">
-                            Cadet Number: {member.college_cadet_no || 'N/A'} · Intake {member.intake_year || '1997'}
+                            Cadet Number: {member.college_cadet_no || 'N/A'} ·
+                            Intake {member.intake_year || '1997'}
                         </div>
                         <div className="mt-1 text-[11.5px] text-[#99A1B7]">
-                            Profile Completion: {member.profile?.profile_completion || 0}%
+                            Profile Completion:{' '}
+                            {member.profile?.profile_completion || 0}%
                         </div>
                     </div>
                 </div>
@@ -233,13 +268,25 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
                 <div className="space-y-5">
                     <div
                         role="tablist"
-                        className="flex w-full items-center gap-6 overflow-x-auto border-b border-[#F1F1F4] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                        className="flex w-full [scrollbar-width:none] items-center gap-6 overflow-x-auto border-b border-[#F1F1F4] [&::-webkit-scrollbar]:hidden"
                     >
                         {[
-                            { value: 'overview' as const, label: 'Overview & Contact' },
-                            { value: 'applications' as const, label: `Applications (${member.applications?.length || 0})` },
-                            { value: 'verifications' as const, label: `Verifications (${member.verifications?.length || 0})` },
-                            { value: 'privacy' as const, label: 'Privacy Settings' },
+                            {
+                                value: 'overview' as const,
+                                label: 'Overview & Contact',
+                            },
+                            {
+                                value: 'applications' as const,
+                                label: `Applications (${member.applications?.length || 0})`,
+                            },
+                            {
+                                value: 'verifications' as const,
+                                label: `Verifications (${member.verifications?.length || 0})`,
+                            },
+                            {
+                                value: 'privacy' as const,
+                                label: 'Privacy Settings',
+                            },
                             { value: 'audit' as const, label: 'Audit History' },
                         ].map((tab) => {
                             const active = activeTab === tab.value;
@@ -273,22 +320,40 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
                                     </h2>
                                     <dl className="mt-2 divide-y divide-[#F1F1F4] text-[13px]">
                                         <div className="flex items-center justify-between py-2.5">
-                                            <dt className="text-[#78829D]">Email Address</dt>
-                                            <dd className="font-semibold text-[#071437]">{member.user?.email}</dd>
-                                        </div>
-                                        <div className="flex items-center justify-between py-2.5">
-                                            <dt className="text-[#78829D]">Phone Number</dt>
-                                            <dd className="font-semibold text-[#071437]">{member.user?.phone || 'Not provided'}</dd>
-                                        </div>
-                                        <div className="flex items-center justify-between py-2.5">
-                                            <dt className="text-[#78829D]">Location</dt>
+                                            <dt className="text-[#78829D]">
+                                                Email Address
+                                            </dt>
                                             <dd className="font-semibold text-[#071437]">
-                                                {member.profile?.city ? `${member.profile.city}, ${member.profile.country_code}` : member.profile?.country_code || '—'}
+                                                {member.user?.email}
+                                            </dd>
+                                        </div>
+                                        <div className="flex items-center justify-between py-2.5">
+                                            <dt className="text-[#78829D]">
+                                                Phone Number
+                                            </dt>
+                                            <dd className="font-semibold text-[#071437]">
+                                                {member.user?.phone ||
+                                                    'Not provided'}
+                                            </dd>
+                                        </div>
+                                        <div className="flex items-center justify-between py-2.5">
+                                            <dt className="text-[#78829D]">
+                                                Location
+                                            </dt>
+                                            <dd className="font-semibold text-[#071437]">
+                                                {member.profile?.city
+                                                    ? `${member.profile.city}, ${member.profile.country_code}`
+                                                    : member.profile
+                                                          ?.country_code || '—'}
                                             </dd>
                                         </div>
                                         <div className="flex items-center justify-between gap-4 py-2.5">
-                                            <dt className="shrink-0 text-[#78829D]">Present Address</dt>
-                                            <dd className="text-right font-semibold text-[#071437]">{member.profile?.address || '—'}</dd>
+                                            <dt className="shrink-0 text-[#78829D]">
+                                                Present Address
+                                            </dt>
+                                            <dd className="text-right font-semibold text-[#071437]">
+                                                {member.profile?.address || '—'}
+                                            </dd>
                                         </div>
                                     </dl>
                                 </section>
@@ -300,20 +365,41 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
                                     </h2>
                                     <dl className="mt-2 divide-y divide-[#F1F1F4] text-[13px]">
                                         <div className="flex items-center justify-between py-2.5">
-                                            <dt className="text-[#78829D]">Current Designation</dt>
-                                            <dd className="font-semibold text-[#071437]">{member.profile?.designation || '—'}</dd>
+                                            <dt className="text-[#78829D]">
+                                                Current Designation
+                                            </dt>
+                                            <dd className="font-semibold text-[#071437]">
+                                                {member.profile?.designation ||
+                                                    '—'}
+                                            </dd>
                                         </div>
                                         <div className="flex items-center justify-between py-2.5">
-                                            <dt className="text-[#78829D]">Current Organization</dt>
-                                            <dd className="font-semibold text-[#071437]">{member.profile?.organization || '—'}</dd>
+                                            <dt className="text-[#78829D]">
+                                                Current Organization
+                                            </dt>
+                                            <dd className="font-semibold text-[#071437]">
+                                                {member.profile?.organization ||
+                                                    '—'}
+                                            </dd>
                                         </div>
                                         <div className="flex items-center justify-between py-2.5">
-                                            <dt className="text-[#78829D]">Industry</dt>
-                                            <dd className="font-semibold text-[#071437]">{member.profile?.industry?.name || '—'}</dd>
+                                            <dt className="text-[#78829D]">
+                                                Industry
+                                            </dt>
+                                            <dd className="font-semibold text-[#071437]">
+                                                {member.profile?.industry
+                                                    ?.name || '—'}
+                                            </dd>
                                         </div>
                                         <div className="flex items-center justify-between py-2.5">
-                                            <dt className="text-[#78829D]">Owns Business</dt>
-                                            <dd className="font-semibold text-[#071437]">{member.profile?.owns_business ? 'Yes' : 'No'}</dd>
+                                            <dt className="text-[#78829D]">
+                                                Owns Business
+                                            </dt>
+                                            <dd className="font-semibold text-[#071437]">
+                                                {member.profile?.owns_business
+                                                    ? 'Yes'
+                                                    : 'No'}
+                                            </dd>
                                         </div>
                                     </dl>
                                 </section>
@@ -348,14 +434,24 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
                                         >
                                             <div>
                                                 <div className="flex items-center gap-2 font-semibold text-[#071437]">
-                                                    <span className="font-mono text-[13px]">{app.application_no}</span>
+                                                    <span className="font-mono text-[13px]">
+                                                        {app.application_no}
+                                                    </span>
                                                     <span className="rounded-md bg-[#F1F6FF] px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[#1B84FF] uppercase">
                                                         {app.status}
                                                     </span>
                                                 </div>
                                                 <div className="mt-1 text-[12px] text-[#78829D]">
-                                                    Declared: {app.declared_college?.name} (Cadet No. {app.declared_cadet_no}) · Submitted:{' '}
-                                                    {new Date(app.submitted_at).toLocaleDateString('en-US')}
+                                                    Declared:{' '}
+                                                    {app.declared_college?.name}{' '}
+                                                    (Cadet No.{' '}
+                                                    {app.declared_cadet_no}) ·
+                                                    Submitted:{' '}
+                                                    {new Date(
+                                                        app.submitted_at,
+                                                    ).toLocaleDateString(
+                                                        'en-US',
+                                                    )}
                                                 </div>
                                             </div>
                                             <Link
@@ -381,19 +477,33 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
                             ) : (
                                 <div className="space-y-3">
                                     {member.verifications?.map((v: any) => (
-                                        <div key={v.id} className="space-y-1 rounded-xl border border-[#F1F1F4] bg-[#FCFCFC] p-4 text-[13px]">
+                                        <div
+                                            key={v.id}
+                                            className="space-y-1 rounded-xl border border-[#F1F1F4] bg-[#FCFCFC] p-4 text-[13px]"
+                                        >
                                             <div className="flex items-center justify-between font-semibold">
                                                 <span className="flex items-center gap-1.5 text-[#1B84FF]">
                                                     <ShieldCheck className="size-4" />
-                                                    Method: {v.method.replace('_', ' ').toUpperCase()}
+                                                    Method:{' '}
+                                                    {v.method
+                                                        .replace('_', ' ')
+                                                        .toUpperCase()}
                                                 </span>
                                                 <span className="text-[11.5px] text-[#99A1B7]">
-                                                    {new Date(v.verified_at).toLocaleDateString('en-US')}
+                                                    {new Date(
+                                                        v.verified_at,
+                                                    ).toLocaleDateString(
+                                                        'en-US',
+                                                    )}
                                                 </span>
                                             </div>
-                                            <p className="text-[#4B5675]">Evidence: {v.evidence_note}</p>
+                                            <p className="text-[#4B5675]">
+                                                Evidence: {v.evidence_note}
+                                            </p>
                                             <div className="text-[11.5px] text-[#99A1B7]">
-                                                Verified by: {v.verified_by?.name || 'Administrator'}
+                                                Verified by:{' '}
+                                                {v.verified_by?.name ||
+                                                    'Administrator'}
                                             </div>
                                         </div>
                                     ))}
@@ -411,7 +521,10 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
                             </h2>
                             <div className="mt-2 divide-y divide-[#F1F1F4] text-[13px]">
                                 {member.privacy_settings?.map((p) => (
-                                    <div key={p.id} className="flex items-center justify-between py-3">
+                                    <div
+                                        key={p.id}
+                                        className="flex items-center justify-between py-3"
+                                    >
                                         <span className="font-medium text-[#4B5675] capitalize">
                                             {p.field_key.replace('_', ' ')}
                                         </span>
@@ -435,15 +548,24 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
                             </div>
                             <div className="divide-y divide-[#F1F1F4] text-[13px]">
                                 {auditLogs.map((log) => (
-                                    <div key={log.id} className="flex items-center justify-between gap-4 px-5 py-3.5 sm:px-6">
+                                    <div
+                                        key={log.id}
+                                        className="flex items-center justify-between gap-4 px-5 py-3.5 sm:px-6"
+                                    >
                                         <div>
-                                            <div className="font-semibold text-[#071437]">{log.action}</div>
+                                            <div className="font-semibold text-[#071437]">
+                                                {log.action}
+                                            </div>
                                             <div className="text-[11.5px] text-[#99A1B7]">
-                                                Actor: {log.user?.name || 'System'} · IP: {log.ip_address}
+                                                Actor:{' '}
+                                                {log.user?.name || 'System'} ·
+                                                IP: {log.ip_address}
                                             </div>
                                         </div>
                                         <div className="shrink-0 text-[11.5px] text-[#99A1B7]">
-                                            {new Date(log.created_at).toLocaleString()}
+                                            {new Date(
+                                                log.created_at,
+                                            ).toLocaleString()}
                                         </div>
                                     </div>
                                 ))}
@@ -462,36 +584,70 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
                             Verify 1997 Cadet Affiliation
                         </DialogTitle>
                         <DialogDescription className="mt-1 text-[12.5px] text-[#78829D]">
-                            Verify authentic membership for <strong className="text-[#071437]">{member.user?.name}</strong>.
+                            Verify authentic membership for{' '}
+                            <strong className="text-[#071437]">
+                                {member.user?.name}
+                            </strong>
+                            .
                         </DialogDescription>
                     </DialogHeader>
-                    <form onSubmit={handleVerifySubmit} className="space-y-4 px-6 py-5">
+                    <form
+                        onSubmit={handleVerifySubmit}
+                        className="space-y-4 px-6 py-5"
+                    >
                         <div>
                             <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
                                 Method <span className="text-[#F8285A]">*</span>
                             </label>
-                            <Select value={verifyMethod} onValueChange={setVerifyMethod}>
+                            <Select
+                                value={verifyMethod}
+                                onValueChange={setVerifyMethod}
+                            >
                                 <SelectTrigger className={selectTriggerClass}>
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent className={selectMenuClass}>
-                                    <SelectItem value="committee_manual" className={selectItemClass}>Committee Manual Verification</SelectItem>
-                                    <SelectItem value="college_record" className={selectItemClass}>Cadet College Record / Official Archive Record</SelectItem>
-                                    <SelectItem value="alumni_reference" className={selectItemClass}>Batchmate Reference</SelectItem>
-                                    <SelectItem value="document_proof" className={selectItemClass}>Documentary Proof</SelectItem>
+                                    <SelectItem
+                                        value="committee_manual"
+                                        className={selectItemClass}
+                                    >
+                                        Committee Manual Verification
+                                    </SelectItem>
+                                    <SelectItem
+                                        value="college_record"
+                                        className={selectItemClass}
+                                    >
+                                        Cadet College Record / Official Archive
+                                        Record
+                                    </SelectItem>
+                                    <SelectItem
+                                        value="alumni_reference"
+                                        className={selectItemClass}
+                                    >
+                                        Batchmate Reference
+                                    </SelectItem>
+                                    <SelectItem
+                                        value="document_proof"
+                                        className={selectItemClass}
+                                    >
+                                        Documentary Proof
+                                    </SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
                         <div>
                             <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
-                                Evidence Note <span className="text-[#F8285A]">*</span>
+                                Evidence Note{' '}
+                                <span className="text-[#F8285A]">*</span>
                             </label>
                             <textarea
                                 required
                                 rows={3}
                                 placeholder="Enter verification evidence note..."
                                 value={evidenceNote}
-                                onChange={(e) => setEvidenceNote(e.target.value)}
+                                onChange={(e) =>
+                                    setEvidenceNote(e.target.value)
+                                }
                                 className={fieldClass}
                             />
                         </div>
@@ -527,17 +683,23 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
                             Document the rationale for suspending this member.
                         </DialogDescription>
                     </DialogHeader>
-                    <form onSubmit={handleSuspendSubmit} className="space-y-4 px-6 py-5">
+                    <form
+                        onSubmit={handleSuspendSubmit}
+                        className="space-y-4 px-6 py-5"
+                    >
                         <div>
                             <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
-                                Suspension Reason <span className="text-[#F8285A]">*</span>
+                                Suspension Reason{' '}
+                                <span className="text-[#F8285A]">*</span>
                             </label>
                             <textarea
                                 required
                                 rows={3}
                                 placeholder="Enter suspension reason..."
                                 value={suspendReason}
-                                onChange={(e) => setSuspendReason(e.target.value)}
+                                onChange={(e) =>
+                                    setSuspendReason(e.target.value)
+                                }
                                 className={fieldClass}
                             />
                         </div>

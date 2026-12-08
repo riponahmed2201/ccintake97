@@ -4,7 +4,13 @@ import AdminLayout from '@/layouts/admin-layout';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import {
     Dialog,
     DialogContent,
@@ -27,7 +33,15 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Edit2, Eye, MoreHorizontal, Plus, Search, ShieldCheck, Trash2 } from 'lucide-react';
+import {
+    Edit2,
+    Eye,
+    MoreHorizontal,
+    Plus,
+    Search,
+    ShieldCheck,
+    Trash2,
+} from 'lucide-react';
 
 interface PermissionItem {
     id: number;
@@ -71,19 +85,29 @@ const selectMenuClass =
 const selectItemClass =
     'cursor-pointer rounded-lg py-2 pr-8 pl-2.5 text-[13px] text-[#071437] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF] dark:text-[#071437]';
 
-function groupPermissionsByModule(items: PermissionItem[]): [string, PermissionItem[]][] {
+function groupPermissionsByModule(
+    items: PermissionItem[],
+): [string, PermissionItem[]][] {
     const map = new Map<string, PermissionItem[]>();
     for (const perm of items) {
-        const prefix = perm.name.includes('.') ? perm.name.split('.')[0] : 'general';
+        const prefix = perm.name.includes('.')
+            ? perm.name.split('.')[0]
+            : 'general';
         if (!map.has(prefix)) map.set(prefix, []);
         map.get(prefix)!.push(perm);
     }
     return Array.from(map.entries());
 }
 
-export default function RolesIndex({ roles, permissions = [], filters }: RolesIndexProps) {
+export default function RolesIndex({
+    roles,
+    permissions,
+    filters,
+}: RolesIndexProps) {
     const [searchQuery, setSearchQuery] = useState(filters?.search || '');
-    const [perPage, setPerPage] = useState(filters?.per_page || String(roles.per_page || 20));
+    const [perPage, setPerPage] = useState(
+        filters?.per_page || String(roles.per_page || 20),
+    );
 
     // View Role Modal
     const [viewingRole, setViewingRole] = useState<RoleItem | null>(null);
@@ -129,7 +153,9 @@ export default function RolesIndex({ roles, permissions = [], filters }: RolesIn
 
     const toggleRolePermission = (permName: string) => {
         setRolePermissions((prev) =>
-            prev.includes(permName) ? prev.filter((p) => p !== permName) : [...prev, permName],
+            prev.includes(permName)
+                ? prev.filter((p) => p !== permName)
+                : [...prev, permName],
         );
     };
 
@@ -137,9 +163,13 @@ export default function RolesIndex({ roles, permissions = [], filters }: RolesIn
         const names = modulePerms.map((p) => p.name);
         const allSelected = names.every((n) => rolePermissions.includes(n));
         if (allSelected) {
-            setRolePermissions((prev) => prev.filter((p) => !names.includes(p)));
+            setRolePermissions((prev) =>
+                prev.filter((p) => !names.includes(p)),
+            );
         } else {
-            setRolePermissions((prev) => Array.from(new Set([...prev, ...names])));
+            setRolePermissions((prev) =>
+                Array.from(new Set([...prev, ...names])),
+            );
         }
     };
 
@@ -186,7 +216,9 @@ export default function RolesIndex({ roles, permissions = [], filters }: RolesIn
     }, [permissions, permSearch]);
 
     const groupedViewPermissions = useMemo(() => {
-        return viewingRole ? groupPermissionsByModule(viewingRole.permissions) : [];
+        return viewingRole
+            ? groupPermissionsByModule(viewingRole.permissions)
+            : [];
     }, [viewingRole]);
 
     return (
@@ -203,7 +235,8 @@ export default function RolesIndex({ roles, permissions = [], filters }: RolesIn
                             Roles & Action-Level Permissions
                         </h1>
                         <p className="mt-1 text-[13px] text-[#78829D]">
-                            Create roles, inspect permission matrices by module, and configure granular access controls.
+                            Create roles, inspect permission matrices by module,
+                            and configure granular access controls.
                         </p>
                     </div>
                     <Button
@@ -263,13 +296,17 @@ export default function RolesIndex({ roles, permissions = [], filters }: RolesIn
                             <TableBody>
                                 {roles.data.length === 0 ? (
                                     <TableRow className="border-[#F1F1F4] hover:bg-transparent">
-                                        <TableCell colSpan={6} className="h-32 text-center text-[13px] text-[#78829D]">
+                                        <TableCell
+                                            colSpan={6}
+                                            className="h-32 text-center text-[13px] text-[#78829D]"
+                                        >
                                             No roles found.
                                         </TableCell>
                                     </TableRow>
                                 ) : (
                                     roles.data.map((r, idx) => {
-                                        const isProtected = PROTECTED_ROLES.includes(r.name);
+                                        const isProtected =
+                                            PROTECTED_ROLES.includes(r.name);
                                         return (
                                             <TableRow
                                                 key={r.id}
@@ -281,7 +318,10 @@ export default function RolesIndex({ roles, permissions = [], filters }: RolesIn
                                                 <TableCell className="px-5 py-3.5">
                                                     <div className="flex items-center gap-2 text-[13px] font-bold text-[#071437] uppercase">
                                                         <ShieldCheck className="size-4 text-[#1B84FF]" />
-                                                        {r.name.replace(/_/g, ' ')}
+                                                        {r.name.replace(
+                                                            /_/g,
+                                                            ' ',
+                                                        )}
                                                     </div>
                                                 </TableCell>
                                                 <TableCell className="px-4 py-3.5">
@@ -292,21 +332,31 @@ export default function RolesIndex({ roles, permissions = [], filters }: RolesIn
                                                                 : 'border-[#DCEBFF] bg-[#F1F6FF] text-[#1B84FF]'
                                                         }`}
                                                     >
-                                                        {isProtected ? 'System' : 'Custom'}
+                                                        {isProtected
+                                                            ? 'System'
+                                                            : 'Custom'}
                                                     </span>
                                                 </TableCell>
                                                 <TableCell className="px-4 py-3.5 text-[13px] font-medium text-[#4B5675]">
-                                                    {r.users_count} {r.users_count === 1 ? 'user' : 'users'}
+                                                    {r.users_count}{' '}
+                                                    {r.users_count === 1
+                                                        ? 'user'
+                                                        : 'users'}
                                                 </TableCell>
                                                 <TableCell className="px-4 py-3.5">
                                                     <span className="inline-flex items-center rounded-full border border-[#E5E7EB] bg-[#FCFCFC] px-2.5 py-0.5 text-[11px] font-semibold text-[#4B5675]">
-                                                        {r.permissions_count} permissions
+                                                        {r.permissions_count}{' '}
+                                                        permissions
                                                     </span>
                                                 </TableCell>
                                                 <TableCell className="px-5 py-3.5 text-right">
                                                     <div className="flex justify-end">
-                                                        <DropdownMenu modal={false}>
-                                                            <DropdownMenuTrigger asChild>
+                                                        <DropdownMenu
+                                                            modal={false}
+                                                        >
+                                                            <DropdownMenuTrigger
+                                                                asChild
+                                                            >
                                                                 <button
                                                                     type="button"
                                                                     className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-transparent text-[#78829D] transition-colors hover:border-[#DBDFE9] hover:bg-[#F9F9F9] hover:text-[#071437]"
@@ -315,16 +365,28 @@ export default function RolesIndex({ roles, permissions = [], filters }: RolesIn
                                                                     <MoreHorizontal className="size-4" />
                                                                 </button>
                                                             </DropdownMenuTrigger>
-                                                            <DropdownMenuContent align="end" className="w-48 rounded-xl border-[#F1F1F4] !bg-white p-1.5 !text-[#071437] shadow-[0_12px_32px_-8px_rgba(7,20,55,0.16)]">
+                                                            <DropdownMenuContent
+                                                                align="end"
+                                                                className="w-48 rounded-xl border-[#F1F1F4] !bg-white p-1.5 !text-[#071437] shadow-[0_12px_32px_-8px_rgba(7,20,55,0.16)]"
+                                                            >
                                                                 <DropdownMenuItem
-                                                                    onSelect={() => setViewingRole(r)}
+                                                                    onSelect={() =>
+                                                                        setViewingRole(
+                                                                            r,
+                                                                        )
+                                                                    }
                                                                     className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#071437] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]"
                                                                 >
                                                                     <Eye className="size-4 text-[#78829D]" />
-                                                                    View Permissions
+                                                                    View
+                                                                    Permissions
                                                                 </DropdownMenuItem>
                                                                 <DropdownMenuItem
-                                                                    onSelect={() => openEditRole(r)}
+                                                                    onSelect={() =>
+                                                                        openEditRole(
+                                                                            r,
+                                                                        )
+                                                                    }
                                                                     className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#071437] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]"
                                                                 >
                                                                     <Edit2 className="size-4 text-[#78829D]" />
@@ -334,11 +396,16 @@ export default function RolesIndex({ roles, permissions = [], filters }: RolesIn
                                                                     <>
                                                                         <DropdownMenuSeparator className="my-1 bg-[#F1F1F4]" />
                                                                         <DropdownMenuItem
-                                                                            onSelect={() => handleDeleteRole(r)}
+                                                                            onSelect={() =>
+                                                                                handleDeleteRole(
+                                                                                    r,
+                                                                                )
+                                                                            }
                                                                             className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#F8285A] focus:!bg-[#FFEEF3] focus:!text-[#F8285A]"
                                                                         >
                                                                             <Trash2 className="size-4 text-[#F8285A]" />
-                                                                            Delete Role
+                                                                            Delete
+                                                                            Role
                                                                         </DropdownMenuItem>
                                                                     </>
                                                                 )}
@@ -358,12 +425,24 @@ export default function RolesIndex({ roles, permissions = [], filters }: RolesIn
                     <div className="flex flex-col items-center justify-between gap-3 border-t border-[#F1F1F4] px-5 py-3.5 text-[12.5px] text-[#78829D] sm:flex-row">
                         <div className="flex flex-wrap items-center gap-3">
                             <span>
-                                Showing <strong className="font-semibold text-[#071437]">{roles.from || 0}</strong>–
-                                <strong className="font-semibold text-[#071437]">{roles.to || 0}</strong> of{' '}
-                                <strong className="font-semibold text-[#071437]">{roles.total}</strong> · Page {roles.current_page} of {roles.last_page}
+                                Showing{' '}
+                                <strong className="font-semibold text-[#071437]">
+                                    {roles.from || 0}
+                                </strong>
+                                –
+                                <strong className="font-semibold text-[#071437]">
+                                    {roles.to || 0}
+                                </strong>{' '}
+                                of{' '}
+                                <strong className="font-semibold text-[#071437]">
+                                    {roles.total}
+                                </strong>{' '}
+                                · Page {roles.current_page} of {roles.last_page}
                             </span>
                             <div className="flex items-center gap-1.5">
-                                <span className="text-[12px] text-[#78829D]">Rows:</span>
+                                <span className="text-[12px] text-[#78829D]">
+                                    Rows:
+                                </span>
                                 <Select
                                     value={perPage}
                                     onValueChange={(val) => {
@@ -375,11 +454,17 @@ export default function RolesIndex({ roles, permissions = [], filters }: RolesIn
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent className={selectMenuClass}>
-                                        {['10', '20', '50', '100'].map((size) => (
-                                            <SelectItem key={size} value={size} className={selectItemClass}>
-                                                {size}
-                                            </SelectItem>
-                                        ))}
+                                        {['10', '20', '50', '100'].map(
+                                            (size) => (
+                                                <SelectItem
+                                                    key={size}
+                                                    value={size}
+                                                    className={selectItemClass}
+                                                >
+                                                    {size}
+                                                </SelectItem>
+                                            ),
+                                        )}
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -391,7 +476,9 @@ export default function RolesIndex({ roles, permissions = [], filters }: RolesIn
                                     href={link.url || '#'}
                                     preserveScroll
                                     disabled={!link.url}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                    dangerouslySetInnerHTML={{
+                                        __html: link.label,
+                                    }}
                                     className={`rounded-lg px-2.5 py-1 text-[12px] font-medium transition-colors ${
                                         link.active
                                             ? 'bg-[#1B84FF] font-semibold text-white'
@@ -407,7 +494,10 @@ export default function RolesIndex({ roles, permissions = [], filters }: RolesIn
             </div>
 
             {/* View Role Modal */}
-            <Dialog open={!!viewingRole} onOpenChange={(open) => !open && setViewingRole(null)}>
+            <Dialog
+                open={!!viewingRole}
+                onOpenChange={(open) => !open && setViewingRole(null)}
+            >
                 <DialogContent className="flex max-h-[85vh] flex-col gap-0 overflow-hidden rounded-2xl border-[#F1F1F4] !bg-white p-0 !text-[#071437] shadow-[0_20px_50px_-12px_rgba(7,20,55,0.18)] sm:max-w-2xl">
                     <DialogHeader className="shrink-0 border-b border-[#F1F1F4] bg-[#FCFCFC] px-6 py-5">
                         <div className="flex items-start gap-3 pr-6">
@@ -420,7 +510,12 @@ export default function RolesIndex({ roles, permissions = [], filters }: RolesIn
                                 </DialogTitle>
                                 {viewingRole && (
                                     <p className="mt-0.5 text-[12.5px] text-[#78829D]">
-                                        {viewingRole.users_count} assigned {viewingRole.users_count === 1 ? 'user' : 'users'} · {viewingRole.permissions_count} permissions
+                                        {viewingRole.users_count} assigned{' '}
+                                        {viewingRole.users_count === 1
+                                            ? 'user'
+                                            : 'users'}{' '}
+                                        · {viewingRole.permissions_count}{' '}
+                                        permissions
                                     </p>
                                 )}
                             </div>
@@ -433,7 +528,10 @@ export default function RolesIndex({ roles, permissions = [], filters }: RolesIn
                             </p>
                         ) : (
                             groupedViewPermissions.map(([module, perms]) => (
-                                <div key={module} className="rounded-xl border border-[#F1F1F4] bg-[#FCFCFC] p-4">
+                                <div
+                                    key={module}
+                                    className="rounded-xl border border-[#F1F1F4] bg-[#FCFCFC] p-4"
+                                >
                                     <div className="mb-2.5 flex items-center justify-between">
                                         <span className="text-[12px] font-bold tracking-wide text-[#071437] uppercase">
                                             {module}
@@ -475,7 +573,8 @@ export default function RolesIndex({ roles, permissions = [], filters }: RolesIn
                                 }}
                                 className="h-9 cursor-pointer rounded-lg bg-[#1B84FF] px-4 text-[13px] font-semibold text-white hover:bg-[#1B84FF]/90"
                             >
-                                <Edit2 className="mr-1.5 size-3.5" /> Edit Permissions
+                                <Edit2 className="mr-1.5 size-3.5" /> Edit
+                                Permissions
                             </Button>
                         )}
                     </DialogFooter>
@@ -483,7 +582,10 @@ export default function RolesIndex({ roles, permissions = [], filters }: RolesIn
             </Dialog>
 
             {/* Create / Edit Role & Set Permissions Modal */}
-            <Dialog open={roleModalOpen} onOpenChange={(open) => !open && setRoleModalOpen(false)}>
+            <Dialog
+                open={roleModalOpen}
+                onOpenChange={(open) => !open && setRoleModalOpen(false)}
+            >
                 <DialogContent className="flex max-h-[88vh] flex-col gap-0 overflow-hidden rounded-2xl border-[#F1F1F4] !bg-white p-0 !text-[#071437] shadow-[0_20px_50px_-12px_rgba(7,20,55,0.18)] sm:max-w-2xl">
                     <DialogHeader className="shrink-0 border-b border-[#F1F1F4] bg-[#FCFCFC] px-6 py-5">
                         <div className="flex items-start gap-3 pr-6">
@@ -492,7 +594,9 @@ export default function RolesIndex({ roles, permissions = [], filters }: RolesIn
                             </span>
                             <div className="min-w-0">
                                 <DialogTitle className="text-[16px] font-bold text-[#071437]">
-                                    {editingRole ? 'Edit Role & Permissions' : 'Create New Role'}
+                                    {editingRole
+                                        ? 'Edit Role & Permissions'
+                                        : 'Create New Role'}
                                 </DialogTitle>
                                 <p className="mt-0.5 text-[12.5px] text-[#78829D]">
                                     {editingRole
@@ -502,7 +606,10 @@ export default function RolesIndex({ roles, permissions = [], filters }: RolesIn
                             </div>
                         </div>
                     </DialogHeader>
-                    <form onSubmit={handleRoleSubmit} className="flex min-h-0 flex-1 flex-col">
+                    <form
+                        onSubmit={handleRoleSubmit}
+                        className="flex min-h-0 flex-1 flex-col"
+                    >
                         <div className="shrink-0 space-y-3 px-6 pt-5 pb-3">
                             <div>
                                 <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
@@ -514,28 +621,44 @@ export default function RolesIndex({ roles, permissions = [], filters }: RolesIn
                                         setRoleName(e.target.value);
                                         setRoleNameError('');
                                     }}
-                                    disabled={!!editingRole && PROTECTED_ROLES.includes(editingRole.name)}
+                                    disabled={
+                                        !!editingRole &&
+                                        PROTECTED_ROLES.includes(
+                                            editingRole.name,
+                                        )
+                                    }
                                     placeholder="e.g. Editorial Lead"
                                     className={fieldClass}
                                 />
                                 {roleNameError && (
-                                    <p className="mt-1 text-[12px] font-medium text-rose-600">{roleNameError}</p>
-                                )}
-                                {!!editingRole && PROTECTED_ROLES.includes(editingRole.name) && (
-                                    <p className="mt-1 text-[11.5px] text-[#78829D]">
-                                        System default role names cannot be renamed.
+                                    <p className="mt-1 text-[12px] font-medium text-rose-600">
+                                        {roleNameError}
                                     </p>
                                 )}
+                                {!!editingRole &&
+                                    PROTECTED_ROLES.includes(
+                                        editingRole.name,
+                                    ) && (
+                                        <p className="mt-1 text-[11.5px] text-[#78829D]">
+                                            System default role names cannot be
+                                            renamed.
+                                        </p>
+                                    )}
                             </div>
 
                             <div className="flex items-center justify-between gap-2 pt-1">
                                 <span className="text-[12.5px] font-semibold text-[#071437]">
-                                    Permissions Matrix ({rolePermissions.length}/{permissions.length})
+                                    Permissions Matrix ({rolePermissions.length}
+                                    /{permissions.length})
                                 </span>
                                 <div className="flex items-center gap-2 text-[12px]">
                                     <button
                                         type="button"
-                                        onClick={() => setRolePermissions(permissions.map((p) => p.name))}
+                                        onClick={() =>
+                                            setRolePermissions(
+                                                permissions.map((p) => p.name),
+                                            )
+                                        }
                                         className="cursor-pointer font-semibold text-[#1B84FF] hover:underline"
                                     >
                                         Select All
@@ -555,7 +678,9 @@ export default function RolesIndex({ roles, permissions = [], filters }: RolesIn
                                 <Search className="absolute top-3 left-3 size-4 text-[#99A1B7]" />
                                 <Input
                                     value={permSearch}
-                                    onChange={(e) => setPermSearch(e.target.value)}
+                                    onChange={(e) =>
+                                        setPermSearch(e.target.value)
+                                    }
                                     placeholder="Filter permissions by module or action..."
                                     className={`${fieldClass} pl-9`}
                                 />
@@ -568,60 +693,84 @@ export default function RolesIndex({ roles, permissions = [], filters }: RolesIn
                                     No matching permissions found.
                                 </p>
                             ) : (
-                                groupedEditPermissions.map(([module, modulePerms]) => {
-                                    const selectedCount = modulePerms.filter((p) =>
-                                        rolePermissions.includes(p.name),
-                                    ).length;
-                                    const allSelected = selectedCount === modulePerms.length;
-                                    return (
-                                        <div
-                                            key={module}
-                                            className="rounded-xl border border-[#F1F1F4] bg-[#FCFCFC] p-3.5"
-                                        >
-                                            <div className="mb-2.5 flex items-center justify-between">
-                                                <div className="flex items-center gap-2">
-                                                    <span className="text-[12px] font-bold tracking-wide text-[#071437] uppercase">
-                                                        {module}
-                                                    </span>
-                                                    <span className="text-[11px] font-semibold text-[#78829D]">
-                                                        ({selectedCount}/{modulePerms.length})
-                                                    </span>
+                                groupedEditPermissions.map(
+                                    ([module, modulePerms]) => {
+                                        const selectedCount =
+                                            modulePerms.filter((p) =>
+                                                rolePermissions.includes(
+                                                    p.name,
+                                                ),
+                                            ).length;
+                                        const allSelected =
+                                            selectedCount ===
+                                            modulePerms.length;
+                                        return (
+                                            <div
+                                                key={module}
+                                                className="rounded-xl border border-[#F1F1F4] bg-[#FCFCFC] p-3.5"
+                                            >
+                                                <div className="mb-2.5 flex items-center justify-between">
+                                                    <div className="flex items-center gap-2">
+                                                        <span className="text-[12px] font-bold tracking-wide text-[#071437] uppercase">
+                                                            {module}
+                                                        </span>
+                                                        <span className="text-[11px] font-semibold text-[#78829D]">
+                                                            ({selectedCount}/
+                                                            {modulePerms.length}
+                                                            )
+                                                        </span>
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            toggleModulePermissions(
+                                                                modulePerms,
+                                                            )
+                                                        }
+                                                        className="cursor-pointer text-[11.5px] font-semibold text-[#1B84FF] hover:underline"
+                                                    >
+                                                        {allSelected
+                                                            ? 'Unselect module'
+                                                            : 'Select module'}
+                                                    </button>
                                                 </div>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => toggleModulePermissions(modulePerms)}
-                                                    className="cursor-pointer text-[11.5px] font-semibold text-[#1B84FF] hover:underline"
-                                                >
-                                                    {allSelected ? 'Unselect module' : 'Select module'}
-                                                </button>
+                                                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                                    {modulePerms.map((p) => {
+                                                        const checked =
+                                                            rolePermissions.includes(
+                                                                p.name,
+                                                            );
+                                                        return (
+                                                            <label
+                                                                key={p.id}
+                                                                className={`flex cursor-pointer items-center gap-2.5 rounded-lg border p-2.5 transition-all ${
+                                                                    checked
+                                                                        ? 'border-[#1B84FF] bg-white shadow-[0_1px_2px_0_rgba(27,132,255,0.08)]'
+                                                                        : 'border-[#F1F1F4] bg-white hover:border-[#DBDFE9]'
+                                                                }`}
+                                                            >
+                                                                <Checkbox
+                                                                    checked={
+                                                                        checked
+                                                                    }
+                                                                    onCheckedChange={() =>
+                                                                        toggleRolePermission(
+                                                                            p.name,
+                                                                        )
+                                                                    }
+                                                                    className="size-4 cursor-pointer rounded-[4px] !border-[#DBDFE9] !bg-white focus-visible:!ring-[#1B84FF]/20 data-[state=checked]:!border-[#1B84FF] data-[state=checked]:!bg-[#1B84FF] data-[state=checked]:!text-white"
+                                                                />
+                                                                <span className="truncate font-mono text-[12px] font-medium text-[#071437]">
+                                                                    {p.name}
+                                                                </span>
+                                                            </label>
+                                                        );
+                                                    })}
+                                                </div>
                                             </div>
-                                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                                                {modulePerms.map((p) => {
-                                                    const checked = rolePermissions.includes(p.name);
-                                                    return (
-                                                        <label
-                                                            key={p.id}
-                                                            className={`flex cursor-pointer items-center gap-2.5 rounded-lg border p-2.5 transition-all ${
-                                                                checked
-                                                                    ? 'border-[#1B84FF] bg-white shadow-[0_1px_2px_0_rgba(27,132,255,0.08)]'
-                                                                    : 'border-[#F1F1F4] bg-white hover:border-[#DBDFE9]'
-                                                            }`}
-                                                        >
-                                                            <Checkbox
-                                                                checked={checked}
-                                                                onCheckedChange={() => toggleRolePermission(p.name)}
-                                                                className="size-4 cursor-pointer rounded-[4px] !border-[#DBDFE9] !bg-white data-[state=checked]:!border-[#1B84FF] data-[state=checked]:!bg-[#1B84FF] data-[state=checked]:!text-white focus-visible:!ring-[#1B84FF]/20"
-                                                            />
-                                                            <span className="truncate font-mono text-[12px] font-medium text-[#071437]">
-                                                                {p.name}
-                                                            </span>
-                                                        </label>
-                                                    );
-                                                })}
-                                            </div>
-                                        </div>
-                                    );
-                                })
+                                        );
+                                    },
+                                )
                             )}
                         </div>
 

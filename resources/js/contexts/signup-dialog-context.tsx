@@ -1,4 +1,11 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, {
+    createContext,
+    useCallback,
+    useContext,
+    useEffect,
+    useMemo,
+    useState,
+} from 'react';
 import BrandMark from '@/components/brand-mark';
 import {
     Dialog,
@@ -15,9 +22,15 @@ type SignupDialogContextValue = {
     closeSignup: () => void;
 };
 
-const SignupDialogContext = createContext<SignupDialogContextValue | null>(null);
+const SignupDialogContext = createContext<SignupDialogContextValue | null>(
+    null,
+);
 
-export function SignupDialogProvider({ children }: { children: React.ReactNode }) {
+export function SignupDialogProvider({
+    children,
+}: {
+    children: React.ReactNode;
+}) {
     const [open, setOpen] = useState(false);
 
     const openSignup = useCallback(() => setOpen(true), []);
@@ -35,7 +48,10 @@ export function SignupDialogProvider({ children }: { children: React.ReactNode }
         }
     }, []);
 
-    const value = useMemo(() => ({ open, openSignup, closeSignup }), [open, openSignup, closeSignup]);
+    const value = useMemo(
+        () => ({ open, openSignup, closeSignup }),
+        [open, openSignup, closeSignup],
+    );
 
     return (
         <SignupDialogContext.Provider value={value}>
@@ -49,16 +65,27 @@ export function SignupDialogProvider({ children }: { children: React.ReactNode }
                         <div className="pointer-events-none absolute -top-20 -right-20 h-48 w-48 rounded-full bg-[radial-gradient(circle,rgba(247,148,29,0.28),transparent_65%)]" />
                         <DialogHeader className="relative text-left">
                             <div className="mb-3 flex items-center gap-3">
-                                <BrandMark tone="light" className="h-9 w-auto shrink-0" />
+                                <BrandMark
+                                    tone="light"
+                                    className="h-9 w-auto shrink-0"
+                                />
                                 <span className="text-[10.5px] font-semibold tracking-[0.24em] text-[#FFC27D] uppercase">
                                     Class of 1997 · Alumni Portal
                                 </span>
                             </div>
                             <DialogTitle className="font-serif text-3xl font-medium tracking-[-0.01em] text-white">
-                                Join <em className="font-normal italic text-[#FFC27D]">CCINTAKE 97</em>
+                                Join{' '}
+                                <em className="font-normal text-[#FFC27D] italic">
+                                    CCINTAKE 97
+                                </em>
                             </DialogTitle>
-                            <DialogDescription id="signup-dialog-desc" className="mt-1.5 text-[13.5px] leading-relaxed text-[#F8F5EE]/70">
-                                Create your member account, then complete your cadet college and cadet number details inside your portal.
+                            <DialogDescription
+                                id="signup-dialog-desc"
+                                className="mt-1.5 text-[13.5px] leading-relaxed text-[#F8F5EE]/70"
+                            >
+                                Create your member account, then complete your
+                                cadet college and cadet number details inside
+                                your portal.
                             </DialogDescription>
                         </DialogHeader>
                     </div>

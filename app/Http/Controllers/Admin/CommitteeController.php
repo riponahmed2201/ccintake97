@@ -43,7 +43,7 @@ class CommitteeController extends Controller
             'display_order' => 'integer',
         ]);
 
-        $validated['slug'] = Str::slug($validated['name']) . '-' . Str::random(4);
+        $validated['slug'] = Str::slug($validated['name']).'-'.Str::random(4);
 
         $committee = Committee::create($validated);
         AuditLog::log('committee.created', 'committees', $committee->id, null, $committee->toArray());

@@ -3,7 +3,16 @@ import { Head, Link } from '@inertiajs/react';
 import MemberLayout from '@/layouts/member-layout';
 import BrandMark from '@/components/brand-mark';
 import { Button } from '@/components/ui/button';
-import { QrCode, Printer, ShieldCheck, GraduationCap, Award, UserCog, CheckCircle2, Clock } from 'lucide-react';
+import {
+    QrCode,
+    Printer,
+    ShieldCheck,
+    GraduationCap,
+    Award,
+    UserCog,
+    CheckCircle2,
+    Clock,
+} from 'lucide-react';
 import type { Member } from '@/types';
 
 interface IdCardPageProps {
@@ -12,7 +21,11 @@ interface IdCardPageProps {
     qrPayload: string;
 }
 
-export default function IdCardPage({ member, photoUrl, qrPayload }: IdCardPageProps) {
+export default function IdCardPage({
+    member,
+    photoUrl,
+    qrPayload,
+}: IdCardPageProps) {
     const cardRef = useRef<HTMLDivElement>(null);
 
     let tokenSnippet = 'VERIFIED';
@@ -46,7 +59,8 @@ export default function IdCardPage({ member, photoUrl, qrPayload }: IdCardPagePr
                             Official Digital Membership Card
                         </h1>
                         <p className="mt-1 text-[13px] text-[#78829D]">
-                            Authorized credentials for CCINTAKE 97 reunions, chapter privileges, and events.
+                            Authorized credentials for CCINTAKE 97 reunions,
+                            chapter privileges, and events.
                         </p>
                     </div>
                     <div className="flex items-center gap-2.5">
@@ -63,7 +77,8 @@ export default function IdCardPage({ member, photoUrl, qrPayload }: IdCardPagePr
                             onClick={handlePrint}
                             className="h-9 gap-1.5 rounded-lg border-[#DBDFE9] !bg-white px-3.5 text-[12.5px] font-semibold text-[#071437] shadow-none hover:!bg-[#F9F9F9]"
                         >
-                            <Printer className="size-3.5 text-[#78829D]" /> Print / Save PDF
+                            <Printer className="size-3.5 text-[#78829D]" />{' '}
+                            Print / Save PDF
                         </Button>
                     </div>
                 </div>
@@ -85,7 +100,10 @@ export default function IdCardPage({ member, photoUrl, qrPayload }: IdCardPagePr
                                 <div className="relative flex items-center justify-between border-b border-white/10 pb-4">
                                     <div className="flex items-center gap-3">
                                         <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/10 p-1.5 ring-1 ring-[#D4AF37]/35">
-                                            <BrandMark tone="light" className="size-full" />
+                                            <BrandMark
+                                                tone="light"
+                                                className="size-full"
+                                            />
                                         </div>
                                         <div>
                                             <div className="text-[14px] font-bold tracking-[0.08em] text-[#FFC27D] uppercase">
@@ -104,7 +122,11 @@ export default function IdCardPage({ member, photoUrl, qrPayload }: IdCardPagePr
                                                 : 'bg-[#D4AF37]/20 text-[#F3E5B5] ring-1 ring-[#D4AF37]/40'
                                         }`}
                                     >
-                                        {isVerified ? <CheckCircle2 className="size-3" /> : <Clock className="size-3" />}
+                                        {isVerified ? (
+                                            <CheckCircle2 className="size-3" />
+                                        ) : (
+                                            <Clock className="size-3" />
+                                        )}
                                         {member.verification_status}
                                     </span>
                                 </div>
@@ -116,11 +138,15 @@ export default function IdCardPage({ member, photoUrl, qrPayload }: IdCardPagePr
                                             {photoUrl ? (
                                                 <img
                                                     src={photoUrl}
-                                                    alt={member.user?.name || 'Member'}
+                                                    alt={
+                                                        member.user?.name ||
+                                                        'Member'
+                                                    }
                                                     className="size-full object-cover"
                                                 />
                                             ) : (
-                                                member.user?.name?.charAt(0) || 'A'
+                                                member.user?.name?.charAt(0) ||
+                                                'A'
                                             )}
                                         </div>
                                         {isVerified && (
@@ -136,15 +162,23 @@ export default function IdCardPage({ member, photoUrl, qrPayload }: IdCardPagePr
                                         </h2>
                                         <div className="flex items-center justify-center gap-1.5 text-[13px] font-medium text-[#FFC27D] sm:justify-start">
                                             <GraduationCap className="size-4 shrink-0" />
-                                            <span className="truncate">{member.college?.name || 'College not selected'}</span>
+                                            <span className="truncate">
+                                                {member.college?.name ||
+                                                    'College not selected'}
+                                            </span>
                                         </div>
                                         <div className="text-[12px] font-medium text-slate-300">
-                                            Cadet Number: {member.college_cadet_no || 'N/A'} · Intake {member.intake_year || '1997'}
+                                            Cadet Number:{' '}
+                                            {member.college_cadet_no || 'N/A'} ·
+                                            Intake{' '}
+                                            {member.intake_year || '1997'}
                                         </div>
                                         {member.profile?.designation && (
                                             <div className="truncate text-[12px] text-slate-300/80">
                                                 {member.profile.designation}
-                                                {member.profile.organization ? ` at ${member.profile.organization}` : ''}
+                                                {member.profile.organization
+                                                    ? ` at ${member.profile.organization}`
+                                                    : ''}
                                             </div>
                                         )}
                                     </div>
@@ -157,15 +191,23 @@ export default function IdCardPage({ member, photoUrl, qrPayload }: IdCardPagePr
                                             Member Identification
                                         </div>
                                         <div className="mt-0.5 font-mono text-[15px] font-bold tracking-wider text-[#FFC27D] sm:text-[16px]">
-                                            {member.member_code || 'PENDING VERIFICATION'}
+                                            {member.member_code ||
+                                                'PENDING VERIFICATION'}
                                         </div>
                                     </div>
 
                                     <div className="flex items-center gap-2.5 rounded-xl bg-white px-2.5 py-2 text-[#071437] shadow-md">
-                                        <QrCode className="size-10 shrink-0 text-[#071437]" strokeWidth={1.75} />
+                                        <QrCode
+                                            className="size-10 shrink-0 text-[#071437]"
+                                            strokeWidth={1.75}
+                                        />
                                         <div className="hidden font-mono text-[9.5px] leading-tight sm:block">
-                                            <div className="font-bold tracking-wider text-[#071437]">PASS</div>
-                                            <div className="text-[#78829D]">{tokenSnippet}</div>
+                                            <div className="font-bold tracking-wider text-[#071437]">
+                                                PASS
+                                            </div>
+                                            <div className="text-[#78829D]">
+                                                {tokenSnippet}
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -176,14 +218,18 @@ export default function IdCardPage({ member, photoUrl, qrPayload }: IdCardPagePr
                     {/* Right: Credential Details & Verification Notice */}
                     <div className="space-y-5 lg:col-span-5 print:hidden">
                         <div className="rounded-xl border border-[#F1F1F4] bg-white p-5 shadow-[0_3px_4px_0_rgba(0,0,0,0.03)] sm:p-6">
-                            <h3 className="text-[15px] font-semibold text-[#071437]">Credential Summary</h3>
+                            <h3 className="text-[15px] font-semibold text-[#071437]">
+                                Credential Summary
+                            </h3>
                             <p className="mt-0.5 text-[12.5px] text-[#78829D]">
                                 Details encoded on your official digital ID.
                             </p>
 
                             <dl className="mt-4 divide-y divide-[#F1F1F4] text-[13px]">
                                 <div className="flex items-center justify-between py-2.5">
-                                    <dt className="text-[#78829D]">Member Code</dt>
+                                    <dt className="text-[#78829D]">
+                                        Member Code
+                                    </dt>
                                     <dd className="font-mono font-semibold text-[#071437]">
                                         {member.member_code || 'Pending'}
                                     </dd>
@@ -191,20 +237,32 @@ export default function IdCardPage({ member, photoUrl, qrPayload }: IdCardPagePr
                                 <div className="flex items-center justify-between py-2.5">
                                     <dt className="text-[#78829D]">College</dt>
                                     <dd className="max-w-[200px] truncate font-medium text-[#071437]">
-                                        {member.college?.short_name || member.college?.name || 'Not set'}
+                                        {member.college?.short_name ||
+                                            member.college?.name ||
+                                            'Not set'}
                                     </dd>
                                 </div>
                                 <div className="flex items-center justify-between py-2.5">
-                                    <dt className="text-[#78829D]">Cadet Number</dt>
-                                    <dd className="font-medium text-[#071437]">{member.college_cadet_no || '—'}</dd>
+                                    <dt className="text-[#78829D]">
+                                        Cadet Number
+                                    </dt>
+                                    <dd className="font-medium text-[#071437]">
+                                        {member.college_cadet_no || '—'}
+                                    </dd>
                                 </div>
                                 <div className="flex items-center justify-between py-2.5">
                                     <dt className="text-[#78829D]">House</dt>
-                                    <dd className="font-medium text-[#071437]">{member.house_name || '—'}</dd>
+                                    <dd className="font-medium text-[#071437]">
+                                        {member.house_name || '—'}
+                                    </dd>
                                 </div>
                                 <div className="flex items-center justify-between py-2.5">
-                                    <dt className="text-[#78829D]">Blood Group</dt>
-                                    <dd className="font-medium text-[#071437]">{member.profile?.blood_group || '—'}</dd>
+                                    <dt className="text-[#78829D]">
+                                        Blood Group
+                                    </dt>
+                                    <dd className="font-medium text-[#071437]">
+                                        {member.profile?.blood_group || '—'}
+                                    </dd>
                                 </div>
                             </dl>
                         </div>
@@ -215,7 +273,11 @@ export default function IdCardPage({ member, photoUrl, qrPayload }: IdCardPagePr
                                 Verification Notice
                             </div>
                             <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#78829D]">
-                                This digital alumni identity card is issued by CCINTAKE 97 Central Administration. The embedded QR code enables authorized event gate staff to verify identity and event access without exposing private contact data.
+                                This digital alumni identity card is issued by
+                                CCINTAKE 97 Central Administration. The embedded
+                                QR code enables authorized event gate staff to
+                                verify identity and event access without
+                                exposing private contact data.
                             </p>
                         </div>
                     </div>

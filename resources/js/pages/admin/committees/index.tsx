@@ -43,12 +43,20 @@ const selectItemClass =
 
 const labelClass = 'mb-1.5 block text-[12.5px] font-semibold text-[#071437]';
 
-export default function CommitteesIndex({ committees, approvedMembers }: CommitteesIndexProps) {
+export default function CommitteesIndex({
+    committees,
+    approvedMembers,
+}: CommitteesIndexProps) {
     const [search, setSearch] = useState('');
-    const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'past'>('all');
+    const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'past'>(
+        'all',
+    );
     const [createOpen, setCreateOpen] = useState(false);
     const [assignOpen, setAssignOpen] = useState<number | null>(null);
-    const [removeTarget, setRemoveTarget] = useState<{ id: number; name: string } | null>(null);
+    const [removeTarget, setRemoveTarget] = useState<{
+        id: number;
+        name: string;
+    } | null>(null);
 
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
@@ -60,13 +68,16 @@ export default function CommitteesIndex({ committees, approvedMembers }: Committ
     const [roleType, setRoleType] = useState('member');
 
     const filteredCommittees = committees.filter((c) => {
-        const matchesStatus = statusFilter === 'all' || c.status === statusFilter;
+        const matchesStatus =
+            statusFilter === 'all' || c.status === statusFilter;
         const q = search.trim().toLowerCase();
         const matchesSearch =
             !q ||
             c.name.toLowerCase().includes(q) ||
             (c.description || '').toLowerCase().includes(q) ||
-            (c.members || []).some((m) => (m.member?.user?.name || '').toLowerCase().includes(q));
+            (c.members || []).some((m) =>
+                (m.member?.user?.name || '').toLowerCase().includes(q),
+            );
         return matchesStatus && matchesSearch;
     });
 
@@ -74,7 +85,10 @@ export default function CommitteesIndex({ committees, approvedMembers }: Committ
         if (!val) return null;
         const d = new Date(val);
         if (Number.isNaN(d.getTime())) return val;
-        return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+        return d.toLocaleDateString('en-US', {
+            month: 'short',
+            year: 'numeric',
+        });
     };
 
     const handleCreate = (e: React.FormEvent) => {
@@ -143,7 +157,9 @@ export default function CommitteesIndex({ committees, approvedMembers }: Committ
                             Leadership & Executive Committees
                         </h1>
                         <p className="mt-1 text-[13px] text-[#78829D]">
-                            Manage the association governance structure, executive committees, terms, and leadership appointments.
+                            Manage the association governance structure,
+                            executive committees, terms, and leadership
+                            appointments.
                         </p>
                     </div>
                     <Button
@@ -195,87 +211,118 @@ export default function CommitteesIndex({ committees, approvedMembers }: Committ
                         </div>
                     ) : (
                         filteredCommittees.map((comm) => (
-                        <div
-                            key={comm.id}
-                            className="overflow-hidden rounded-xl border border-[#F1F1F4] bg-white shadow-[0_3px_4px_0_rgba(0,0,0,0.03)]"
-                        >
-                            <div className="flex flex-col gap-3 border-b border-[#F1F1F4] bg-[#FCFCFC] px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-                                <div className="space-y-1">
-                                    <div className="flex flex-wrap items-center gap-2.5">
-                                        <span className="flex size-8 items-center justify-center rounded-lg bg-[#F1F6FF] text-[#1B84FF]">
-                                            <Award className="size-4" />
-                                        </span>
-                                        <h2 className="text-[15px] font-bold text-[#071437]">
-                                            {comm.name}
-                                        </h2>
-                                        <span
-                                            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-[10.5px] font-semibold uppercase ${
-                                                comm.status === 'active'
-                                                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                                                    : 'border-[#DBDFE9] bg-[#F9F9F9] text-[#78829D]'
-                                            }`}
-                                        >
-                                            {comm.status}
-                                        </span>
-                                        {(comm.term_start || comm.term_end) && (
-                                            <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#78829D]">
-                                                <Calendar className="size-3.5" />
-                                                {formatTermDate(comm.term_start) || 'Start'} – {formatTermDate(comm.term_end) || 'Present'}
+                            <div
+                                key={comm.id}
+                                className="overflow-hidden rounded-xl border border-[#F1F1F4] bg-white shadow-[0_3px_4px_0_rgba(0,0,0,0.03)]"
+                            >
+                                <div className="flex flex-col gap-3 border-b border-[#F1F1F4] bg-[#FCFCFC] px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+                                    <div className="space-y-1">
+                                        <div className="flex flex-wrap items-center gap-2.5">
+                                            <span className="flex size-8 items-center justify-center rounded-lg bg-[#F1F6FF] text-[#1B84FF]">
+                                                <Award className="size-4" />
                                             </span>
-                                        )}
-                                        <span className="text-[11.5px] text-[#99A1B7]">
-                                            · {comm.members?.length ?? 0} {(comm.members?.length ?? 0) === 1 ? 'member' : 'members'}
-                                        </span>
-                                    </div>
-                                    <p className="line-clamp-1 text-[12.5px] text-[#78829D]">
-                                        {comm.description || 'No description provided.'}
-                                    </p>
-                                </div>
-                                <Button
-                                    variant="outline"
-                                    onClick={() => setAssignOpen(comm.id)}
-                                    className="h-9 shrink-0 cursor-pointer rounded-lg border-[#DBDFE9] bg-white px-3.5 text-[12.5px] font-semibold text-[#071437] hover:border-[#1B84FF] hover:bg-[#F1F6FF] hover:text-[#1B84FF]"
-                                >
-                                    <UserPlus className="mr-1.5 size-3.5" /> Assign Member
-                                </Button>
-                            </div>
-                            <div className="p-6">
-                                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-3">
-                                    {comm.members?.length === 0 ? (
-                                        <div className="col-span-full py-6 text-center text-[13px] text-[#99A1B7]">
-                                            No leadership appointments assigned to this committee yet.
-                                        </div>
-                                    ) : (
-                                        comm.members?.map((m) => (
-                                            <div
-                                                key={m.id}
-                                                className="flex items-center justify-between rounded-xl border border-[#F1F1F4] bg-[#FCFCFC] p-3.5 transition-colors hover:border-[#DBDFE9]"
+                                            <h2 className="text-[15px] font-bold text-[#071437]">
+                                                {comm.name}
+                                            </h2>
+                                            <span
+                                                className={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono text-[10.5px] font-semibold uppercase ${
+                                                    comm.status === 'active'
+                                                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                                        : 'border-[#DBDFE9] bg-[#F9F9F9] text-[#78829D]'
+                                                }`}
                                             >
-                                                <div className="space-y-0.5">
-                                                    <div className="text-[13px] font-bold text-[#071437]">
-                                                        {m.member?.user?.name}
-                                                    </div>
-                                                    <div className="text-[12px] font-semibold text-[#1B84FF]">
-                                                        {m.position_title}
-                                                    </div>
-                                                    <div className="text-[11px] text-[#78829D]">
-                                                        {m.member?.college?.short_name || m.member?.college?.name || '—'}
-                                                    </div>
-                                                </div>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setRemoveTarget({ id: m.id, name: m.member?.user?.name || 'this member' })}
-                                                    className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-[#99A1B7] transition-colors hover:bg-rose-50 hover:text-rose-600"
-                                                    title="Remove member"
-                                                >
-                                                    <Trash2 className="size-4" />
-                                                </button>
+                                                {comm.status}
+                                            </span>
+                                            {(comm.term_start ||
+                                                comm.term_end) && (
+                                                <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#78829D]">
+                                                    <Calendar className="size-3.5" />
+                                                    {formatTermDate(
+                                                        comm.term_start,
+                                                    ) || 'Start'}{' '}
+                                                    –{' '}
+                                                    {formatTermDate(
+                                                        comm.term_end,
+                                                    ) || 'Present'}
+                                                </span>
+                                            )}
+                                            <span className="text-[11.5px] text-[#99A1B7]">
+                                                · {comm.members?.length ?? 0}{' '}
+                                                {(comm.members?.length ?? 0) ===
+                                                1
+                                                    ? 'member'
+                                                    : 'members'}
+                                            </span>
+                                        </div>
+                                        <p className="line-clamp-1 text-[12.5px] text-[#78829D]">
+                                            {comm.description ||
+                                                'No description provided.'}
+                                        </p>
+                                    </div>
+                                    <Button
+                                        variant="outline"
+                                        onClick={() => setAssignOpen(comm.id)}
+                                        className="h-9 shrink-0 cursor-pointer rounded-lg border-[#DBDFE9] bg-white px-3.5 text-[12.5px] font-semibold text-[#071437] hover:border-[#1B84FF] hover:bg-[#F1F6FF] hover:text-[#1B84FF]"
+                                    >
+                                        <UserPlus className="mr-1.5 size-3.5" />{' '}
+                                        Assign Member
+                                    </Button>
+                                </div>
+                                <div className="p-6">
+                                    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 md:grid-cols-3">
+                                        {comm.members?.length === 0 ? (
+                                            <div className="col-span-full py-6 text-center text-[13px] text-[#99A1B7]">
+                                                No leadership appointments
+                                                assigned to this committee yet.
                                             </div>
-                                        ))
-                                    )}
+                                        ) : (
+                                            comm.members?.map((m) => (
+                                                <div
+                                                    key={m.id}
+                                                    className="flex items-center justify-between rounded-xl border border-[#F1F1F4] bg-[#FCFCFC] p-3.5 transition-colors hover:border-[#DBDFE9]"
+                                                >
+                                                    <div className="space-y-0.5">
+                                                        <div className="text-[13px] font-bold text-[#071437]">
+                                                            {
+                                                                m.member?.user
+                                                                    ?.name
+                                                            }
+                                                        </div>
+                                                        <div className="text-[12px] font-semibold text-[#1B84FF]">
+                                                            {m.position_title}
+                                                        </div>
+                                                        <div className="text-[11px] text-[#78829D]">
+                                                            {m.member?.college
+                                                                ?.short_name ||
+                                                                m.member
+                                                                    ?.college
+                                                                    ?.name ||
+                                                                '—'}
+                                                        </div>
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setRemoveTarget({
+                                                                id: m.id,
+                                                                name:
+                                                                    m.member
+                                                                        ?.user
+                                                                        ?.name ||
+                                                                    'this member',
+                                                            })
+                                                        }
+                                                        className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-[#99A1B7] transition-colors hover:bg-rose-50 hover:text-rose-600"
+                                                        title="Remove member"
+                                                    >
+                                                        <Trash2 className="size-4" />
+                                                    </button>
+                                                </div>
+                                            ))
+                                        )}
+                                    </div>
                                 </div>
                             </div>
-                        </div>
                         ))
                     )}
                 </div>
@@ -289,9 +336,14 @@ export default function CommitteesIndex({ committees, approvedMembers }: Committ
                             Create New Committee
                         </DialogTitle>
                     </DialogHeader>
-                    <form onSubmit={handleCreate} className="space-y-4 px-6 py-5">
+                    <form
+                        onSubmit={handleCreate}
+                        className="space-y-4 px-6 py-5"
+                    >
                         <div>
-                            <label className={labelClass}>Committee Name *</label>
+                            <label className={labelClass}>
+                                Committee Name *
+                            </label>
                             <input
                                 required
                                 className={fieldClass}
@@ -301,7 +353,9 @@ export default function CommitteesIndex({ committees, approvedMembers }: Committ
                             />
                         </div>
                         <div>
-                            <label className={labelClass}>Responsibilities / Scope</label>
+                            <label className={labelClass}>
+                                Responsibilities / Scope
+                            </label>
                             <textarea
                                 rows={3}
                                 className={textareaClass}
@@ -312,7 +366,9 @@ export default function CommitteesIndex({ committees, approvedMembers }: Committ
                         </div>
                         <div className="grid grid-cols-2 gap-3">
                             <div>
-                                <label className={labelClass}>Term Start Date</label>
+                                <label className={labelClass}>
+                                    Term Start Date
+                                </label>
                                 <DatePicker
                                     value={termStart}
                                     onChange={setTermStart}
@@ -320,7 +376,9 @@ export default function CommitteesIndex({ committees, approvedMembers }: Committ
                                 />
                             </div>
                             <div>
-                                <label className={labelClass}>Term End Date</label>
+                                <label className={labelClass}>
+                                    Term End Date
+                                </label>
                                 <DatePicker
                                     value={termEnd}
                                     onChange={setTermEnd}
@@ -349,66 +407,113 @@ export default function CommitteesIndex({ committees, approvedMembers }: Committ
             </Dialog>
 
             {/* Assign Member Dialog */}
-            <Dialog open={!!assignOpen} onOpenChange={(open) => !open && setAssignOpen(null)}>
+            <Dialog
+                open={!!assignOpen}
+                onOpenChange={(open) => !open && setAssignOpen(null)}
+            >
                 <DialogContent className="rounded-2xl border-[#F1F1F4] !bg-white p-0 !text-[#071437] shadow-[0_20px_50px_-12px_rgba(7,20,55,0.18)] sm:max-w-lg">
                     <DialogHeader className="border-b border-[#F1F1F4] px-6 py-5">
                         <DialogTitle className="text-[16px] font-bold text-[#071437]">
                             Assign Alumnus to Committee
                         </DialogTitle>
                     </DialogHeader>
-                    <form onSubmit={handleAssign} className="space-y-4 px-6 py-5">
+                    <form
+                        onSubmit={handleAssign}
+                        className="space-y-4 px-6 py-5"
+                    >
                         <div>
-                            <label className={labelClass}>Select Member *</label>
-                            <Select value={selectedMemberId} onValueChange={setSelectedMemberId}>
+                            <label className={labelClass}>
+                                Select Member *
+                            </label>
+                            <Select
+                                value={selectedMemberId}
+                                onValueChange={setSelectedMemberId}
+                            >
                                 <SelectTrigger className={selectTriggerClass}>
                                     <SelectValue placeholder="Choose an approved member..." />
                                 </SelectTrigger>
                                 <SelectContent className={selectMenuClass}>
                                     {approvedMembers.map((m) => (
-                                        <SelectItem key={m.id} value={String(m.id)} className={selectItemClass}>
-                                            {m.user?.name} ({m.college?.short_name || m.college?.name} -{' '}
-                                            {m.member_code || 'ID Pending'})
+                                        <SelectItem
+                                            key={m.id}
+                                            value={String(m.id)}
+                                            className={selectItemClass}
+                                        >
+                                            {m.user?.name} (
+                                            {m.college?.short_name ||
+                                                m.college?.name}{' '}
+                                            - {m.member_code || 'ID Pending'})
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
                         </div>
                         <div>
-                            <label className={labelClass}>Official Position Title *</label>
+                            <label className={labelClass}>
+                                Official Position Title *
+                            </label>
                             <input
                                 required
                                 className={fieldClass}
                                 placeholder="e.g. Vice President, Joint Secretary, General Member"
                                 value={positionTitle}
-                                onChange={(e) => setPositionTitle(e.target.value)}
+                                onChange={(e) =>
+                                    setPositionTitle(e.target.value)
+                                }
                             />
                         </div>
                         <div>
-                            <label className={labelClass}>Position Hierarchy Role</label>
-                            <Select value={roleType} onValueChange={setRoleType}>
+                            <label className={labelClass}>
+                                Position Hierarchy Role
+                            </label>
+                            <Select
+                                value={roleType}
+                                onValueChange={setRoleType}
+                            >
                                 <SelectTrigger className={selectTriggerClass}>
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent className={selectMenuClass}>
-                                    <SelectItem value="president" className={selectItemClass}>
+                                    <SelectItem
+                                        value="president"
+                                        className={selectItemClass}
+                                    >
                                         President
                                     </SelectItem>
-                                    <SelectItem value="vice_president" className={selectItemClass}>
+                                    <SelectItem
+                                        value="vice_president"
+                                        className={selectItemClass}
+                                    >
                                         Vice President
                                     </SelectItem>
-                                    <SelectItem value="general_secretary" className={selectItemClass}>
+                                    <SelectItem
+                                        value="general_secretary"
+                                        className={selectItemClass}
+                                    >
                                         General Secretary
                                     </SelectItem>
-                                    <SelectItem value="joint_secretary" className={selectItemClass}>
+                                    <SelectItem
+                                        value="joint_secretary"
+                                        className={selectItemClass}
+                                    >
                                         Joint Secretary
                                     </SelectItem>
-                                    <SelectItem value="treasurer" className={selectItemClass}>
+                                    <SelectItem
+                                        value="treasurer"
+                                        className={selectItemClass}
+                                    >
                                         Treasurer
                                     </SelectItem>
-                                    <SelectItem value="member" className={selectItemClass}>
+                                    <SelectItem
+                                        value="member"
+                                        className={selectItemClass}
+                                    >
                                         Executive Member
                                     </SelectItem>
-                                    <SelectItem value="advisor" className={selectItemClass}>
+                                    <SelectItem
+                                        value="advisor"
+                                        className={selectItemClass}
+                                    >
                                         Advisory Board
                                     </SelectItem>
                                 </SelectContent>
@@ -435,14 +540,21 @@ export default function CommitteesIndex({ committees, approvedMembers }: Committ
                 </DialogContent>
             </Dialog>
             {/* Confirm Remove Member Dialog */}
-            <Dialog open={!!removeTarget} onOpenChange={(open) => !open && setRemoveTarget(null)}>
+            <Dialog
+                open={!!removeTarget}
+                onOpenChange={(open) => !open && setRemoveTarget(null)}
+            >
                 <DialogContent className="rounded-2xl border-[#F1F1F4] !bg-white p-0 !text-[#071437] shadow-[0_20px_50px_-12px_rgba(7,20,55,0.18)] sm:max-w-md">
                     <DialogHeader className="border-b border-[#F1F1F4] px-6 py-5">
                         <DialogTitle className="text-[16px] font-bold text-[#071437]">
                             Remove Committee Member
                         </DialogTitle>
                         <DialogDescription className="mt-1 text-[12.5px] text-[#78829D]">
-                            Are you sure you want to remove <strong className="text-[#071437]">{removeTarget?.name}</strong> from this committee?
+                            Are you sure you want to remove{' '}
+                            <strong className="text-[#071437]">
+                                {removeTarget?.name}
+                            </strong>{' '}
+                            from this committee?
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter className="px-6 py-4">

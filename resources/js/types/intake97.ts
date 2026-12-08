@@ -93,7 +93,13 @@ export interface Member {
     intake_year: number;
     house_name?: string;
     house_color?: string;
-    membership_status: 'pending' | 'under_review' | 'approved' | 'rejected' | 'suspended' | 'archived';
+    membership_status:
+        | 'pending'
+        | 'under_review'
+        | 'approved'
+        | 'rejected'
+        | 'suspended'
+        | 'archived';
     verification_status: 'unverified' | 'pending' | 'verified' | 'rejected';
     approved_at?: string;
     verified_at?: string;
@@ -104,6 +110,8 @@ export interface Member {
     privacy_settings?: MemberPrivacySetting[];
     applications?: MembershipApplication[];
     verifications?: MembershipVerification[];
+    businesses?: Business[];
+    mentorship_profile?: MentorshipProfile;
 }
 
 export interface MembershipVerification {
@@ -111,7 +119,11 @@ export interface MembershipVerification {
     member_id: number;
     verified_by?: number;
     verifiedBy?: { id: number; name: string };
-    method: 'college_records' | 'alumni_reference' | 'documents' | 'committee_approval';
+    method:
+        | 'college_records'
+        | 'alumni_reference'
+        | 'documents'
+        | 'committee_approval';
     result: string;
     evidence_note?: string;
     verified_at: string;
@@ -151,7 +163,12 @@ export interface MembershipApplication {
     reference_name?: string;
     reference_phone?: string;
     proof_documents?: string[];
-    status: 'submitted' | 'under_review' | 'info_required' | 'approved' | 'rejected';
+    status:
+        | 'submitted'
+        | 'under_review'
+        | 'info_required'
+        | 'approved'
+        | 'rejected';
     submitted_at: string;
     decided_at?: string;
     decision_note?: string;
@@ -211,12 +228,24 @@ export interface EventRegistration {
     event?: Event;
     member_id: number;
     member?: Member;
-    status: 'registered' | 'pending_approval' | 'confirmed' | 'waitlisted' | 'cancelled' | 'attended' | 'no_show';
+    status:
+        | 'registered'
+        | 'pending_approval'
+        | 'confirmed'
+        | 'waitlisted'
+        | 'cancelled'
+        | 'attended'
+        | 'no_show';
     guest_count: number;
     special_requirements?: string;
     qr_token: string;
     checked_in_at?: string;
-    guests?: { id: number; name: string; relationship: string; age_group: string }[];
+    guests?: {
+        id: number;
+        name: string;
+        relationship: string;
+        age_group: string;
+    }[];
     created_at: string;
 }
 
@@ -238,8 +267,16 @@ export interface Article {
     cover_image_path?: string;
     author_id: number;
     author?: { id: number; name: string };
-    status: 'draft' | 'pending_review' | 'approved' | 'scheduled' | 'published' | 'archived';
+    status:
+        | 'draft'
+        | 'pending_review'
+        | 'approved'
+        | 'scheduled'
+        | 'published'
+        | 'archived';
     published_at?: string;
+    seo_title?: string;
+    seo_description?: string;
     created_at: string;
 }
 
@@ -301,7 +338,12 @@ export interface Initiative {
     id: number;
     title: string;
     slug: string;
-    category: 'scholarship' | 'welfare' | 'medical' | 'emergency' | 'mentorship';
+    category:
+        | 'scholarship'
+        | 'welfare'
+        | 'medical'
+        | 'emergency'
+        | 'mentorship';
     description?: string;
     coordinator_member_id?: number;
     coordinator?: Member;

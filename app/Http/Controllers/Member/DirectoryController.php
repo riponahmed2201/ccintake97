@@ -28,12 +28,12 @@ class DirectoryController extends Controller
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
                 $q->whereHas('user', fn ($uq) => $uq->where('name', 'like', "%{$search}%"))
-                  ->orWhere('member_code', 'like', "%{$search}%")
-                  ->orWhereHas('profile', function ($pq) use ($search) {
-                      $pq->where('designation', 'like', "%{$search}%")
-                         ->orWhere('organization', 'like', "%{$search}%")
-                         ->orWhere('city', 'like', "%{$search}%");
-                  });
+                    ->orWhere('member_code', 'like', "%{$search}%")
+                    ->orWhereHas('profile', function ($pq) use ($search) {
+                        $pq->where('designation', 'like', "%{$search}%")
+                            ->orWhere('organization', 'like', "%{$search}%")
+                            ->orWhere('city', 'like', "%{$search}%");
+                    });
             });
         }
 
@@ -52,21 +52,18 @@ class DirectoryController extends Controller
         $members = $query->paginate(12)->withQueryString();
 
         // Get connected member IDs for the viewer
-        $connectedMemberIds = [];
-        if ($viewer) {
-            $connectedMemberIds = MemberConnection::where(function ($q) use ($viewer) {
-                $q->where('requester_id', $viewer->id)->orWhere('addressee_id', $viewer->id);
-            })->where('status', 'accepted')
-              ->get()
-              ->map(fn ($c) => $c->requester_id === $viewer->id ? $c->addressee_id : $c->requester_id)
-              ->toArray();
-        }
+        $connectedMemberIds = MemberConnection::where(function ($q) use ($viewer) {
+            $q->where('requester_id', $viewer->id)->orWhere('addressee_id', $viewer->id);
+        })->where('status', 'accepted')
+            ->get()
+            ->map(fn ($c) => $c->requester_id === $viewer->id ? $c->addressee_id : $c->requester_id)
+            ->toArray();
 
         // Apply privacy masking to each member
         $members->getCollection()->transform(function ($m) use ($viewer, $connectedMemberIds) {
             $isConnected = in_array($m->id, $connectedMemberIds);
             $this->applyPrivacy($m, $viewer, $isConnected);
-            $m->is_connected = $isConnected;
+            $m->setAttribute('is_connected', $isConnected);
 
             return $m;
         });
@@ -97,17 +94,15 @@ class DirectoryController extends Controller
 
         $isConnected = false;
         $connectionStatus = null;
-        if ($viewer) {
-            $conn = MemberConnection::where(function ($q) use ($viewer, $member) {
-                $q->where('requester_id', $viewer->id)->where('addressee_id', $member->id);
-            })->orWhere(function ($q) use ($viewer, $member) {
-                $q->where('requester_id', $member->id)->where('addressee_id', $viewer->id);
-            })->first();
+        $conn = MemberConnection::where(function ($q) use ($viewer, $member) {
+            $q->where('requester_id', $viewer->id)->where('addressee_id', $member->id);
+        })->orWhere(function ($q) use ($viewer, $member) {
+            $q->where('requester_id', $member->id)->where('addressee_id', $viewer->id);
+        })->first();
 
-            if ($conn) {
-                $connectionStatus = $conn->status;
-                $isConnected = $conn->status === 'accepted';
-            }
+        if ($conn) {
+            $connectionStatus = $conn->status;
+            $isConnected = $conn->status === 'accepted';
         }
 
         $this->applyPrivacy($member, $viewer, $isConnected);

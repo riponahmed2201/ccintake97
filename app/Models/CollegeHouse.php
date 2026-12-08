@@ -9,6 +9,7 @@ class CollegeHouse extends Model
 {
     protected $fillable = ['college_id', 'name', 'color', 'display_order'];
 
+    /** @return BelongsTo<College, $this> */
     public function college(): BelongsTo
     {
         return $this->belongsTo(College::class);

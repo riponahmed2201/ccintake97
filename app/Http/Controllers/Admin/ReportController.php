@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\College;
 use App\Models\Event;
 use App\Models\Member;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -45,11 +44,14 @@ class ReportController extends Controller
     {
         $headers = [
             'Content-Type' => 'text/csv',
-            'Content-Disposition' => "attachment; filename=\"intake97_report_{$type}_" . date('Y-m-d') . '.csv"',
+            'Content-Disposition' => "attachment; filename=\"intake97_report_{$type}_".date('Y-m-d').'.csv"',
         ];
 
         return response()->stream(function () use ($type) {
             $handle = fopen('php://output', 'w');
+            if ($handle === false) {
+                throw new \RuntimeException('Unable to open the output stream.');
+            }
 
             if ($type === 'colleges') {
                 fputcsv($handle, ['College Name', 'Short Name', 'Established', 'Participating', 'Registered Members']);

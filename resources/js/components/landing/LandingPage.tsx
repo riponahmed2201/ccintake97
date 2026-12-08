@@ -16,20 +16,12 @@ import { LandingNews } from '@/components/landing/LandingNews';
 import { LandingFooter } from '@/components/landing/LandingFooter';
 import { SignupDialogProvider } from '@/contexts/signup-dialog-context';
 
-const DEFAULT_METRICS = {
-    total_members: 500,
-    verified_members: 0,
-    total_colleges: 10,
-    intake_year: 1997,
-};
-
 export function LandingPage({
-    colleges = [],
-    events = [],
-    articles = [],
-    committee,
+    colleges,
+    events,
+    articles,
     businesses = [],
-    metrics = DEFAULT_METRICS,
+    metrics,
     cms,
 }: WelcomeProps) {
     const landing = useLandingPage(colleges);
@@ -37,52 +29,52 @@ export function LandingPage({
 
     return (
         <SignupDialogProvider>
-        <div className="min-h-screen bg-white font-sans text-brand-navy antialiased selection:bg-brand-gold selection:text-white">
-            <a
-                href="#main-content"
-                className="sr-only focus:not-sr-only focus:absolute focus:z-[100] focus:m-4 focus:rounded-full focus:bg-brand-navy focus:px-4 focus:py-2 focus:text-brand-cream-text"
-            >
-                Skip to main content
-            </a>
-            <SiteHeader
-                variant="solid"
-                surface="white"
-                activeNav={activeNav}
-                scrolled={landing.scrolled}
-                mobileMenuOpen={landing.mobileMenuOpen}
-                onMobileMenuOpenChange={landing.setMobileMenuOpen}
-            />
-            <main id="main-content">
-                <LandingHero
-                    metrics={metrics}
-                    mergedColleges={landing.mergedColleges}
-                    heroSlide={landing.heroSlide}
-                    setHeroSlide={landing.setHeroSlide}
-                    heroPaused={landing.heroPaused}
-                    setHeroPaused={landing.setHeroPaused}
-                    cmsSlides={cms?.heroSlides}
-                    heroConfig={cms?.heroConfig}
+            <div className="min-h-screen bg-white font-sans text-brand-navy antialiased selection:bg-brand-gold selection:text-white">
+                <a
+                    href="#main-content"
+                    className="sr-only focus:not-sr-only focus:absolute focus:z-[100] focus:m-4 focus:rounded-full focus:bg-brand-navy focus:px-4 focus:py-2 focus:text-brand-cream-text"
+                >
+                    Skip to main content
+                </a>
+                <SiteHeader
+                    variant="solid"
+                    surface="white"
+                    activeNav={activeNav}
+                    scrolled={landing.scrolled}
+                    mobileMenuOpen={landing.mobileMenuOpen}
+                    onMobileMenuOpenChange={landing.setMobileMenuOpen}
                 />
-                <LandingAbout />
-                <LandingColleges
-                    selectedRegion={landing.selectedRegion}
-                    setSelectedRegion={landing.setSelectedRegion}
-                    activeCollege={landing.activeCollege}
-                    filteredColleges={landing.filteredColleges}
-                    featureRef={landing.featureRef}
-                    selectCollege={landing.selectCollege}
-                    stepCollege={landing.stepCollege}
-                />
-                <LandingTimeline milestones={cms?.milestones} />
-                <LandingCampusLife galleryItems={cms?.galleryItems} />
-                <LandingSectors />
-                <LandingEvents events={events} />
-                {/* <LandingCommittee committee={committee} mergedColleges={landing.mergedColleges} /> */}
-                <LandingWelfare />
-                <LandingNews articles={articles} businesses={businesses} />
-            </main>
-            <LandingFooter />
-        </div>
+                <main id="main-content">
+                    <LandingHero
+                        metrics={metrics}
+                        mergedColleges={landing.mergedColleges}
+                        heroSlide={landing.heroSlide}
+                        setHeroSlide={landing.setHeroSlide}
+                        heroPaused={landing.heroPaused}
+                        setHeroPaused={landing.setHeroPaused}
+                        cmsSlides={cms?.heroSlides}
+                        heroConfig={cms?.heroConfig}
+                    />
+                    <LandingAbout />
+                    <LandingColleges
+                        selectedRegion={landing.selectedRegion}
+                        setSelectedRegion={landing.setSelectedRegion}
+                        activeCollege={landing.activeCollege}
+                        filteredColleges={landing.filteredColleges}
+                        featureRef={landing.featureRef}
+                        selectCollege={landing.selectCollege}
+                        stepCollege={landing.stepCollege}
+                    />
+                    <LandingTimeline milestones={cms?.milestones} />
+                    <LandingCampusLife galleryItems={cms?.galleryItems} />
+                    <LandingSectors />
+                    <LandingEvents events={events} />
+                    {/* <LandingCommittee committee={committee} mergedColleges={landing.mergedColleges} /> */}
+                    <LandingWelfare />
+                    <LandingNews articles={articles} businesses={businesses} />
+                </main>
+                <LandingFooter />
+            </div>
         </SignupDialogProvider>
     );
 }

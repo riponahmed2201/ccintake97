@@ -45,7 +45,7 @@ class TicketController extends Controller
             'priority' => 'required|in:low,medium,high,urgent',
         ]);
 
-        $ticketNo = 'TCK97-' . str_pad((string) (SupportTicket::count() + 1), 4, '0', STR_PAD_LEFT);
+        $ticketNo = 'TCK97-'.str_pad((string) (SupportTicket::count() + 1), 4, '0', STR_PAD_LEFT);
 
         DB::transaction(function () use ($request, $validated, $ticketNo) {
             $ticket = SupportTicket::create([

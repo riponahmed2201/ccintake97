@@ -2,14 +2,11 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AuditLog extends Model
 {
-    use HasFactory;
-
     public $timestamps = false;
 
     protected $fillable = [
@@ -30,15 +27,20 @@ class AuditLog extends Model
         'created_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @param  array<string, mixed>|null  $previousState
+     * @param  array<string, mixed>|null  $newState
+     */
     public static function log(
         string $action,
         string $module,
-        ?int $recordId = null,
+        int|string|null $recordId = null,
         ?array $previousState = null,
         ?array $newState = null,
         ?int $userId = null

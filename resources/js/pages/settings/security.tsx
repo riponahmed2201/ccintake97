@@ -29,7 +29,9 @@ const fieldClass =
 export default function Security(props: Props) {
     const { auth } = usePage<PageProps>().props;
     const roles = auth?.user?.roles ?? [];
-    const isAdminUser = roles.some((r) => !['regular_member', 'verified_member'].includes(r));
+    const isAdminUser = roles.some(
+        (r) => !['regular_member', 'verified_member'].includes(r),
+    );
 
     const passwordInput = useRef<HTMLInputElement>(null);
     const currentPasswordInput = useRef<HTMLInputElement>(null);
@@ -45,7 +47,8 @@ export default function Security(props: Props) {
                             Password &amp; Security
                         </h1>
                         <p className="mt-1 text-[13px] text-[#78829D]">
-                            Manage your account password, two-factor authentication, and passkeys.
+                            Manage your account password, two-factor
+                            authentication, and passkeys.
                         </p>
                     </div>
                     <Link
@@ -68,7 +71,8 @@ export default function Security(props: Props) {
                                     Update Password
                                 </h2>
                                 <p className="text-[12px] text-[#78829D]">
-                                    Use a strong, unique password to keep your account secure.
+                                    Use a strong, unique password to keep your
+                                    account secure.
                                 </p>
                             </div>
                         </div>
@@ -98,7 +102,10 @@ export default function Security(props: Props) {
                             {({ errors, processing, recentlySuccessful }) => (
                                 <>
                                     <div>
-                                        <label htmlFor="current_password" className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
+                                        <label
+                                            htmlFor="current_password"
+                                            className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]"
+                                        >
                                             Current Password
                                         </label>
                                         <PasswordInput
@@ -109,11 +116,17 @@ export default function Security(props: Props) {
                                             autoComplete="current-password"
                                             placeholder="Current password"
                                         />
-                                        <InputError className="mt-1.5" message={errors.current_password} />
+                                        <InputError
+                                            className="mt-1.5"
+                                            message={errors.current_password}
+                                        />
                                     </div>
 
                                     <div>
-                                        <label htmlFor="password" className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
+                                        <label
+                                            htmlFor="password"
+                                            className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]"
+                                        >
                                             New Password
                                         </label>
                                         <PasswordInput
@@ -125,11 +138,17 @@ export default function Security(props: Props) {
                                             placeholder="New password"
                                             passwordrules={props.passwordRules}
                                         />
-                                        <InputError className="mt-1.5" message={errors.password} />
+                                        <InputError
+                                            className="mt-1.5"
+                                            message={errors.password}
+                                        />
                                     </div>
 
                                     <div>
-                                        <label htmlFor="password_confirmation" className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
+                                        <label
+                                            htmlFor="password_confirmation"
+                                            className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]"
+                                        >
                                             Confirm Password
                                         </label>
                                         <PasswordInput
@@ -140,7 +159,12 @@ export default function Security(props: Props) {
                                             placeholder="Confirm password"
                                             passwordrules={props.passwordRules}
                                         />
-                                        <InputError className="mt-1.5" message={errors.password_confirmation} />
+                                        <InputError
+                                            className="mt-1.5"
+                                            message={
+                                                errors.password_confirmation
+                                            }
+                                        />
                                     </div>
 
                                     <div className="flex items-center gap-3 border-t border-[#F1F1F4] pt-4">
@@ -150,7 +174,9 @@ export default function Security(props: Props) {
                                             className="h-9 cursor-pointer rounded-lg bg-[#1B84FF] px-4 text-[13px] font-semibold text-white hover:bg-[#1B84FF]/90"
                                         >
                                             <Save className="mr-1.5 size-4" />
-                                            {processing ? 'Updating...' : 'Update Password'}
+                                            {processing
+                                                ? 'Updating...'
+                                                : 'Update Password'}
                                         </Button>
                                         {recentlySuccessful && (
                                             <span className="text-[12.5px] font-medium text-emerald-600">
@@ -175,8 +201,12 @@ export default function Security(props: Props) {
                             </div>
                             <div className="space-y-6">
                                 <ManageTwoFactor
-                                    canManageTwoFactor={props.canManageTwoFactor}
-                                    requiresConfirmation={props.requiresConfirmation}
+                                    canManageTwoFactor={
+                                        props.canManageTwoFactor
+                                    }
+                                    requiresConfirmation={
+                                        props.requiresConfirmation
+                                    }
                                     twoFactorEnabled={props.twoFactorEnabled}
                                 />
                                 <ManagePasskeys
@@ -193,7 +223,10 @@ export default function Security(props: Props) {
 
     if (isAdminUser) {
         return (
-            <AdminLayout title="Password & Security" breadcrumbs={[{ title: 'Password & Security' }]}>
+            <AdminLayout
+                title="Password & Security"
+                breadcrumbs={[{ title: 'Password & Security' }]}
+            >
                 {content}
             </AdminLayout>
         );

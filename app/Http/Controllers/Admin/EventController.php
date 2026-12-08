@@ -85,7 +85,7 @@ class EventController extends Controller
             'visibility' => 'required|in:public,members,verified_members',
         ]);
 
-        $validated['slug'] = Str::slug($validated['title']) . '-' . Str::random(5);
+        $validated['slug'] = Str::slug($validated['title']).'-'.Str::random(5);
         $validated['created_by'] = auth()->id();
         $validated['status'] = 'draft';
 
@@ -182,6 +182,7 @@ class EventController extends Controller
             if ($request->wantsJson()) {
                 return response()->json(['success' => false, 'message' => 'Invalid ticket / QR code.'], 404);
             }
+
             return back()->with('error', 'Invalid ticket / QR code.');
         }
 
@@ -190,6 +191,7 @@ class EventController extends Controller
             if ($request->wantsJson()) {
                 return response()->json(['success' => false, 'message' => $msg, 'registration' => $reg], 400);
             }
+
             return back()->with('error', $msg);
         }
 
@@ -205,6 +207,7 @@ class EventController extends Controller
         if ($request->wantsJson()) {
             return response()->json(['success' => true, 'message' => $successMsg, 'registration' => $reg]);
         }
+
         return back()->with('success', $successMsg);
     }
 }

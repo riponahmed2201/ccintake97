@@ -41,11 +41,17 @@ export default function MemberMentorshipIndex({
     requestsReceived,
     requestsSent,
 }: MentorshipIndexProps) {
-    const [isAvailable, setIsAvailable] = useState(myMentorProfile?.is_available || false);
-    const [expertise, setExpertise] = useState(myMentorProfile?.expertise_areas || '');
-    const [preferredTopics, setPreferredTopics] = useState(myMentorProfile?.preferred_topics || '');
+    const [isAvailable, setIsAvailable] = useState(
+        myMentorProfile?.is_available || false,
+    );
+    const [expertise, setExpertise] = useState(
+        myMentorProfile?.expertise_areas || '',
+    );
+    const [preferredTopics, setPreferredTopics] = useState(
+        myMentorProfile?.preferred_topics || '',
+    );
 
-    const [selectedMentor, setSelectedMentor] = useState<any | null>(null);
+    const [selectedMentor, setSelectedMentor] = useState<any>(null);
     const [goals, setGoals] = useState('');
 
     const handleSaveMentorProfile = (e: React.FormEvent) => {
@@ -57,7 +63,7 @@ export default function MemberMentorshipIndex({
                 expertise_areas: expertise,
                 preferred_topics: preferredTopics,
             },
-            { preserveScroll: true }
+            { preserveScroll: true },
         );
     };
 
@@ -77,12 +83,16 @@ export default function MemberMentorshipIndex({
                     setSelectedMentor(null);
                     setGoals('');
                 },
-            }
+            },
         );
     };
 
     const handleRespond = (id: number, status: 'accepted' | 'declined') => {
-        router.put(`/member/mentorship/respond/${id}`, { status }, { preserveScroll: true });
+        router.put(
+            `/member/mentorship/respond/${id}`,
+            { status },
+            { preserveScroll: true },
+        );
     };
 
     return (
@@ -99,7 +109,8 @@ export default function MemberMentorshipIndex({
                         Alumni Mentorship &amp; Career Guidance
                     </h1>
                     <p className="mt-1 text-[13px] text-[#78829D]">
-                        Offer professional guidance to batchmates or seek mentorship in new industries and domains.
+                        Offer professional guidance to batchmates or seek
+                        mentorship in new industries and domains.
                     </p>
                 </div>
 
@@ -138,8 +149,10 @@ export default function MemberMentorshipIndex({
                                 <EmptyState message="No batchmates have listed mentor availability at the moment." />
                             ) : (
                                 mentors.map((m) => {
-                                    const avatarPath = m.member?.user?.avatar_path;
-                                    const name = m.member?.user?.name || 'Alumnus';
+                                    const avatarPath =
+                                        m.member?.user?.avatar_path;
+                                    const name =
+                                        m.member?.user?.name || 'Alumnus';
                                     return (
                                         <div
                                             key={m.id}
@@ -149,7 +162,11 @@ export default function MemberMentorshipIndex({
                                                 <div className="flex items-center gap-3.5">
                                                     <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#F1F6FF] text-[14px] font-semibold text-[#1B84FF] ring-1 ring-[#1B84FF]/15">
                                                         {avatarPath ? (
-                                                            <img src={`/storage/${avatarPath}`} alt={name} className="size-full object-cover" />
+                                                            <img
+                                                                src={`/storage/${avatarPath}`}
+                                                                alt={name}
+                                                                className="size-full object-cover"
+                                                            />
                                                         ) : (
                                                             name.charAt(0)
                                                         )}
@@ -159,26 +176,41 @@ export default function MemberMentorshipIndex({
                                                             {name}
                                                         </div>
                                                         <div className="truncate text-[12px] text-[#78829D]">
-                                                            {m.member?.college?.name || 'Intake 1997'}
+                                                            {m.member?.college
+                                                                ?.name ||
+                                                                'Intake 1997'}
                                                         </div>
                                                     </div>
                                                 </div>
 
                                                 <div className="space-y-1.5 border-t border-[#F1F1F4] pt-2.5 text-[12.5px]">
-                                                    {m.member?.profile?.designation && (
+                                                    {m.member?.profile
+                                                        ?.designation && (
                                                         <div className="font-semibold text-[#071437]">
-                                                            {m.member.profile.designation}
-                                                            {m.member.profile.organization ? ` at ${m.member.profile.organization}` : ''}
+                                                            {
+                                                                m.member.profile
+                                                                    .designation
+                                                            }
+                                                            {m.member.profile
+                                                                .organization
+                                                                ? ` at ${m.member.profile.organization}`
+                                                                : ''}
                                                         </div>
                                                     )}
                                                     {m.expertise_areas && (
                                                         <div className="text-[12px] text-[#4B5675]">
-                                                            <span className="font-semibold text-[#071437]">Expertise:</span> {m.expertise_areas}
+                                                            <span className="font-semibold text-[#071437]">
+                                                                Expertise:
+                                                            </span>{' '}
+                                                            {m.expertise_areas}
                                                         </div>
                                                     )}
                                                     {m.preferred_topics && (
                                                         <div className="text-[12px] text-[#78829D]">
-                                                            <span className="font-semibold text-[#4B5675]">Topics:</span> {m.preferred_topics}
+                                                            <span className="font-semibold text-[#4B5675]">
+                                                                Topics:
+                                                            </span>{' '}
+                                                            {m.preferred_topics}
                                                         </div>
                                                     )}
                                                 </div>
@@ -188,10 +220,13 @@ export default function MemberMentorshipIndex({
                                                 <Button
                                                     type="button"
                                                     size="sm"
-                                                    onClick={() => setSelectedMentor(m)}
+                                                    onClick={() =>
+                                                        setSelectedMentor(m)
+                                                    }
                                                     className="h-8.5 rounded-lg bg-[#1B84FF] px-3.5 text-[12px] font-semibold text-white hover:bg-[#006AE6]"
                                                 >
-                                                    <Send className="mr-1.5 size-3.5" /> Request Mentorship
+                                                    <Send className="mr-1.5 size-3.5" />{' '}
+                                                    Request Mentorship
                                                 </Button>
                                             </div>
                                         </div>
@@ -209,15 +244,23 @@ export default function MemberMentorshipIndex({
                                 Offer Mentorship to 1997 Batchmates
                             </div>
 
-                            <form onSubmit={handleSaveMentorProfile} className="mt-5 space-y-4">
+                            <form
+                                onSubmit={handleSaveMentorProfile}
+                                className="mt-5 space-y-4"
+                            >
                                 <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-[#F1F1F4] bg-[#FCFCFC] p-3.5 text-[13px] font-semibold text-[#071437]">
                                     <input
                                         type="checkbox"
                                         checked={isAvailable}
-                                        onChange={(e) => setIsAvailable(e.target.checked)}
+                                        onChange={(e) =>
+                                            setIsAvailable(e.target.checked)
+                                        }
                                         className="size-4 rounded border-[#DBDFE9] text-[#1B84FF] focus:ring-[#1B84FF]"
                                     />
-                                    <span>I am available to provide voluntary career / industry mentorship</span>
+                                    <span>
+                                        I am available to provide voluntary
+                                        career / industry mentorship
+                                    </span>
                                 </label>
 
                                 <div>
@@ -227,7 +270,9 @@ export default function MemberMentorshipIndex({
                                     <Input
                                         placeholder="e.g. Cloud Architecture, Corporate Finance, Clinical Surgery"
                                         value={expertise}
-                                        onChange={(e) => setExpertise(e.target.value)}
+                                        onChange={(e) =>
+                                            setExpertise(e.target.value)
+                                        }
                                         className={fieldClass}
                                     />
                                 </div>
@@ -241,7 +286,9 @@ export default function MemberMentorshipIndex({
                                         className={`${fieldClass} h-auto py-2.5`}
                                         placeholder="e.g. Career transitions, Executive leadership, Global relocation"
                                         value={preferredTopics}
-                                        onChange={(e) => setPreferredTopics(e.target.value)}
+                                        onChange={(e) =>
+                                            setPreferredTopics(e.target.value)
+                                        }
                                     />
                                 </div>
 
@@ -272,7 +319,10 @@ export default function MemberMentorshipIndex({
                                             <div className="text-[14px] font-semibold text-[#071437]">
                                                 From: {req.mentee?.user?.name}{' '}
                                                 <span className="font-normal text-[#78829D]">
-                                                    ({req.mentee?.college?.name || 'Intake 1997'})
+                                                    (
+                                                    {req.mentee?.college
+                                                        ?.name || 'Intake 1997'}
+                                                    )
                                                 </span>
                                             </div>
                                             <p className="text-[12.5px] text-[#4B5675]">
@@ -285,19 +335,31 @@ export default function MemberMentorshipIndex({
                                                 <Button
                                                     type="button"
                                                     size="sm"
-                                                    onClick={() => handleRespond(req.id, 'accepted')}
+                                                    onClick={() =>
+                                                        handleRespond(
+                                                            req.id,
+                                                            'accepted',
+                                                        )
+                                                    }
                                                     className="h-8.5 rounded-lg bg-[#17C653] px-3 text-[12px] font-semibold text-white hover:bg-[#13a845]"
                                                 >
-                                                    <Check className="mr-1 size-3.5" /> Accept
+                                                    <Check className="mr-1 size-3.5" />{' '}
+                                                    Accept
                                                 </Button>
                                                 <Button
                                                     type="button"
                                                     size="sm"
                                                     variant="outline"
-                                                    onClick={() => handleRespond(req.id, 'declined')}
+                                                    onClick={() =>
+                                                        handleRespond(
+                                                            req.id,
+                                                            'declined',
+                                                        )
+                                                    }
                                                     className="h-8.5 rounded-lg border-[#DBDFE9] !bg-white px-3 text-[12px] font-semibold text-[#F8285A] hover:!bg-[#FFEEF3]"
                                                 >
-                                                    <X className="mr-1 size-3.5" /> Decline
+                                                    <X className="mr-1 size-3.5" />{' '}
+                                                    Decline
                                                 </Button>
                                             </div>
                                         ) : (
@@ -332,7 +394,10 @@ export default function MemberMentorshipIndex({
                                             <div className="text-[14px] font-semibold text-[#071437]">
                                                 To: {req.mentor?.user?.name}{' '}
                                                 <span className="font-normal text-[#78829D]">
-                                                    ({req.mentor?.college?.name || 'Intake 1997'})
+                                                    (
+                                                    {req.mentor?.college
+                                                        ?.name || 'Intake 1997'}
+                                                    )
                                                 </span>
                                             </div>
                                             <p className="line-clamp-1 text-[12.5px] text-[#78829D]">
@@ -359,17 +424,25 @@ export default function MemberMentorshipIndex({
             </div>
 
             {/* Send Request Dialog */}
-            <Dialog open={!!selectedMentor} onOpenChange={(open) => !open && setSelectedMentor(null)}>
+            <Dialog
+                open={!!selectedMentor}
+                onOpenChange={(open) => !open && setSelectedMentor(null)}
+            >
                 <DialogContent className="border-[#F1F1F4] !bg-white !text-[#071437] sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle className="text-[16px] font-semibold text-[#071437]">
-                            Request Mentorship from {selectedMentor?.member?.user?.name}
+                            Request Mentorship from{' '}
+                            {selectedMentor?.member?.user?.name}
                         </DialogTitle>
                     </DialogHeader>
-                    <form onSubmit={handleSendRequest} className="space-y-4 pt-2">
+                    <form
+                        onSubmit={handleSendRequest}
+                        className="space-y-4 pt-2"
+                    >
                         <div>
                             <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
-                                Your Learning Goals &amp; Discussion Objectives <span className="text-[#F8285A]">*</span>
+                                Your Learning Goals &amp; Discussion Objectives{' '}
+                                <span className="text-[#F8285A]">*</span>
                             </label>
                             <textarea
                                 required

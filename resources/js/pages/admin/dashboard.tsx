@@ -45,23 +45,93 @@ interface DashboardProps {
 export default function AdminDashboard({
     stats,
     collegeDistribution,
-    countryDistribution = [],
-    industryDistribution = [],
+    countryDistribution,
+    industryDistribution,
     recentApplications,
     recentEvents,
     recentActivities,
 }: DashboardProps) {
     const kpis = [
-        { label: 'Total Members', value: stats.total_members, icon: Users, color: 'text-[#1B84FF]', bg: 'bg-[#F1F6FF]', href: '/admin/members' },
-        { label: 'Verified Alumni', value: stats.verified_members, icon: UserCheck, color: 'text-[#17C653]', bg: 'bg-[#EAFFF1]', href: '/admin/members?verification_status=verified' },
-        { label: 'Pending Applications', value: stats.pending_applications, icon: FileText, color: 'text-[#B45309]', bg: 'bg-[#FFF8DD]', href: '/admin/applications?status=submitted' },
-        { label: 'Participating Colleges', value: stats.participating_colleges, icon: GraduationCap, color: 'text-[#7239EA]', bg: 'bg-[#F3F0FF]', href: '/admin/colleges' },
-        { label: 'Upcoming Events', value: stats.upcoming_events, icon: Calendar, color: 'text-[#1B84FF]', bg: 'bg-[#F1F6FF]', href: '/admin/events' },
-        { label: 'Event Registrations', value: stats.total_registrations, icon: Users, color: 'text-[#0EA5E9]', bg: 'bg-[#EFF6FF]', href: '/admin/events' },
-        { label: 'Published News', value: stats.published_news, icon: Newspaper, color: 'text-[#17C653]', bg: 'bg-[#EAFFF1]', href: '/admin/articles' },
-        { label: 'Pending Businesses', value: stats.pending_businesses, icon: Briefcase, color: 'text-[#B45309]', bg: 'bg-[#FFF8DD]', href: '/admin/businesses?status=pending' },
-        { label: 'Active Committees', value: stats.active_committees, icon: Award, color: 'text-[#7239EA]', bg: 'bg-[#F3F0FF]', href: '/admin/committees' },
-        { label: 'Welfare Initiatives', value: stats.community_initiatives, icon: HeartHandshake, color: 'text-[#F8285A]', bg: 'bg-[#FFEEF3]', href: '/admin/initiatives' },
+        {
+            label: 'Total Members',
+            value: stats.total_members,
+            icon: Users,
+            color: 'text-[#1B84FF]',
+            bg: 'bg-[#F1F6FF]',
+            href: '/admin/members',
+        },
+        {
+            label: 'Verified Alumni',
+            value: stats.verified_members,
+            icon: UserCheck,
+            color: 'text-[#17C653]',
+            bg: 'bg-[#EAFFF1]',
+            href: '/admin/members?verification_status=verified',
+        },
+        {
+            label: 'Pending Applications',
+            value: stats.pending_applications,
+            icon: FileText,
+            color: 'text-[#B45309]',
+            bg: 'bg-[#FFF8DD]',
+            href: '/admin/applications?status=submitted',
+        },
+        {
+            label: 'Participating Colleges',
+            value: stats.participating_colleges,
+            icon: GraduationCap,
+            color: 'text-[#7239EA]',
+            bg: 'bg-[#F3F0FF]',
+            href: '/admin/colleges',
+        },
+        {
+            label: 'Upcoming Events',
+            value: stats.upcoming_events,
+            icon: Calendar,
+            color: 'text-[#1B84FF]',
+            bg: 'bg-[#F1F6FF]',
+            href: '/admin/events',
+        },
+        {
+            label: 'Event Registrations',
+            value: stats.total_registrations,
+            icon: Users,
+            color: 'text-[#0EA5E9]',
+            bg: 'bg-[#EFF6FF]',
+            href: '/admin/events',
+        },
+        {
+            label: 'Published News',
+            value: stats.published_news,
+            icon: Newspaper,
+            color: 'text-[#17C653]',
+            bg: 'bg-[#EAFFF1]',
+            href: '/admin/articles',
+        },
+        {
+            label: 'Pending Businesses',
+            value: stats.pending_businesses,
+            icon: Briefcase,
+            color: 'text-[#B45309]',
+            bg: 'bg-[#FFF8DD]',
+            href: '/admin/businesses?status=pending',
+        },
+        {
+            label: 'Active Committees',
+            value: stats.active_committees,
+            icon: Award,
+            color: 'text-[#7239EA]',
+            bg: 'bg-[#F3F0FF]',
+            href: '/admin/committees',
+        },
+        {
+            label: 'Welfare Initiatives',
+            value: stats.community_initiatives,
+            icon: HeartHandshake,
+            color: 'text-[#F8285A]',
+            bg: 'bg-[#FFEEF3]',
+            href: '/admin/initiatives',
+        },
     ];
 
     return (
@@ -76,7 +146,8 @@ export default function AdminDashboard({
                             Association Executive Dashboard
                         </h1>
                         <p className="mt-1 text-[13px] text-[#78829D]">
-                            Real-time organizational statistics and platform operations for CCINTAKE 97 Cadet College Network.
+                            Real-time organizational statistics and platform
+                            operations for CCINTAKE 97 Cadet College Network.
                         </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
@@ -102,10 +173,19 @@ export default function AdminDashboard({
                     {kpis.map((k, idx) => {
                         const Icon = k.icon;
                         return (
-                            <Link key={idx} href={k.href} className="group block">
+                            <Link
+                                key={idx}
+                                href={k.href}
+                                className="group block"
+                            >
                                 <div className="flex h-full flex-col justify-between rounded-xl border border-[#F1F1F4] bg-white p-4.5 shadow-[0_3px_4px_0_rgba(0,0,0,0.03)] transition-all hover:border-[#1B84FF]/40 hover:shadow-[0_4px_12px_rgba(27,132,255,0.06)]">
-                                    <div className={`flex size-9 items-center justify-center rounded-lg ${k.bg} ${k.color}`}>
-                                        <Icon className="size-4.5" strokeWidth={1.75} />
+                                    <div
+                                        className={`flex size-9 items-center justify-center rounded-lg ${k.bg} ${k.color}`}
+                                    >
+                                        <Icon
+                                            className="size-4.5"
+                                            strokeWidth={1.75}
+                                        />
                                     </div>
                                     <div className="mt-3.5">
                                         <div className="text-[24px] leading-tight font-bold tracking-tight text-[#071437] tabular-nums">
@@ -132,22 +212,37 @@ export default function AdminDashboard({
                                     <GraduationCap className="size-4 text-[#1B84FF]" />
                                     College-wise Alumni Distribution
                                 </h2>
-                                <span className="font-mono text-[11.5px] text-[#99A1B7]">1997 Intake</span>
+                                <span className="font-mono text-[11.5px] text-[#99A1B7]">
+                                    1997 Intake
+                                </span>
                             </div>
                             <div className="mt-4 space-y-3.5">
                                 {collegeDistribution.map((col, idx) => {
-                                    const maxCount = Math.max(...collegeDistribution.map((c) => c.count), 1);
-                                    const percentage = Math.round((col.count / maxCount) * 100);
+                                    const maxCount = Math.max(
+                                        ...collegeDistribution.map(
+                                            (c) => c.count,
+                                        ),
+                                        1,
+                                    );
+                                    const percentage = Math.round(
+                                        (col.count / maxCount) * 100,
+                                    );
                                     return (
                                         <div key={idx} className="space-y-1.5">
                                             <div className="flex items-center justify-between text-[12.5px]">
-                                                <span className="font-medium text-[#4B5675]">{col.name}</span>
-                                                <span className="font-semibold text-[#071437]">{col.count} members</span>
+                                                <span className="font-medium text-[#4B5675]">
+                                                    {col.name}
+                                                </span>
+                                                <span className="font-semibold text-[#071437]">
+                                                    {col.count} members
+                                                </span>
                                             </div>
                                             <div className="h-2 w-full overflow-hidden rounded-full bg-[#F1F6FF]">
                                                 <div
                                                     className="h-2 rounded-full bg-[#1B84FF] transition-all duration-500"
-                                                    style={{ width: `${Math.max(percentage, 5)}%` }}
+                                                    style={{
+                                                        width: `${Math.max(percentage, 5)}%`,
+                                                    }}
                                                 />
                                             </div>
                                         </div>
@@ -164,16 +259,24 @@ export default function AdminDashboard({
                                         <Globe className="size-4 text-[#1B84FF]" />
                                         Top Countries
                                     </h3>
-                                    <span className="text-[11px] font-medium text-[#99A1B7]">Alumni Reach</span>
+                                    <span className="text-[11px] font-medium text-[#99A1B7]">
+                                        Alumni Reach
+                                    </span>
                                 </div>
                                 <div className="mt-3.5 space-y-2.5">
                                     {countryDistribution.length === 0 ? (
-                                        <p className="py-4 text-center text-[12.5px] text-[#99A1B7]">No country data yet.</p>
+                                        <p className="py-4 text-center text-[12.5px] text-[#99A1B7]">
+                                            No country data yet.
+                                        </p>
                                     ) : (
                                         countryDistribution.map((item, idx) => (
-                                            <div key={idx} className="flex items-center justify-between text-[12.5px]">
+                                            <div
+                                                key={idx}
+                                                className="flex items-center justify-between text-[12.5px]"
+                                            >
                                                 <span className="font-medium text-[#4B5675] uppercase">
-                                                    {item.country_code || 'Unknown'}
+                                                    {item.country_code ||
+                                                        'Unknown'}
                                                 </span>
                                                 <span className="rounded-md bg-[#F1F6FF] px-2 py-0.5 font-semibold text-[#1B84FF] tabular-nums">
                                                     {item.count}
@@ -190,20 +293,31 @@ export default function AdminDashboard({
                                         <Building2 className="size-4 text-[#17C653]" />
                                         Top Industries
                                     </h3>
-                                    <span className="text-[11px] font-medium text-[#99A1B7]">Professions</span>
+                                    <span className="text-[11px] font-medium text-[#99A1B7]">
+                                        Professions
+                                    </span>
                                 </div>
                                 <div className="mt-3.5 space-y-2.5">
                                     {industryDistribution.length === 0 ? (
-                                        <p className="py-4 text-center text-[12.5px] text-[#99A1B7]">No industry data yet.</p>
+                                        <p className="py-4 text-center text-[12.5px] text-[#99A1B7]">
+                                            No industry data yet.
+                                        </p>
                                     ) : (
-                                        industryDistribution.map((item, idx) => (
-                                            <div key={idx} className="flex items-center justify-between gap-2 text-[12.5px]">
-                                                <span className="truncate font-medium text-[#4B5675]">{item.name}</span>
-                                                <span className="shrink-0 rounded-md bg-[#EAFFF1] px-2 py-0.5 font-semibold text-[#17C653] tabular-nums">
-                                                    {item.count}
-                                                </span>
-                                            </div>
-                                        ))
+                                        industryDistribution.map(
+                                            (item, idx) => (
+                                                <div
+                                                    key={idx}
+                                                    className="flex items-center justify-between gap-2 text-[12.5px]"
+                                                >
+                                                    <span className="truncate font-medium text-[#4B5675]">
+                                                        {item.name}
+                                                    </span>
+                                                    <span className="shrink-0 rounded-md bg-[#EAFFF1] px-2 py-0.5 font-semibold text-[#17C653] tabular-nums">
+                                                        {item.count}
+                                                    </span>
+                                                </div>
+                                            ),
+                                        )
                                     )}
                                 </div>
                             </div>
@@ -220,7 +334,8 @@ export default function AdminDashboard({
                                     href="/admin/applications"
                                     className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#1B84FF] hover:text-[#006AE6]"
                                 >
-                                    View Queue <ChevronRight className="size-3.5" />
+                                    View Queue{' '}
+                                    <ChevronRight className="size-3.5" />
                                 </Link>
                             </div>
                             <div className="divide-y divide-[#F1F1F4]">
@@ -244,22 +359,33 @@ export default function AdminDashboard({
                                                     </span>
                                                 </div>
                                                 <div className="text-[12px] text-[#78829D]">
-                                                    {app.declared_college?.short_name || app.declared_college?.name} · Cadet No. {app.declared_cadet_no}
+                                                    {app.declared_college
+                                                        ?.short_name ||
+                                                        app.declared_college
+                                                            ?.name}{' '}
+                                                    · Cadet No.{' '}
+                                                    {app.declared_cadet_no}
                                                 </div>
                                             </div>
                                             <div className="flex shrink-0 items-center gap-3">
                                                 <span
                                                     className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold capitalize ${
-                                                        app.status === 'approved'
+                                                        app.status ===
+                                                        'approved'
                                                             ? 'bg-[#EAFFF1] text-[#17C653]'
-                                                            : app.status === 'submitted'
+                                                            : app.status ===
+                                                                'submitted'
                                                               ? 'bg-[#FFF8DD] text-[#B45309]'
-                                                              : app.status === 'under_review'
+                                                              : app.status ===
+                                                                  'under_review'
                                                                 ? 'bg-[#F1F6FF] text-[#1B84FF]'
                                                                 : 'bg-[#FFEEF3] text-[#F8285A]'
                                                     }`}
                                                 >
-                                                    {app.status.replace('_', ' ')}
+                                                    {app.status.replace(
+                                                        '_',
+                                                        ' ',
+                                                    )}
                                                 </span>
                                                 <Link
                                                     href={`/admin/applications/${app.id}`}
@@ -307,13 +433,20 @@ export default function AdminDashboard({
                                             </div>
                                             <div className="flex items-center justify-between text-[11.5px] text-[#78829D]">
                                                 <span>
-                                                    {new Date(ev.starts_on).toLocaleDateString('en-US', {
-                                                        month: 'short',
-                                                        day: 'numeric',
-                                                        year: 'numeric',
-                                                    })}
+                                                    {new Date(
+                                                        ev.starts_on,
+                                                    ).toLocaleDateString(
+                                                        'en-US',
+                                                        {
+                                                            month: 'short',
+                                                            day: 'numeric',
+                                                            year: 'numeric',
+                                                        },
+                                                    )}
                                                 </span>
-                                                <span className="max-w-[140px] truncate">{ev.venue}</span>
+                                                <span className="max-w-[140px] truncate">
+                                                    {ev.venue}
+                                                </span>
                                             </div>
                                         </div>
                                     ))
@@ -332,7 +465,8 @@ export default function AdminDashboard({
                                     href="/admin/audit-logs"
                                     className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#1B84FF] hover:text-[#006AE6]"
                                 >
-                                    Audit Logs <ChevronRight className="size-3.5" />
+                                    Audit Logs{' '}
+                                    <ChevronRight className="size-3.5" />
                                 </Link>
                             </div>
                             <div className="divide-y divide-[#F1F1F4]">
@@ -342,14 +476,22 @@ export default function AdminDashboard({
                                     </div>
                                 ) : (
                                     recentActivities.map((act) => (
-                                        <div key={act.id} className="space-y-0.5 px-5 py-3.5 sm:px-6">
+                                        <div
+                                            key={act.id}
+                                            className="space-y-0.5 px-5 py-3.5 sm:px-6"
+                                        >
                                             <div className="text-[12.5px] font-medium text-[#071437]">
                                                 {act.activity}
                                             </div>
                                             <div className="flex items-center justify-between text-[11px] text-[#99A1B7]">
-                                                <span>By {act.user?.name || 'System'}</span>
                                                 <span>
-                                                    {new Date(act.created_at).toLocaleString([], {
+                                                    By{' '}
+                                                    {act.user?.name || 'System'}
+                                                </span>
+                                                <span>
+                                                    {new Date(
+                                                        act.created_at,
+                                                    ).toLocaleString([], {
                                                         month: 'short',
                                                         day: 'numeric',
                                                         hour: '2-digit',

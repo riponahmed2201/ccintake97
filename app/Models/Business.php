@@ -2,14 +2,13 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Business extends Model
 {
-    use HasFactory, SoftDeletes;
+    use SoftDeletes;
 
     protected $fillable = [
         'owner_member_id',
@@ -36,16 +35,19 @@ class Business extends Model
         'verified_at' => 'datetime',
     ];
 
+    /** @return BelongsTo<Member, $this> */
     public function owner(): BelongsTo
     {
         return $this->belongsTo(Member::class, 'owner_member_id');
     }
 
+    /** @return BelongsTo<BusinessCategory, $this> */
     public function category(): BelongsTo
     {
         return $this->belongsTo(BusinessCategory::class, 'category_id');
     }
 
+    /** @return BelongsTo<Industry, $this> */
     public function industry(): BelongsTo
     {
         return $this->belongsTo(Industry::class);

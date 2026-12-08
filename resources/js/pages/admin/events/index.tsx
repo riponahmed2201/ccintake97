@@ -2,7 +2,13 @@ import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '@/layouts/admin-layout';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -17,7 +23,16 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Calendar, CheckCircle2, Edit2, MoreHorizontal, Plus, QrCode, Search, Users } from 'lucide-react';
+import {
+    Calendar,
+    CheckCircle2,
+    Edit2,
+    MoreHorizontal,
+    Plus,
+    QrCode,
+    Search,
+    Users,
+} from 'lucide-react';
 import type { Event, EventCategory } from '@/types';
 
 interface EventsIndexProps {
@@ -55,16 +70,26 @@ const selectItemClass =
     'cursor-pointer rounded-lg py-2 pr-8 pl-2.5 text-[13px] text-[#071437] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF] dark:text-[#071437]';
 
 const statusPill = (status: string) => {
-    if (status === 'published') return 'border border-emerald-200 bg-emerald-50 text-emerald-700';
-    if (status === 'draft') return 'border border-[#E5E7EB] bg-[#F9FAFB] text-[#78829D]';
+    if (status === 'published')
+        return 'border border-emerald-200 bg-emerald-50 text-emerald-700';
+    if (status === 'draft')
+        return 'border border-[#E5E7EB] bg-[#F9FAFB] text-[#78829D]';
     return 'border border-rose-200 bg-rose-50 text-rose-700';
 };
 
-export default function EventsIndex({ events, categories = [], filters }: EventsIndexProps) {
+export default function EventsIndex({
+    events,
+    categories = [],
+    filters,
+}: EventsIndexProps) {
     const [search, setSearch] = useState(filters?.search || '');
     const [selectedStatus, setSelectedStatus] = useState(filters?.status || '');
-    const [selectedCategory, setSelectedCategory] = useState(filters?.category_id || '');
-    const [perPage, setPerPage] = useState(filters?.per_page || String(events.per_page || 10));
+    const [selectedCategory, setSelectedCategory] = useState(
+        filters?.category_id || '',
+    );
+    const [perPage, setPerPage] = useState(
+        filters?.per_page || String(events.per_page || 10),
+    );
 
     const applyFilter = (key: string, val: string) => {
         const query = {
@@ -74,11 +99,18 @@ export default function EventsIndex({ events, categories = [], filters }: Events
             per_page: perPage,
             [key]: val,
         };
-        router.get('/admin/events', query, { preserveState: true, replace: true });
+        router.get('/admin/events', query, {
+            preserveState: true,
+            replace: true,
+        });
     };
 
     const handlePublish = (id: number) => {
-        router.post(`/admin/events/${id}/publish`, {}, { preserveScroll: true });
+        router.post(
+            `/admin/events/${id}/publish`,
+            {},
+            { preserveScroll: true },
+        );
     };
 
     return (
@@ -95,7 +127,8 @@ export default function EventsIndex({ events, categories = [], filters }: Events
                             Alumni Events & Reunions
                         </h1>
                         <p className="mt-1 text-[13px] text-[#78829D]">
-                            Organize national reunions, cadet college chapters, sports tournaments, and professional seminars.
+                            Organize national reunions, cadet college chapters,
+                            sports tournaments, and professional seminars.
                         </p>
                     </div>
                     <Link
@@ -137,9 +170,18 @@ export default function EventsIndex({ events, categories = [], filters }: Events
                                 <SelectValue placeholder="All Categories" />
                             </SelectTrigger>
                             <SelectContent className={selectMenuClass}>
-                                <SelectItem value={ALL} className={selectItemClass}>All Categories</SelectItem>
+                                <SelectItem
+                                    value={ALL}
+                                    className={selectItemClass}
+                                >
+                                    All Categories
+                                </SelectItem>
                                 {categories.map((cat) => (
-                                    <SelectItem key={cat.id} value={String(cat.id)} className={selectItemClass}>
+                                    <SelectItem
+                                        key={cat.id}
+                                        value={String(cat.id)}
+                                        className={selectItemClass}
+                                    >
                                         {cat.name}
                                     </SelectItem>
                                 ))}
@@ -157,10 +199,30 @@ export default function EventsIndex({ events, categories = [], filters }: Events
                                 <SelectValue placeholder="All Statuses" />
                             </SelectTrigger>
                             <SelectContent className={selectMenuClass}>
-                                <SelectItem value={ALL} className={selectItemClass}>All Statuses</SelectItem>
-                                <SelectItem value="published" className={selectItemClass}>Published</SelectItem>
-                                <SelectItem value="draft" className={selectItemClass}>Draft</SelectItem>
-                                <SelectItem value="cancelled" className={selectItemClass}>Cancelled</SelectItem>
+                                <SelectItem
+                                    value={ALL}
+                                    className={selectItemClass}
+                                >
+                                    All Statuses
+                                </SelectItem>
+                                <SelectItem
+                                    value="published"
+                                    className={selectItemClass}
+                                >
+                                    Published
+                                </SelectItem>
+                                <SelectItem
+                                    value="draft"
+                                    className={selectItemClass}
+                                >
+                                    Draft
+                                </SelectItem>
+                                <SelectItem
+                                    value="cancelled"
+                                    className={selectItemClass}
+                                >
+                                    Cancelled
+                                </SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
@@ -200,8 +262,12 @@ export default function EventsIndex({ events, categories = [], filters }: Events
                             <TableBody>
                                 {events.data.length === 0 ? (
                                     <TableRow className="border-[#F1F1F4] hover:bg-transparent">
-                                        <TableCell colSpan={8} className="h-32 text-center text-[13px] text-[#78829D]">
-                                            No events found. Click "Create New Event" to get started.
+                                        <TableCell
+                                            colSpan={8}
+                                            className="h-32 text-center text-[13px] text-[#78829D]"
+                                        >
+                                            No events found. Click "Create New
+                                            Event" to get started.
                                         </TableCell>
                                     </TableRow>
                                 ) : (
@@ -233,11 +299,16 @@ export default function EventsIndex({ events, categories = [], filters }: Events
                                             </TableCell>
                                             <TableCell className="px-4 py-3.5 text-[13px] text-[#4B5675]">
                                                 <div className="font-medium text-[#071437]">
-                                                    {new Date(ev.starts_on).toLocaleDateString(undefined, {
-                                                        month: 'short',
-                                                        day: 'numeric',
-                                                        year: 'numeric',
-                                                    })}
+                                                    {new Date(
+                                                        ev.starts_on,
+                                                    ).toLocaleDateString(
+                                                        undefined,
+                                                        {
+                                                            month: 'short',
+                                                            day: 'numeric',
+                                                            year: 'numeric',
+                                                        },
+                                                    )}
                                                 </div>
                                                 {ev.start_time && (
                                                     <div className="text-[11px] text-[#99A1B7]">
@@ -251,12 +322,18 @@ export default function EventsIndex({ events, categories = [], filters }: Events
                                                     className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#1B84FF] hover:underline"
                                                 >
                                                     <Users className="size-3.5" />
-                                                    {ev.registrations_count} {ev.capacity ? `/ ${ev.capacity}` : ''}
+                                                    {ev.registrations_count}{' '}
+                                                    {ev.capacity
+                                                        ? `/ ${ev.capacity}`
+                                                        : ''}
                                                 </Link>
                                             </TableCell>
                                             <TableCell className="px-4 py-3.5">
                                                 <span className="inline-flex items-center rounded-md border border-[#E5E7EB] bg-[#FCFCFC] px-2 py-0.5 text-[11px] font-medium text-[#4B5675] uppercase">
-                                                    {ev.visibility.replace('_', ' ')}
+                                                    {ev.visibility.replace(
+                                                        '_',
+                                                        ' ',
+                                                    )}
                                                 </span>
                                             </TableCell>
                                             <TableCell className="px-4 py-3.5">
@@ -269,7 +346,9 @@ export default function EventsIndex({ events, categories = [], filters }: Events
                                             <TableCell className="px-5 py-3.5 text-right">
                                                 <div className="flex justify-end">
                                                     <DropdownMenu modal={false}>
-                                                        <DropdownMenuTrigger asChild>
+                                                        <DropdownMenuTrigger
+                                                            asChild
+                                                        >
                                                             <button
                                                                 type="button"
                                                                 className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-transparent text-[#78829D] transition-colors hover:border-[#DBDFE9] hover:bg-[#F9F9F9] hover:text-[#071437]"
@@ -278,24 +357,45 @@ export default function EventsIndex({ events, categories = [], filters }: Events
                                                                 <MoreHorizontal className="size-4" />
                                                             </button>
                                                         </DropdownMenuTrigger>
-                                                        <DropdownMenuContent align="end" className="w-52 rounded-xl border-[#F1F1F4] !bg-white p-1.5 !text-[#071437] shadow-[0_12px_32px_-8px_rgba(7,20,55,0.16)]">
-                                                            {ev.status === 'draft' && (
+                                                        <DropdownMenuContent
+                                                            align="end"
+                                                            className="w-52 rounded-xl border-[#F1F1F4] !bg-white p-1.5 !text-[#071437] shadow-[0_12px_32px_-8px_rgba(7,20,55,0.16)]"
+                                                        >
+                                                            {ev.status ===
+                                                                'draft' && (
                                                                 <DropdownMenuItem
-                                                                    onSelect={() => handlePublish(ev.id)}
+                                                                    onSelect={() =>
+                                                                        handlePublish(
+                                                                            ev.id,
+                                                                        )
+                                                                    }
                                                                     className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#17C653] focus:!bg-[#EAFFF1] focus:!text-[#17C653]"
                                                                 >
                                                                     <CheckCircle2 className="size-4 text-[#17C653]" />
-                                                                    Publish Event
+                                                                    Publish
+                                                                    Event
                                                                 </DropdownMenuItem>
                                                             )}
-                                                            <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#071437] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]">
-                                                                <Link href={`/admin/events/${ev.id}/registrations`}>
+                                                            <DropdownMenuItem
+                                                                asChild
+                                                                className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#071437] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]"
+                                                            >
+                                                                <Link
+                                                                    href={`/admin/events/${ev.id}/registrations`}
+                                                                >
                                                                     <QrCode className="size-4 text-[#78829D]" />
-                                                                    Check-in &amp; Attendees
+                                                                    Check-in
+                                                                    &amp;
+                                                                    Attendees
                                                                 </Link>
                                                             </DropdownMenuItem>
-                                                            <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#071437] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]">
-                                                                <Link href={`/admin/events/${ev.id}/edit`}>
+                                                            <DropdownMenuItem
+                                                                asChild
+                                                                className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#071437] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF]"
+                                                            >
+                                                                <Link
+                                                                    href={`/admin/events/${ev.id}/edit`}
+                                                                >
                                                                     <Edit2 className="size-4 text-[#78829D]" />
                                                                     Edit Event
                                                                 </Link>
@@ -315,12 +415,25 @@ export default function EventsIndex({ events, categories = [], filters }: Events
                     <div className="flex flex-col items-center justify-between gap-3 border-t border-[#F1F1F4] px-5 py-3.5 text-[12.5px] text-[#78829D] sm:flex-row">
                         <div className="flex flex-wrap items-center gap-3">
                             <span>
-                                Showing <strong className="font-semibold text-[#071437]">{events.from || 0}</strong>–
-                                <strong className="font-semibold text-[#071437]">{events.to || 0}</strong> of{' '}
-                                <strong className="font-semibold text-[#071437]">{events.total}</strong> · Page {events.current_page} of {events.last_page}
+                                Showing{' '}
+                                <strong className="font-semibold text-[#071437]">
+                                    {events.from || 0}
+                                </strong>
+                                –
+                                <strong className="font-semibold text-[#071437]">
+                                    {events.to || 0}
+                                </strong>{' '}
+                                of{' '}
+                                <strong className="font-semibold text-[#071437]">
+                                    {events.total}
+                                </strong>{' '}
+                                · Page {events.current_page} of{' '}
+                                {events.last_page}
                             </span>
                             <div className="flex items-center gap-1.5">
-                                <span className="text-[12px] text-[#78829D]">Rows:</span>
+                                <span className="text-[12px] text-[#78829D]">
+                                    Rows:
+                                </span>
                                 <Select
                                     value={perPage}
                                     onValueChange={(val) => {
@@ -332,11 +445,17 @@ export default function EventsIndex({ events, categories = [], filters }: Events
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent className={selectMenuClass}>
-                                        {['10', '25', '50', '100'].map((size) => (
-                                            <SelectItem key={size} value={size} className={selectItemClass}>
-                                                {size}
-                                            </SelectItem>
-                                        ))}
+                                        {['10', '25', '50', '100'].map(
+                                            (size) => (
+                                                <SelectItem
+                                                    key={size}
+                                                    value={size}
+                                                    className={selectItemClass}
+                                                >
+                                                    {size}
+                                                </SelectItem>
+                                            ),
+                                        )}
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -348,7 +467,9 @@ export default function EventsIndex({ events, categories = [], filters }: Events
                                     href={link.url || '#'}
                                     preserveScroll
                                     disabled={!link.url}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                    dangerouslySetInnerHTML={{
+                                        __html: link.label,
+                                    }}
                                     className={`rounded-lg px-2.5 py-1 text-[12px] font-medium transition-colors ${
                                         link.active
                                             ? 'bg-[#1B84FF] font-semibold text-white'

@@ -13,7 +13,7 @@ class SequenceService
     {
         if (DB::getDriverName() === 'mysql') {
             try {
-                $code = DB::scalar("SELECT next_sequence(?)", [$seqName]);
+                $code = DB::scalar('SELECT next_sequence(?)', [$seqName]);
                 if (! empty($code)) {
                     return (string) $code;
                 }
@@ -52,7 +52,7 @@ class SequenceService
                 ]);
             }
 
-            return $prefix . str_pad((string) $val, $padding, '0', STR_PAD_LEFT);
+            return $prefix.str_pad((string) $val, $padding, '0', STR_PAD_LEFT);
         });
     }
 }

@@ -2,7 +2,13 @@ import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '@/layouts/admin-layout';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import {
     Table,
     TableBody,
@@ -47,10 +53,16 @@ const selectMenuClass =
 const selectItemClass =
     'cursor-pointer rounded-lg py-2 pr-8 pl-2.5 text-[13px] text-[#071437] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF] dark:text-[#071437]';
 
-export default function AuditLogsIndex({ logs, modules = [], filters }: AuditLogsIndexProps) {
+export default function AuditLogsIndex({
+    logs,
+    modules = [],
+    filters,
+}: AuditLogsIndexProps) {
     const [actionQuery, setActionQuery] = useState(filters?.action || '');
     const [selectedModule, setSelectedModule] = useState(filters?.module || '');
-    const [perPage, setPerPage] = useState(filters?.per_page || String(logs.per_page || 20));
+    const [perPage, setPerPage] = useState(
+        filters?.per_page || String(logs.per_page || 20),
+    );
 
     const applyFilter = (key: string, val: string) => {
         const query = {
@@ -59,7 +71,10 @@ export default function AuditLogsIndex({ logs, modules = [], filters }: AuditLog
             per_page: perPage,
             [key]: val,
         };
-        router.get('/admin/audit-logs', query, { preserveState: true, replace: true });
+        router.get('/admin/audit-logs', query, {
+            preserveState: true,
+            replace: true,
+        });
     };
     return (
         <AdminLayout
@@ -74,7 +89,9 @@ export default function AuditLogsIndex({ logs, modules = [], filters }: AuditLog
                         System Audit Logs & Administrative History
                     </h1>
                     <p className="mt-1 text-[13px] text-[#78829D]">
-                        Tamper-resistant audit record of membership approvals, suspensions, verifications, and permission modifications.
+                        Tamper-resistant audit record of membership approvals,
+                        suspensions, verifications, and permission
+                        modifications.
                     </p>
                 </div>
 
@@ -108,9 +125,18 @@ export default function AuditLogsIndex({ logs, modules = [], filters }: AuditLog
                                 <SelectValue placeholder="All Modules" />
                             </SelectTrigger>
                             <SelectContent className={selectMenuClass}>
-                                <SelectItem value={ALL} className={selectItemClass}>All Modules</SelectItem>
+                                <SelectItem
+                                    value={ALL}
+                                    className={selectItemClass}
+                                >
+                                    All Modules
+                                </SelectItem>
                                 {modules.map((mod) => (
-                                    <SelectItem key={mod} value={mod} className={`${selectItemClass} capitalize`}>
+                                    <SelectItem
+                                        key={mod}
+                                        value={mod}
+                                        className={`${selectItemClass} capitalize`}
+                                    >
                                         {mod}
                                     </SelectItem>
                                 ))}
@@ -150,7 +176,10 @@ export default function AuditLogsIndex({ logs, modules = [], filters }: AuditLog
                             <TableBody>
                                 {logs.data.length === 0 ? (
                                     <TableRow className="border-[#F1F1F4] hover:bg-transparent">
-                                        <TableCell colSpan={7} className="h-32 text-center text-[13px] text-[#78829D]">
+                                        <TableCell
+                                            colSpan={7}
+                                            className="h-32 text-center text-[13px] text-[#78829D]"
+                                        >
                                             No audit entries recorded.
                                         </TableCell>
                                     </TableRow>
@@ -164,7 +193,9 @@ export default function AuditLogsIndex({ logs, modules = [], filters }: AuditLog
                                                 {(logs.from || 1) + idx}
                                             </TableCell>
                                             <TableCell className="px-5 py-3.5 font-mono text-[12px] text-[#78829D]">
-                                                {new Date(log.created_at).toLocaleString()}
+                                                {new Date(
+                                                    log.created_at,
+                                                ).toLocaleString()}
                                             </TableCell>
                                             <TableCell className="px-4 py-3.5">
                                                 <span className="inline-flex items-center rounded-md border border-[#DCEBFF] bg-[#F1F6FF] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#1B84FF]">
@@ -175,10 +206,13 @@ export default function AuditLogsIndex({ logs, modules = [], filters }: AuditLog
                                                 {log.module}
                                             </TableCell>
                                             <TableCell className="px-4 py-3.5 text-[13px] font-semibold text-[#071437]">
-                                                {log.user?.name || 'System Auto'}
+                                                {log.user?.name ||
+                                                    'System Auto'}
                                             </TableCell>
                                             <TableCell className="px-4 py-3.5 font-mono text-[12.5px] text-[#78829D]">
-                                                {log.record_id ? `#${log.record_id}` : '—'}
+                                                {log.record_id
+                                                    ? `#${log.record_id}`
+                                                    : '—'}
                                             </TableCell>
                                             <TableCell className="px-5 py-3.5 font-mono text-[12px] text-[#99A1B7]">
                                                 {log.ip_address || '127.0.0.1'}
@@ -194,12 +228,24 @@ export default function AuditLogsIndex({ logs, modules = [], filters }: AuditLog
                     <div className="flex flex-col items-center justify-between gap-3 border-t border-[#F1F1F4] px-5 py-3.5 text-[12.5px] text-[#78829D] sm:flex-row">
                         <div className="flex flex-wrap items-center gap-3">
                             <span>
-                                Showing <strong className="font-semibold text-[#071437]">{logs.from || 0}</strong>–
-                                <strong className="font-semibold text-[#071437]">{logs.to || 0}</strong> of{' '}
-                                <strong className="font-semibold text-[#071437]">{logs.total}</strong> · Page {logs.current_page} of {logs.last_page}
+                                Showing{' '}
+                                <strong className="font-semibold text-[#071437]">
+                                    {logs.from || 0}
+                                </strong>
+                                –
+                                <strong className="font-semibold text-[#071437]">
+                                    {logs.to || 0}
+                                </strong>{' '}
+                                of{' '}
+                                <strong className="font-semibold text-[#071437]">
+                                    {logs.total}
+                                </strong>{' '}
+                                · Page {logs.current_page} of {logs.last_page}
                             </span>
                             <div className="flex items-center gap-1.5">
-                                <span className="text-[12px] text-[#78829D]">Rows:</span>
+                                <span className="text-[12px] text-[#78829D]">
+                                    Rows:
+                                </span>
                                 <Select
                                     value={perPage}
                                     onValueChange={(val) => {
@@ -211,11 +257,17 @@ export default function AuditLogsIndex({ logs, modules = [], filters }: AuditLog
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent className={selectMenuClass}>
-                                        {['10', '20', '50', '100'].map((size) => (
-                                            <SelectItem key={size} value={size} className={selectItemClass}>
-                                                {size}
-                                            </SelectItem>
-                                        ))}
+                                        {['10', '20', '50', '100'].map(
+                                            (size) => (
+                                                <SelectItem
+                                                    key={size}
+                                                    value={size}
+                                                    className={selectItemClass}
+                                                >
+                                                    {size}
+                                                </SelectItem>
+                                            ),
+                                        )}
                                     </SelectContent>
                                 </Select>
                             </div>
@@ -227,7 +279,9 @@ export default function AuditLogsIndex({ logs, modules = [], filters }: AuditLog
                                     href={link.url || '#'}
                                     preserveScroll
                                     disabled={!link.url}
-                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                    dangerouslySetInnerHTML={{
+                                        __html: link.label,
+                                    }}
                                     className={`rounded-lg px-2.5 py-1 text-[12px] font-medium transition-colors ${
                                         link.active
                                             ? 'bg-[#1B84FF] font-semibold text-white'

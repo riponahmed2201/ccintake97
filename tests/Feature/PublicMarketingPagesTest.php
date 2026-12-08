@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use Database\Seeders\ReferenceDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class PublicMarketingPagesTest extends TestCase
@@ -17,7 +18,7 @@ class PublicMarketingPagesTest extends TestCase
         $this->seed(ReferenceDataSeeder::class);
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('marketingRoutes')]
+    #[DataProvider('marketingRoutes')]
     public function test_marketing_pages_render(string $uri, string $page): void
     {
         $this->get($uri)
