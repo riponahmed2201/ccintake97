@@ -95,7 +95,7 @@ export default function MemberLayout({ children, title, breadcrumbs = [], fluid 
     const currentPath = typeof window !== 'undefined' ? window.location.pathname : '/member/dashboard';
 
     return (
-        <div className="flex min-h-screen bg-[#F4F5F9] font-['Inter',ui-sans-serif,system-ui,sans-serif] text-[#071437] antialiased">
+        <div className="flex min-h-screen bg-[#F4F5F9] font-ui text-[#071437] antialiased">
             {/* Mobile Overlay */}
             {sidebarOpen && (
                 <div
@@ -113,7 +113,7 @@ export default function MemberLayout({ children, title, breadcrumbs = [], fluid 
                 {/* Brand Header + Metronic Floating Collapse Toggle */}
                 <div className="relative flex h-[64px] shrink-0 items-center justify-between border-b border-white/[0.06] bg-[#1B1B29] px-5">
                     <Link href="/member/dashboard" className="flex min-w-0 items-center gap-3">
-                        <BrandMark className="h-11 w-11 shrink-0" />
+                        <BrandMark tone="light" className="h-11 w-11 shrink-0" />
                         {!collapsed && (
                             <div className="min-w-0">
                                 <div className="truncate text-[16px] leading-tight font-bold tracking-tight text-white">

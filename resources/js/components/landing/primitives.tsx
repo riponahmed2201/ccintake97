@@ -43,7 +43,9 @@ export function Reveal({ children, className = '', delay = 0 }: { children: Reac
  * Honours prefers-reduced-motion and shows the final value if animation can't run.
  */
 export function CountUp({ value, duration = 1600, className }: { value: string; duration?: number; className?: string }) {
-    const match = value.match(/\d[\d,]*(?:\.\d+)?/);
+    // Calendar years (1997, 2027) read oddly when counted up from zero, so they render as-is.
+    const isYear = /^(19|20)\d{2}$/.test(value.trim());
+    const match = isYear ? null : value.match(/\d[\d,]*(?:\.\d+)?/);
     const ref = useRef<HTMLSpanElement>(null);
     const [shown, setShown] = useState<number | null>(null);
 
@@ -111,6 +113,17 @@ export function CountUp({ value, duration = 1600, className }: { value: string; 
     );
 }
 
+/** Thin multicolour strip taken from the five petals of the 97 Intake logo. */
+export function BrandRibbon({ className = '' }: { className?: string }) {
+    return (
+        <div className={`flex h-1 w-full ${className}`} aria-hidden="true">
+            {['#24429A', '#0E9547', '#EC1C24', '#FDCB0A', '#F7941D'].map((c) => (
+                <span key={c} className="flex-1" style={{ backgroundColor: c }} />
+            ))}
+        </div>
+    );
+}
+
 export function SectionHeading({
     index,
     eyebrow,
@@ -139,9 +152,9 @@ export function SectionHeading({
             <div className={`max-w-3xl space-y-5 ${centered ? 'flex flex-col items-center' : 'min-w-0'}`}>
                 {(index || eyebrow) && (
                     <div className={`inline-flex items-center gap-3 ${centered ? 'justify-center' : ''}`}>
-                        <span className={`h-px w-7 ${light ? 'bg-brand-gold-bright/60' : 'bg-[#450D15]'}`} />
+                        <span className={`h-px w-7 ${light ? 'bg-brand-gold-bright/60' : 'bg-[#5E0A0A]'}`} />
                         <p
-                            className={`text-[11px] font-semibold uppercase ${light ? 'text-brand-gold-bright/85' : 'text-brand-gold-muted'} ${
+                            className={`text-xs font-semibold uppercase ${light ? 'text-brand-gold-bright/85' : 'text-brand-gold-muted'} ${
                                 centered ? 'tracking-[0.28em]' : 'tracking-[0.22em] sm:tracking-[0.28em]'
                             }`}
                         >
@@ -157,7 +170,7 @@ export function SectionHeading({
                     {title}
                 </TitleTag>
                 {intro && (
-                    <p className={`max-w-2xl text-[15px] leading-relaxed sm:text-base ${light ? 'text-[#F7F3EA]/60' : 'text-[#4A4F5C]'}`}>
+                    <p className={`max-w-2xl text-base leading-relaxed sm:text-base ${light ? 'text-[#F7F3EA]/60' : 'text-[#4A4F5C]'}`}>
                         {intro}
                     </p>
                 )}
@@ -174,8 +187,8 @@ export function SectionHeading({
 }
 
 export function GhostLink({ href, children, light = false, internal = false }: { href: string; children: React.ReactNode; light?: boolean; internal?: boolean }) {
-    const cls = `group inline-flex items-center gap-2 border-b pb-1 text-[13px] font-medium tracking-wide transition-colors ${
-        light ? 'border-[#F4C2C7]/40 text-[#F7F3EA] hover:border-[#F4C2C7]' : 'border-[#0B1220]/20 text-[#0B1220] hover:border-[#5E121D]'
+    const cls = `group inline-flex items-center gap-2 border-b pb-1 text-sm font-medium tracking-wide transition-colors ${
+        light ? 'border-[#FFC27D]/40 text-[#F7F3EA] hover:border-[#FFC27D]' : 'border-[#0B1220]/20 text-[#0B1220] hover:border-[#8B0505]'
     }`;
     const inner = (
         <>
@@ -187,7 +200,7 @@ export function GhostLink({ href, children, light = false, internal = false }: {
 }
 
 export function ExploreLink({ href, children, light = false, internal = true }: { href: string; children: React.ReactNode; light?: boolean; internal?: boolean }) {
-    const cls = `group inline-flex items-center gap-2 text-[14px] font-medium ${light ? 'text-[#F7F3EA]' : 'text-[#0B1220]'}`;
+    const cls = `group inline-flex items-center gap-2 text-sm font-medium ${light ? 'text-[#F7F3EA]' : 'text-[#0B1220]'}`;
     const inner = (
         <>
             <span className={`relative pb-1 after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:transition-transform after:duration-500 group-hover:after:scale-x-50 ${light ? 'after:bg-[#F7F3EA]' : 'after:bg-[#0B1220]'}`}>
@@ -207,25 +220,25 @@ export function CollegeEmblem({ logo, code, name, size = 88 }: { logo?: string |
     return (
         <div className="relative shrink-0" style={{ width: size, height: size }}>
             <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full transition-transform duration-[1200ms] ease-out group-hover:rotate-[30deg]" aria-hidden="true">
-                <circle cx="50" cy="50" r="48.5" fill="none" stroke="#450D15" strokeWidth="0.6" opacity="0.55" />
+                <circle cx="50" cy="50" r="48.5" fill="none" stroke="#5E0A0A" strokeWidth="0.6" opacity="0.55" />
                 {Array.from({ length: 48 }).map((_, i) => {
                     const a = (i * 7.5 * Math.PI) / 180;
                     const r2 = i % 4 === 0 ? 44 : 45.5;
                     // Rounded so server and browser Math.sin/cos agree on the printed value (hydration-safe).
                     const pt = (radius: number, fn: (n: number) => number) => (50 + radius * fn(a)).toFixed(3);
-                    return <line key={i} x1={pt(47, Math.cos)} y1={pt(47, Math.sin)} x2={pt(r2, Math.cos)} y2={pt(r2, Math.sin)} stroke="#450D15" strokeWidth="0.6" opacity="0.6" />;
+                    return <line key={i} x1={pt(47, Math.cos)} y1={pt(47, Math.sin)} x2={pt(r2, Math.cos)} y2={pt(r2, Math.sin)} stroke="#5E0A0A" strokeWidth="0.6" opacity="0.6" />;
                 })}
             </svg>
             <div
                 style={{ inset }}
-                className={`absolute flex items-center justify-center overflow-hidden rounded-full ring-1 ring-[#450D15]/50 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.6)] ${
-                    showLogo ? 'bg-white' : 'bg-gradient-to-br from-[#450D15] via-[#2E080E] to-[#1A0408]'
+                className={`absolute flex items-center justify-center overflow-hidden rounded-full ring-1 ring-[#5E0A0A]/50 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.6)] ${
+                    showLogo ? 'bg-white' : 'bg-gradient-to-br from-[#5E0A0A] via-[#2A0606] to-[#1A0505]'
                 }`}
             >
                 {showLogo ? (
                     <img src={logo!} alt={`${name} crest`} loading="lazy" onError={() => setFailed(true)} className="h-full w-full object-contain p-[8%]" />
                 ) : (
-                    <span style={{ fontSize }} className="bg-gradient-to-b from-[#F4C2C7] to-[#E89CA7] bg-clip-text font-serif leading-none font-medium text-transparent">
+                    <span style={{ fontSize }} className="bg-gradient-to-b from-[#FFC27D] to-[#F7941D] bg-clip-text font-serif leading-none font-medium text-transparent">
                         {code}
                     </span>
                 )}

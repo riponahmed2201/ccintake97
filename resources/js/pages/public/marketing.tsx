@@ -1,6 +1,5 @@
 import { Head } from '@inertiajs/react';
 import { LandingAbout } from '@/components/landing/LandingAbout';
-import { LandingCampusLife } from '@/components/landing/LandingCampusLife';
 import { LandingColleges } from '@/components/landing/LandingColleges';
 import { LandingCommittee } from '@/components/landing/LandingCommittee';
 import { LandingContact } from '@/components/landing/LandingContact';
@@ -8,6 +7,7 @@ import { LandingFooter } from '@/components/landing/LandingFooter';
 import { LandingTimeline } from '@/components/landing/LandingTimeline';
 import { LandingWelfare } from '@/components/landing/LandingWelfare';
 import type { WelcomeProps } from '@/components/landing/types';
+import { ABOUT_FAQ, AboutFaq, AboutHowToJoin, AboutStoryAside, AboutWhatWeDo } from '@/components/marketing/about-sections';
 import { MarketingCtaBand } from '@/components/marketing/marketing-cta-band';
 import { MarketingPageHero } from '@/components/marketing/marketing-page-hero';
 import PublicSiteHeader from '@/components/public-site-header';
@@ -17,13 +17,44 @@ import { assetUrl } from '@/lib/utils';
 
 type MarketingPage = 'about' | 'colleges' | 'committee' | 'welfare' | 'contact';
 
-const PAGE_META: Record<MarketingPage, { title: string; nav: string }> = {
-    about: { title: 'About — ccIntake97', nav: 'About' },
-    colleges: { title: 'Colleges — ccIntake97', nav: 'Colleges' },
-    committee: { title: 'Committee — ccIntake97', nav: 'Committee' },
-    welfare: { title: 'Welfare — ccIntake97', nav: 'Welfare' },
-    contact: { title: 'Contact — ccIntake97', nav: 'Contact' },
+const PAGE_META: Record<MarketingPage, { title: string; nav: string; path: string; description: string }> = {
+    about: {
+        title: 'About',
+        nav: 'About',
+        path: '/about',
+        description:
+            'ccIntake97 is the association of cadets who entered ten cadet colleges in 1997: a verified directory, welfare support, and a reunion planned for 2027.',
+    },
+    colleges: {
+        title: 'Colleges',
+        nav: 'Colleges',
+        path: '/colleges',
+        description: 'The ten cadet colleges of the 1997 intake, each with an equal voice in the Central Secretariat.',
+    },
+    committee: {
+        title: 'Committee',
+        nav: 'Committee',
+        path: '/committee',
+        description: 'The executive committee of the ccIntake97 alumni association.',
+    },
+    welfare: {
+        title: 'Welfare',
+        nav: 'Welfare',
+        path: '/welfare',
+        description: 'Medical lifelines, education support and relief for batchmates and their families.',
+    },
+    contact: {
+        title: 'Contact',
+        nav: 'Contact',
+        path: '/contact',
+        description: 'Write to the ccIntake97 Secretariat about membership, the 2027 reunion, or your college chapter.',
+    },
 };
+
+const SITE_EMAIL = 'secretariat@intake97.com';
+
+/** Escapes `<` so structured data can never close the script tag early. */
+const jsonLd = (data: unknown) => ({ __html: JSON.stringify(data).replace(/</g, '\\u003c') });
 
 type Props = {
     page: MarketingPage;
@@ -34,10 +65,64 @@ type Props = {
 export default function Marketing({ page, colleges = [], committee = null }: Props) {
     const meta = PAGE_META[page];
     const landing = useLandingPage(colleges);
+    const base = (import.meta.env.VITE_APP_URL as string | undefined)?.replace(/\/$/, '') ?? '';
+    const url = `${base}${meta.path}`;
+    const ogImage = assetUrl('/images/campus/hero-rcc-sunset.jpg');
 
     return (
         <SignupDialogProvider>
-            <Head title={meta.title} />
+            <Head title={meta.title}>
+                <meta head-key="description" name="description" content={meta.description} />
+                <meta head-key="og:type" property="og:type" content="website" />
+                <meta head-key="og:title" property="og:title" content={meta.title} />
+                <meta head-key="og:description" property="og:description" content={meta.description} />
+                <meta head-key="og:url" property="og:url" content={url} />
+                <meta head-key="og:image" property="og:image" content={ogImage} />
+                <meta head-key="twitter:card" name="twitter:card" content="summary_large_image" />
+                <link head-key="canonical" rel="canonical" href={url} />
+                {page === 'about' && (
+                        <script
+                            head-key="ld-organization"
+                            type="application/ld+json"
+                            dangerouslySetInnerHTML={jsonLd({
+                                '@context': 'https://schema.org',
+                                '@type': 'Organization',
+                                name: 'ccIntake97 — Cadet College Alumni Association',
+                                alternateName: 'ccIntake97',
+                                url: base || undefined,
+                                logo: assetUrl('/images/logos/97-intake/97-intake-logo.png'),
+                                slogan: 'Friends Forever',
+                                email: SITE_EMAIL,
+                                address: { '@type': 'PostalAddress', streetAddress: 'Gulshan-2 / Mohakhali DOHS', addressLocality: 'Dhaka', addressCountry: 'BD' },
+                            })}
+                        />
+                )}
+                {page === 'about' && (
+                        <script
+                            head-key="ld-faq"
+                            type="application/ld+json"
+                            dangerouslySetInnerHTML={jsonLd({
+                                '@context': 'https://schema.org',
+                                '@type': 'FAQPage',
+                                mainEntity: ABOUT_FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+                            })}
+                        />
+                )}
+                {page === 'about' && (
+                        <script
+                            head-key="ld-breadcrumb"
+                            type="application/ld+json"
+                            dangerouslySetInnerHTML={jsonLd({
+                                '@context': 'https://schema.org',
+                                '@type': 'BreadcrumbList',
+                                itemListElement: [
+                                    { '@type': 'ListItem', position: 1, name: 'Home', item: base ? `${base}/` : '/' },
+                                    { '@type': 'ListItem', position: 2, name: 'About', item: url },
+                                ],
+                            })}
+                        />
+                )}
+            </Head>
             <div className="min-h-screen bg-white font-sans text-brand-navy antialiased selection:bg-brand-gold selection:text-white">
                 <PublicSiteHeader active={meta.nav} surface="white" />
                 <main id="main-content">
@@ -46,32 +131,31 @@ export default function Marketing({ page, colleges = [], committee = null }: Pro
                             <MarketingPageHero
                                 image={assetUrl('/images/campus/cadets-in-class.jpg')}
                                 eyebrow="Our story"
+                                breadcrumb="About"
+                                imageStrength={55}
                                 title={
                                     <>
-                                        Bound by a <em className="font-normal italic text-[#F4C2C7]">shared</em> beginning.
+                                        Bound by a <em className="font-normal italic text-[#FFC27D]">shared</em> beginning.
                                     </>
                                 }
-                                intro="INTAKE 1997 brings together the cadets who entered ten cadet colleges that year — one cohort, still known to each other by college, house and roll."
-                                stats={[
-                                    { value: '1997', label: 'Induction' },
-                                    { value: '10', label: 'Colleges' },
-                                    { value: 'Class 7', label: 'Entry' },
-                                    { value: '2027', label: 'Reunion' },
-                                ]}
+                                intro="One cohort, ten colleges, and the association that keeps them together."
                             />
                             <LandingAbout
                                 omitHeading
+                                aside={<AboutStoryAside />}
                                 className="relative z-10 -mt-12 !scroll-mt-0 !pt-8 !pb-14 shadow-[0_32px_64px_-40px_rgba(9,19,36,0.22)] ring-1 ring-[#091324]/[0.07] sm:-mt-16 sm:!pt-10 sm:!pb-16 lg:mx-auto lg:max-w-[calc(1440px-5rem)] lg:rounded-[1.75rem] xl:max-w-[calc(1440px-5rem)]"
                             />
-                            <LandingTimeline className="mt-12 bg-[#F8FAFC]" />
-                            <LandingCampusLife className="!bg-white" />
+                            <AboutWhatWeDo />
+                            <LandingTimeline className="bg-[#F8FAFC]" />
+                            <AboutHowToJoin />
+                            <AboutFaq />
                             <MarketingCtaBand
                                 title="Explore the batch"
                                 description="Browse colleges, meet verified batchmates in the directory, or start your membership application."
                                 links={[
                                     { href: '/colleges', label: 'Ten cadet colleges' },
                                     { href: '/directory', label: 'Member directory (login)' },
-                                    { href: '/committee', label: 'Executive committee' },
+                                    { href: '/contact', label: 'Contact the Secretariat' },
                                 ]}
                             />
                         </>
@@ -83,7 +167,7 @@ export default function Marketing({ page, colleges = [], committee = null }: Pro
                                 eyebrow="Constituent network"
                                 title={
                                     <>
-                                        Ten colleges. <em className="font-normal italic text-[#F4C2C7]">Equal voice.</em>
+                                        Ten colleges. <em className="font-normal italic text-[#FFC27D]">Equal voice.</em>
                                     </>
                                 }
                                 intro="Every constituent cadet college from the 1997 intake holds an equal seat and sovereign parity in the Central Secretariat."
@@ -124,7 +208,7 @@ export default function Marketing({ page, colleges = [], committee = null }: Pro
                                 eyebrow="Secretariat stewardship"
                                 title={
                                     <>
-                                        Led by <em className="font-normal italic text-[#F4C2C7]">batchmates.</em>
+                                        Led by <em className="font-normal italic text-[#FFC27D]">batchmates.</em>
                                     </>
                                 }
                                 intro="The Central Executive Committee — elected from every college chapter to serve the whole intake with zero hierarchy."
@@ -160,7 +244,7 @@ export default function Marketing({ page, colleges = [], committee = null }: Pro
                                 eyebrow="The Sacred Covenant"
                                 title={
                                     <>
-                                        We leave <em className="font-normal italic text-[#F4C2C7]">no comrade</em> behind.
+                                        We leave <em className="font-normal italic text-[#FFC27D]">no comrade</em> behind.
                                     </>
                                 }
                                 intro="Medical lifelines, protected futures for the children of fallen batchmates, and privileges shared among our own."
@@ -194,7 +278,7 @@ export default function Marketing({ page, colleges = [], committee = null }: Pro
                                 eyebrow="Central Secretariat"
                                 title={
                                     <>
-                                        Write to the <em className="font-normal italic text-[#F4C2C7]">Council.</em>
+                                        Write to the <em className="font-normal italic text-[#FFC27D]">Council.</em>
                                     </>
                                 }
                                 intro="For membership verification, Grand Reunion 2027 reservations, welfare endowments, or regional chapter affiliations."

@@ -8,7 +8,7 @@ const primaryBase =
 
 const variants = {
     cream: 'bg-brand-cream-text px-7 py-4 text-brand-navy shadow-[0_10px_28px_-10px_rgba(11,18,32,0.28)] hover:bg-white hover:-translate-y-0.5',
-    gold: 'bg-gradient-to-r from-[#6E1622] via-[#450D15] to-[#5E121D] px-7 py-4 text-white shadow-[0_14px_34px_-10px_rgba(94,18,29,0.55)] hover:brightness-110 hover:-translate-y-0.5',
+    gold: 'bg-gradient-to-r from-[#A30B0B] via-[#5E0A0A] to-[#8B0505] px-7 py-4 text-white shadow-[0_14px_34px_-10px_rgba(139,5,5,0.55)] hover:brightness-110 hover:-translate-y-0.5',
     navy: 'border border-brand-gold-bright/50 bg-brand-navy px-7 py-4 text-brand-cream-text shadow-[0_12px_30px_-12px_rgba(7,16,24,0.65)] hover:bg-brand-ink-deep hover:-translate-y-0.5',
 } as const;
 
@@ -60,7 +60,7 @@ export function PrimaryCta({ children, variant = 'navy', icon = true, className 
 export function SecondaryCta({ onClick, children }: { onClick?: () => void; children: ReactNode }) {
     if (onClick) {
         return (
-            <button type="button" onClick={onClick} className="group inline-flex items-center gap-2 text-[14px] font-medium text-brand-cream-text">
+            <button type="button" onClick={onClick} className="group inline-flex items-center gap-2 text-sm font-medium text-brand-cream-text">
                 <span className="relative pb-1 after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:bg-brand-cream-text after:transition-transform after:duration-500 group-hover:after:scale-x-50">
                     {children}
                 </span>

@@ -40,10 +40,10 @@ export function LandingColleges({
                             key={tab}
                             type="button"
                             onClick={() => setSelectedRegion(tab)}
-                            className={`relative -mb-px border-b-2 pb-3 text-[14px] whitespace-nowrap transition-colors duration-300 ${
+                            className={`relative -mb-px border-b-2 pb-3 text-sm whitespace-nowrap transition-colors duration-300 ${
                                 active
-                                    ? 'border-[#450D15] font-semibold text-[#450D15]'
-                                    : 'border-transparent font-medium text-[#091324]/75 hover:border-[#450D15]/35 hover:text-[#450D15]'
+                                    ? 'border-[#5E0A0A] font-semibold text-[#5E0A0A]'
+                                    : 'border-transparent font-medium text-[#091324]/75 hover:border-[#5E0A0A]/35 hover:text-[#5E0A0A]'
                             }`}
                         >
                             {tab === 'All' ? 'All (10)' : tab === 'Girls Colleges' ? 'Girls’' : tab}
@@ -55,17 +55,17 @@ export function LandingColleges({
     );
 
     return (
-                        <section id={omitHeading ? undefined : 'colleges'} className={`${LANDING_SECTION} border-y border-[#450D15]/[0.06] bg-[#FAF5F6] ${className}`.trim()}>
+                        <section id={omitHeading ? undefined : 'colleges'} className={`${LANDING_SECTION} border-y border-[#5E0A0A]/[0.06] bg-[#FAF5F6] ${className}`.trim()}>
                             <div className={LANDING_CONTAINER}>
                                 {omitHeading ? (
                                     <Reveal>
                                         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
                                             <div>
-                                                <p className="text-[11px] font-medium tracking-[0.26em] text-[#5E121D] uppercase">
+                                                <p className="text-xs font-medium tracking-[0.26em] text-[#8B0505] uppercase">
                                                     Select a Campus
                                                 </p>
                                                 <h2 className="mt-2 font-serif text-2xl font-medium text-[#091324] sm:text-3xl">
-                                                    Browse by <em className="font-normal italic text-[#5E121D]">region.</em>
+                                                    Browse by <em className="font-normal italic text-[#8B0505]">region.</em>
                                                 </h2>
                                             </div>
                                             {regionTabs}
@@ -75,13 +75,13 @@ export function LandingColleges({
                                     <Reveal>
                                         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
                                             <div className="max-w-2xl">
-                                                <p className="text-[11px] font-medium tracking-[0.26em] text-[#5E121D] uppercase">
+                                                <p className="text-xs font-medium tracking-[0.26em] text-[#8B0505] uppercase">
                                                     Different Cadet Colleges Intake
                                                 </p>
                                                 <h2 className="mt-4 font-serif text-5xl leading-[1.02] font-medium tracking-[-0.01em] text-[#091324] lg:text-[3.75rem]">
-                                                    Ten colleges. <em className="font-normal italic text-[#5E121D]">Equal voice.</em>
+                                                    Ten colleges. <em className="font-normal italic text-[#8B0505]">Equal voice.</em>
                                                 </h2>
-                                                <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-[#4A4F5C]">
+                                                <p className="mt-5 max-w-xl text-base leading-relaxed text-[#4A4F5C]">
                                                     Every constituent college holds an equal seat in the Central Secretariat.
                                                 </p>
                                             </div>
@@ -102,14 +102,14 @@ export function LandingColleges({
                                                         className="absolute inset-0 -z-10 h-full w-full animate-[heroZoom_9s_ease-out_forwards] object-cover motion-reduce:animate-none transition-opacity duration-700"
                                                     />
                                                 ) : (
-                                                    <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_75%_30%,rgba(200,162,82,0.25),transparent_55%)]" />
+                                                    <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_75%_30%,rgba(247,148,29,0.25),transparent_55%)]" />
                                                 )}
                                             </div>
                                             <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/55 to-black/30 lg:from-black/85 lg:via-black/35 lg:to-black/5" />
                                             <div className="absolute inset-x-0 top-0 -z-10 h-28 bg-gradient-to-b from-black/45 to-transparent" />
         
                                             <div className="flex min-h-[500px] flex-col justify-between p-6 sm:p-10 lg:min-h-[600px] lg:p-12">
-                                                <div className="flex items-start justify-between text-[11px] tracking-[0.2em] uppercase">
+                                                <div className="flex items-start justify-between text-xs tracking-[0.2em] uppercase">
                                                     <span className="text-white">
                                                         <span className="font-serif text-lg tracking-normal normal-case italic">{String(CADET_COLLEGES_DATA.findIndex((c) => c.short_name === activeCollege.short_name) + 1).padStart(2, '0')}</span>
                                                         <span className="text-[#F7F3EA]/75"> / {CADET_COLLEGES_DATA.length}</span>
@@ -123,7 +123,7 @@ export function LandingColleges({
                                                             <CollegeEmblem logo={activeCollege.logo_url} code={activeCollege.short_name} name={activeCollege.name} size={84} />
                                                             <div>
                                                                 <h3 className="font-serif text-[2.1rem] leading-[1.05] font-medium sm:text-5xl">{activeCollege.name}</h3>
-                                                                <p className="mt-2 font-serif text-lg text-[#F4C2C7] italic">{activeCollege.tagline}</p>
+                                                                <p className="mt-2 font-serif text-lg text-[#FFC27D] italic">{activeCollege.tagline}</p>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -136,8 +136,8 @@ export function LandingColleges({
                                                                 { k: 'Houses', v: activeCollege.houses, wide: true },
                                                             ].map((d) => (
                                                                 <div key={d.k} className={d.wide ? 'col-span-3' : undefined}>
-                                                                    <dt className="text-[10.5px] tracking-[0.2em] text-[#F7F3EA]/50 uppercase">{d.k}</dt>
-                                                                    <dd className="mt-1 text-[14px] font-medium">{d.v}</dd>
+                                                                    <dt className="text-xs tracking-[0.2em] text-[#F7F3EA]/50 uppercase">{d.k}</dt>
+                                                                    <dd className="mt-1 text-sm font-medium">{d.v}</dd>
                                                                 </div>
                                                             ))}
                                                         </dl>
@@ -180,23 +180,23 @@ export function LandingColleges({
                                                         {photo ? (
                                                             <img src={photo} alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110" />
                                                         ) : (
-                                                            <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_70%_25%,rgba(201,165,92,0.35),transparent_60%),linear-gradient(135deg,#450D15,#1B0A10)]">
+                                                            <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_70%_25%,rgba(247,148,29,0.35),transparent_60%),linear-gradient(135deg,#5E0A0A,#1E0707)]">
                                                                 <span className="absolute -top-2 right-3 font-serif text-6xl font-semibold text-white/10">{col.short_name}</span>
                                                             </div>
                                                         )}
                                                         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-                                                        <div className={`absolute inset-0 transition-all duration-300 ${active ? 'ring-[3px] ring-[#450D15] ring-inset' : ''}`} />
+                                                        <div className={`absolute inset-0 transition-all duration-300 ${active ? 'ring-[3px] ring-[#5E0A0A] ring-inset' : ''}`} />
                                                         <div className="absolute inset-x-0 bottom-0 flex items-center gap-2.5 p-3 sm:p-4">
                                                             <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-white/50">
                                                                 {col.logo_url ? (
                                                                     <img src={col.logo_url} alt="" className="h-full w-full object-contain p-0.5" />
                                                                 ) : (
-                                                                    <span className="font-serif text-[10px] text-[#0B1220]">{col.short_name}</span>
+                                                                    <span className="font-serif text-xs text-[#0B1220]">{col.short_name}</span>
                                                                 )}
                                                             </span>
                                                             <span className="min-w-0">
-                                                                <span className="block truncate text-[13.5px] leading-tight font-semibold">{col.name.replace(/ Cadet College$/, '')}</span>
-                                                                <span className="block text-[11px] text-white/65">Est. {col.established}</span>
+                                                                <span className="block truncate text-sm leading-tight font-semibold">{col.name.replace(/ Cadet College$/, '')}</span>
+                                                                <span className="block text-xs text-white/65">Est. {col.established}</span>
                                                             </span>
                                                         </div>
                                                     </button>

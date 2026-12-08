@@ -1,6 +1,6 @@
 import { PrimaryCta } from '@/components/landing/cta';
 import { LANDING_CONTAINER, LANDING_HERO_INNER } from '@/components/landing/layout';
-import { CountUp, ExploreLink, Reveal } from '@/components/landing/primitives';
+import { BrandRibbon, CountUp, ExploreLink, Reveal } from '@/components/landing/primitives';
 import { useSignupDialog } from '@/contexts/signup-dialog-context';
 import { HERO_INTERVAL, HERO_SLIDES } from '@/components/landing/constants';
 import type { CmsData, CmsSlideItem, MergedCollege, WelcomeMetrics } from '@/components/landing/types';
@@ -41,7 +41,7 @@ function HeroSlideDot({
                         cy="10"
                         r={HERO_DOT_RING_R}
                         fill="none"
-                        stroke="#F4C2C7"
+                        stroke="#FFC27D"
                         strokeWidth="1.75"
                         strokeLinecap="round"
                         strokeDasharray={HERO_DOT_RING_C}
@@ -113,7 +113,7 @@ export function LandingHero({
             <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/30 to-black/10 sm:from-black/55 sm:via-transparent sm:to-transparent" />
             <div className={`${LANDING_CONTAINER} ${LANDING_HERO_INNER}`}>
                 <Reveal>
-                    <p className="mb-5 inline-flex items-center gap-3 rounded-full border border-white/25 bg-black/40 px-4 py-1.5 text-[11px] font-semibold tracking-[0.3em] text-white uppercase backdrop-blur-md sm:mb-6 sm:text-xs">
+                    <p className="mb-5 inline-flex items-center gap-3 rounded-full border border-white/25 bg-black/40 px-4 py-1.5 text-xs font-semibold tracking-[0.3em] text-white uppercase backdrop-blur-md sm:mb-6 sm:text-xs">
                         <span className="h-1.5 w-1.5 rounded-full bg-brand-gold-bright" />
                         Friends Forever
                     </p>
@@ -141,7 +141,8 @@ export function LandingHero({
             </div>
         </section>
 
-        <div className="border-b border-[#450D15]/15 bg-[#450D15] text-white">
+        <div className="relative border-b border-[#5E0A0A]/15 bg-[#5E0A0A] text-white">
+            <BrandRibbon className="absolute inset-x-0 top-0" />
             <div className={`${LANDING_CONTAINER} flex flex-col gap-6 py-5 sm:flex-row sm:items-center sm:justify-between lg:py-6`}>
                 <dl className="flex gap-10 sm:gap-16">
                     {[
@@ -153,7 +154,7 @@ export function LandingHero({
                             <dd className="font-sans text-3xl font-bold tracking-tight text-white tabular-nums sm:text-4xl">
                                 {st.l === 'Intake' ? st.v : <CountUp value={st.v} />}
                             </dd>
-                            <dt className="mt-1 text-[11px] font-medium tracking-[0.24em] text-[#F4C2C7]/85 uppercase">{st.l}</dt>
+                            <dt className="mt-1 text-xs font-medium tracking-[0.24em] text-[#FFC27D]/85 uppercase">{st.l}</dt>
                         </div>
                     ))}
                 </dl>
@@ -164,8 +165,8 @@ export function LandingHero({
                             return col?.logo_url ? <img src={col.logo_url} alt="" className="h-9 w-9 rounded-full bg-white object-contain p-0.5" /> : null;
                         })()}
                         <div className="sm:text-right">
-                            <div className="text-[14px] font-medium text-white">{slides[activeIndex].caption}</div>
-                            <div className="text-[11px] tracking-[0.18em] text-[#F4C2C7]/75 uppercase">
+                            <div className="text-sm font-medium text-white">{slides[activeIndex].caption}</div>
+                            <div className="text-xs tracking-[0.18em] text-[#FFC27D]/75 uppercase">
                                 {String(activeIndex + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
                             </div>
                         </div>

@@ -10,15 +10,18 @@
 @theme {
     /* Editorial serif for prestigious display headings + Manrope for crisp modern UI. */
     --font-sans:
-        'Manrope', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Manrope', 'Noto Sans Bengali', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
         'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
     --font-serif:
-        'Playfair Display', Georgia, 'Times New Roman', serif;
+        'Playfair Display', 'Noto Serif Bengali', Georgia, 'Times New Roman', serif;
     --font-nav:
-        'Manrope', ui-sans-serif, system-ui, sans-serif;
+        'Manrope', 'Noto Sans Bengali', ui-sans-serif, system-ui, sans-serif;
+    /* Admin and member panels: dense data UI reads best in Inter. */
+    --font-ui:
+        'Inter', 'Noto Sans Bengali', ui-sans-serif, system-ui, sans-serif;
     /* Brand wordmark only — matches the outlined lettering in the crest logo. */
     --font-brand:
-        'Playfair Display', Georgia, 'Times New Roman', serif;
+        'Playfair Display', 'Noto Serif Bengali', Georgia, 'Times New Roman', serif;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -69,9 +72,9 @@
 
     --color-brand-navy: #101a2c;
     --color-brand-cream: #F8FAFC;
-    --color-brand-gold: #450D15;
-    --color-brand-gold-bright: #F4C2C7;
-    --color-brand-gold-muted: #5E121D;
+    --color-brand-gold: #5E0A0A;
+    --color-brand-gold-bright: #FFC27D;
+    --color-brand-gold-muted: #8B0505;
     --color-brand-ink-deep: #071018;
     --color-brand-cream-text: #F8FAFC;
 }
@@ -187,18 +190,46 @@
     }
 
     ::selection {
-        background-color: #450d15;
+        background-color: #5E0A0A;
         color: #fff;
     }
 
     :focus-visible {
-        outline: 2px solid #c8a252;
+        outline: 2px solid #f7941d;
         outline-offset: 3px;
+    }
+
+    html {
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+        font-family: var(--font-sans);
+        font-size: 16px;
     }
 
     body {
         @apply bg-background text-foreground;
         -webkit-tap-highlight-color: transparent;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+        font-feature-settings: 'kern', 'liga';
+        line-height: 1.6;
+    }
+
+    /* Playfair defaults to old-style figures; years and counts read better lining. */
+    .font-serif,
+    .font-brand {
+        font-variant-numeric: lining-nums;
+    }
+
+    h1,
+    h2,
+    h3 {
+        text-wrap: balance;
+    }
+
+    p {
+        text-wrap: pretty;
     }
 
     /* Public site on phones: leave room for the fixed bottom tab bar (see SiteHeader). */

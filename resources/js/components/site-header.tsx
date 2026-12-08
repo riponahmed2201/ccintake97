@@ -107,31 +107,21 @@ export function SiteHeader({
         <>
         <header className={headerShell}>
             <div className={`flex h-[76px] items-center justify-between ${LANDING_CONTAINER}`}>
-                <Link href="/" className="group flex shrink-0 items-center gap-3">
+                <Link href="/" aria-label="ccIntake97 home" className="group flex shrink-0 items-center">
                     <BrandMark
+                        tone={variant === 'hero' && !solidHeader ? 'light' : 'dark'}
                         className={`shrink-0 transition-all duration-500 group-hover:scale-[1.03] ${
                             variant === 'hero' && !solidHeader
                                 ? 'h-[88px] w-[88px] translate-y-3 drop-shadow-[0_10px_22px_rgba(11,18,32,0.45)] sm:h-[112px] sm:w-[112px] sm:translate-y-4'
-                                : 'h-[58px] w-[58px] drop-shadow-[0_2px_6px_rgba(11,18,32,0.12)] sm:h-[64px] sm:w-[64px]'
+                                : 'h-[62px] w-[62px] sm:h-[70px] sm:w-[70px]'
                         }`}
                     />
-                    <span
-                        className={`overflow-hidden leading-tight whitespace-nowrap transition-all duration-500 ${
-                            variant === 'hero' && !solidHeader
-                                ? 'pointer-events-none max-w-0 opacity-0'
-                                : 'max-w-[200px] opacity-100'
-                        }`}
-                    >
-                        <span className="block font-brand text-[22px] font-semibold tracking-[0.02em] text-brand-navy">
-                            ccIntake<span className="text-brand-gold [font-variant-numeric:lining-nums]">97</span>
-                        </span>
-                    </span>
                 </Link>
 
                 <nav className="hidden items-center gap-9 xl:flex" aria-label="Primary">
                     {NAV_LINKS.map((l) => {
                         const isActive = linkActive(l.href);
-                        const linkClass = `relative font-nav text-[16px] font-medium transition-colors duration-300 after:absolute after:-bottom-1.5 after:left-0 after:h-px after:bg-brand-gold after:transition-all after:duration-300 hover:after:w-full ${
+                        const linkClass = `relative font-nav text-base font-medium transition-colors duration-300 after:absolute after:-bottom-1.5 after:left-0 after:h-px after:bg-brand-gold after:transition-all after:duration-300 hover:after:w-full ${
                             isActive ? 'after:w-full' : 'after:w-0'
                         } ${
                             solidHeader
@@ -139,8 +129,8 @@ export function SiteHeader({
                                   ? 'text-brand-gold-muted hover:text-brand-gold-muted'
                                   : 'text-brand-navy hover:text-brand-gold-muted'
                                 : isActive
-                                  ? 'text-[#F4C2C7]'
-                                  : 'text-white hover:text-[#F4C2C7]'
+                                  ? 'text-[#FFC27D]'
+                                  : 'text-white hover:text-[#FFC27D]'
                         }`;
                         return (
                             <Link key={l.href} href={l.href} aria-current={isActive ? 'page' : undefined} className={linkClass}>
@@ -154,10 +144,10 @@ export function SiteHeader({
                     {variant === 'hero' && (
                         <a
                             href="#reunion"
-                            className={`hidden items-center gap-2 rounded-full border px-4 py-2 font-nav text-[15px] font-medium transition-all duration-300 lg:inline-flex ${
+                            className={`hidden items-center gap-2 rounded-full border px-4 py-2 font-nav text-base font-medium transition-all duration-300 lg:inline-flex ${
                                 solidHeader
                                     ? 'border-brand-gold-muted/40 text-brand-gold-muted hover:bg-brand-gold-muted/10'
-                                    : 'border-[#F4C2C7]/40 text-[#F4C2C7] hover:bg-white/5'
+                                    : 'border-[#FFC27D]/40 text-[#FFC27D] hover:bg-white/5'
                             }`}
                         >
                             <span className="h-1.5 w-1.5 rounded-full bg-brand-gold" />
@@ -167,14 +157,14 @@ export function SiteHeader({
                     {auth?.user ? (
                         <Link
                             href="/dashboard"
-                            className="hidden items-center gap-2 rounded-full bg-gradient-to-r from-[#6E1622] via-[#450D15] to-[#5E121D] px-5 py-2.5 font-nav md:inline-flex text-[15px] font-medium text-white shadow-[0_10px_24px_-8px_rgba(94,18,29,0.5)] transition-all duration-300 hover:brightness-110"
+                            className="hidden items-center gap-2 rounded-full bg-gradient-to-r from-[#A30B0B] via-[#5E0A0A] to-[#8B0505] px-5 py-2.5 font-nav md:inline-flex text-base font-medium text-white shadow-[0_10px_24px_-8px_rgba(139,5,5,0.5)] transition-all duration-300 hover:brightness-110"
                         >
                             Member Portal <ArrowRight className="h-3.5 w-3.5 text-white" />
                         </Link>
                     ) : (
                         <Link
                             href="/login"
-                            className="hidden items-center gap-2 rounded-full bg-gradient-to-r from-[#6E1622] via-[#450D15] to-[#5E121D] px-5 py-2.5 font-nav md:inline-flex text-[15px] font-medium text-white shadow-[0_10px_24px_-8px_rgba(94,18,29,0.5)] transition-all duration-300 hover:brightness-110"
+                            className="hidden items-center gap-2 rounded-full bg-gradient-to-r from-[#A30B0B] via-[#5E0A0A] to-[#8B0505] px-5 py-2.5 font-nav md:inline-flex text-base font-medium text-white shadow-[0_10px_24px_-8px_rgba(139,5,5,0.5)] transition-all duration-300 hover:brightness-110"
                         >
                             <UserRound className="h-4 w-4 text-white" />
                             <span>Sign in</span>
@@ -208,7 +198,7 @@ export function SiteHeader({
                             href={l.href}
                             aria-current={linkActive(l.href) ? 'page' : undefined}
                             onClick={closeMobile}
-                            className={`flex items-center justify-between border-b border-brand-navy/[0.06] py-3.5 font-nav text-[18px] font-medium ${
+                            className={`flex items-center justify-between border-b border-brand-navy/[0.06] py-3.5 font-nav text-lg font-medium ${
                                 linkActive(l.href) ? 'text-brand-gold-muted' : 'text-brand-navy'
                             }`}
                         >
@@ -220,14 +210,14 @@ export function SiteHeader({
                         <a
                             href="#reunion"
                             onClick={closeMobile}
-                            className="flex items-center justify-between py-3.5 font-nav text-[18px] font-medium text-brand-gold-muted"
+                            className="flex items-center justify-between py-3.5 font-nav text-lg font-medium text-brand-gold-muted"
                         >
                             Grand Reunion 2027
                             <ArrowRight className="h-4 w-4" />
                         </a>
                     )}
                     <div className="mt-4 grid grid-cols-2 gap-3">
-                        <Link href="/login" onClick={closeMobile} className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#6E1622] via-[#450D15] to-[#5E121D] py-3 text-center text-sm font-medium text-white shadow-[0_10px_24px_-8px_rgba(94,18,29,0.5)] transition-all hover:brightness-110">
+                        <Link href="/login" onClick={closeMobile} className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#A30B0B] via-[#5E0A0A] to-[#8B0505] py-3 text-center text-sm font-medium text-white shadow-[0_10px_24px_-8px_rgba(139,5,5,0.5)] transition-all hover:brightness-110">
                             <UserRound className="h-4 w-4 text-white" />
                             Sign in
                         </Link>
@@ -252,11 +242,11 @@ export function SiteHeader({
                             <Link
                                 href={t.href}
                                 aria-current={active ? 'page' : undefined}
-                                className={`flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
-                                    active ? 'text-[#5E121D]' : 'text-[#6B7280] active:text-[#5E121D]'
+                                className={`flex h-full flex-col items-center justify-center gap-1 text-xs font-medium transition-colors ${
+                                    active ? 'text-[#8B0505]' : 'text-[#6B7280] active:text-[#8B0505]'
                                 }`}
                             >
-                                <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${active ? 'bg-[#5E121D]/10' : ''}`}>
+                                <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${active ? 'bg-[#8B0505]/10' : ''}`}>
                                     <Icon className="h-[22px] w-[22px]" strokeWidth={active ? 2.2 : 1.75} />
                                 </span>
                                 {t.label}

@@ -7,7 +7,8 @@ export const LANDING_CONTAINER = 'mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:
 export const LANDING_SECTION = 'scroll-mt-20 py-20 sm:py-24 lg:py-28';
 
 /** Horizontal inset for full-bleed carousels — aligns with the container on large screens. */
-export const LANDING_BLEED = 'px-5 sm:px-8 lg:px-[max(2.5rem,calc((100vw_-_1440px)/2_+_2.5rem))]';
+export const LANDING_BLEED =
+    'px-5 sm:px-8 lg:px-[max(2.5rem,calc((100vw_-_1440px)/2_+_2.5rem))] scroll-px-5 sm:scroll-px-8 lg:scroll-px-[max(2.5rem,calc((100vw_-_1440px)/2_+_2.5rem))]';
 
 /** Distance from section heading to primary content. */
 export const LANDING_SECTION_BODY = 'mt-12 lg:mt-14';

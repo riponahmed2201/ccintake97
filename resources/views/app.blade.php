@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-        <meta name="theme-color" content="#450D15">
+        <meta name="theme-color" content="#5E0A0A">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -36,19 +36,17 @@
             }
         </style>
 
-        {{-- ccIntake97 crest favicon. Bump ?v= when the icon changes so browsers refetch. --}}
-        <link rel="icon" href="{{ asset('favicon.ico?v=5') }}" sizes="any">
-        <link rel="icon" href="{{ asset('favicon-32x32.png?v=5') }}" type="image/png" sizes="32x32">
-        <link rel="icon" href="{{ asset('favicon-16x16.png?v=5') }}" type="image/png" sizes="16x16">
-        <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png?v=5') }}" sizes="180x180">
-        <link rel="manifest" href="{{ asset('site.webmanifest?v=5') }}">
+        {{-- ccIntake97 "97 Intake" logo favicon. Bump ?v= when the icon changes so browsers refetch. --}}
+        <link rel="icon" href="{{ asset('favicon.ico?v=6') }}" sizes="any">
+        <link rel="icon" href="{{ asset('favicon-32x32.png?v=6') }}" type="image/png" sizes="32x32">
+        <link rel="icon" href="{{ asset('favicon-16x16.png?v=6') }}" type="image/png" sizes="16x16">
+        <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png?v=6') }}" sizes="180x180">
+        <link rel="manifest" href="{{ asset('site.webmanifest?v=6') }}">
         <meta name="theme-color" content="#0B1220">
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
-
-        @fonts
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
 
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])

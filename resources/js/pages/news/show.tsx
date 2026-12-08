@@ -14,10 +14,10 @@ export default function NewsShow({ article }: { article: Article }) {
             <div className="min-h-screen bg-brand-cream font-sans text-brand-navy antialiased">
                 <SiteHeader variant="solid" />
                 <main className="mx-auto max-w-3xl px-5 py-16 sm:px-8 lg:py-24">
-                    <Link href="/" className="text-[14px] font-medium text-brand-gold-muted hover:text-brand-navy">
+                    <Link href="/" className="text-sm font-medium text-brand-gold-muted hover:text-brand-navy">
                         ← Back to home
                     </Link>
-                    <div className="mt-8 flex flex-wrap items-center gap-3 text-[11px] tracking-[0.18em] text-brand-gold-muted uppercase">
+                    <div className="mt-8 flex flex-wrap items-center gap-3 text-xs tracking-[0.18em] text-brand-gold-muted uppercase">
                         <span>{article.category?.name ?? 'Gazette'}</span>
                         {published && <span className="text-brand-navy/45 normal-case tracking-normal">{published}</span>}
                         {article.author?.name && <span className="text-brand-navy/45 normal-case tracking-normal">By {article.author.name}</span>}

@@ -92,7 +92,7 @@ export default function Register({ passwordRules }: Props) {
 
                             <Button
                                 type="submit"
-                                className="mt-2 h-11 w-full bg-[#450D15] text-white hover:bg-[#5E121D]"
+                                className="mt-2 h-11 w-full bg-[#5E0A0A] text-white hover:bg-[#8B0505]"
                                 tabIndex={5}
                                 data-test="register-user-button"
                             >
