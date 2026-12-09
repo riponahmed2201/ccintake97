@@ -29,7 +29,11 @@ function useReunionCountdown(target: string) {
     useEffect(() => {
         const tick = () => {
             const when = new Date(target);
-            const diff = (Number.isNaN(when.getTime()) ? new Date(DEFAULT_TARGET) : when).getTime() - Date.now();
+            const diff =
+                (Number.isNaN(when.getTime())
+                    ? new Date(DEFAULT_TARGET)
+                    : when
+                ).getTime() - Date.now();
             if (diff <= 0) {
                 setParts({ days: 0, label: 'Reunion season' });
                 return;
@@ -49,7 +53,9 @@ function useReunionCountdown(target: string) {
 
 export function LandingReunion({ config }: { config?: ReunionConfig } = {}) {
     const { openSignup } = useSignupDialog();
-    const countdown = useReunionCountdown(filled(config?.target_date) ?? DEFAULT_TARGET);
+    const countdown = useReunionCountdown(
+        filled(config?.target_date) ?? DEFAULT_TARGET,
+    );
     const title = filled(config?.title);
 
     return (
@@ -59,7 +65,10 @@ export function LandingReunion({ config }: { config?: ReunionConfig } = {}) {
         >
             <div className="pointer-events-none absolute inset-0 -z-10">
                 <img
-                    src={filled(config?.bg_image) ?? assetUrl('/images/campus/reunion-parade-rcc.jpg')}
+                    src={
+                        filled(config?.bg_image) ??
+                        assetUrl('/images/campus/reunion-parade-rcc.jpg')
+                    }
                     alt=""
                     loading="lazy"
                     className="h-full w-full object-cover object-[center_30%] sm:object-[center_35%]"
@@ -77,7 +86,10 @@ export function LandingReunion({ config }: { config?: ReunionConfig } = {}) {
                             light
                             title={
                                 title ? (
-                                    withEmphasis(title, 'font-normal text-brand-gold-bright')
+                                    withEmphasis(
+                                        title,
+                                        'font-normal text-brand-gold-bright',
+                                    )
                                 ) : (
                                     <>
                                         Grand Reunion{' '}
@@ -108,7 +120,9 @@ export function LandingReunion({ config }: { config?: ReunionConfig } = {}) {
                                     {
                                         icon: MapPin,
                                         k: 'Venue',
-                                        v: filled(config?.venue) ?? 'Sena Malancha · Dhaka Club · Kurmitola',
+                                        v:
+                                            filled(config?.venue) ??
+                                            'Sena Malancha · Dhaka Club · Kurmitola',
                                     },
                                     {
                                         icon: Calendar,
@@ -188,7 +202,8 @@ export function LandingReunion({ config }: { config?: ReunionConfig } = {}) {
                                             className="w-full"
                                             onClick={openSignup}
                                         >
-                                            {filled(config?.cta_label) ?? 'Reserve your seat'}
+                                            {filled(config?.cta_label) ??
+                                                'Reserve your seat'}
                                         </PrimaryCta>
                                     </div>
                                 </div>

@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Support\SiteContact;
+use App\Support\WebsiteCmsData;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -42,7 +43,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => 'CCINTAKE97.COM',
             'site' => fn () => SiteContact::get(),
-            'siteFooter' => fn () => \App\Support\WebsiteCmsData::footer(),
+            'siteFooter' => fn () => WebsiteCmsData::footer(),
             'auth' => [
                 'user' => $user ? [
                     'id' => $user->id,

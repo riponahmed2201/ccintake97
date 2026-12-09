@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import AdminLayout from '@/layouts/admin-layout';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, ImagePlus, Plus, Save, Trash2 } from 'lucide-react';
+import { ArrowLeft, ImagePlus, Plus, Trash2 } from 'lucide-react';
 import type { College } from '@/types';
 
 interface Props {

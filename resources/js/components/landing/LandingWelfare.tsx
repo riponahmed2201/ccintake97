@@ -7,7 +7,12 @@ import {
 import { CountUp, ExploreLink, Reveal } from '@/components/landing/primitives';
 import { WELFARE_PILLARS } from '@/components/landing/constants';
 
-export type WelfareItem = { figure: string; label: string; title: string; description: string };
+export type WelfareItem = {
+    figure: string;
+    label: string;
+    title: string;
+    description: string;
+};
 
 export function LandingWelfare({
     omitHeading = false,
@@ -19,7 +24,10 @@ export function LandingWelfare({
     /** Text edited in Admin → Landing Sections; icons stay fixed by position. */
     items?: WelfareItem[] | null;
 }) {
-    const pillars = WELFARE_PILLARS.map((d, i) => ({ ...d, ...(items?.[i] ?? {}) }));
+    const pillars = WELFARE_PILLARS.map((d, i) => ({
+        ...d,
+        ...items?.[i],
+    }));
     if (omitHeading) {
         return (
             <section className={`bg-white py-12 sm:py-16 ${className}`.trim()}>

@@ -49,7 +49,9 @@ export interface CmsData {
     aboutConfig?: import('@/components/landing/LandingAbout').AboutConfig;
     reunionConfig?: import('@/components/landing/LandingReunion').ReunionConfig;
     sectors?: import('@/components/landing/LandingSectors').SectorItem[] | null;
-    welfare?: import('@/components/landing/LandingWelfare').WelfareItem[] | null;
+    welfare?:
+        | import('@/components/landing/LandingWelfare').WelfareItem[]
+        | null;
     /** Optional sections an admin can switch on in Landing Sections → Visibility. */
     visibility?: { reunion?: boolean; committee?: boolean };
 }
