@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Member;
 
 use App\Http\Controllers\Controller;
+use App\Support\PublicUrl;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -31,7 +32,7 @@ class IdCardController extends Controller
 
         return Inertia::render('member/id-card', [
             'member' => $member,
-            'photoUrl' => $user->avatar_path ? asset('storage/'.ltrim($user->avatar_path, '/')) : null,
+            'photoUrl' => $user->avatar_path ? PublicUrl::asset('storage/'.ltrim($user->avatar_path, '/')) : null,
             'qrPayload' => json_encode($qrPayload),
         ]);
     }

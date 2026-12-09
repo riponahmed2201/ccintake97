@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\HeroSlide;
 use App\Models\SystemSetting;
+use App\Support\PublicUrl;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -190,10 +191,10 @@ class CmsHeroController extends Controller
     private function resolveBannerUrl(string $path): string
     {
         if (str_starts_with($path, '/') || preg_match('#^(https?:)?//#', $path)) {
-            return asset(ltrim($path, '/'));
+            return PublicUrl::asset(ltrim($path, '/'));
         }
 
-        return asset('storage/'.ltrim($path, '/'));
+        return PublicUrl::asset('storage/'.ltrim($path, '/'));
     }
 
     private function resolveBannerSubtitle(?string $value, string $fallback): string

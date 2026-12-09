@@ -8,6 +8,7 @@ use App\Models\Business;
 use App\Models\BusinessCategory;
 use App\Models\Industry;
 use App\Models\Member;
+use App\Support\PublicUrl;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -89,7 +90,7 @@ class BusinessController extends Controller
                 'city' => $biz->city,
                 'country_code' => $biz->country_code,
                 'status' => $biz->status,
-                'logo_url' => $biz->logo_path ? asset('storage/'.ltrim($biz->logo_path, '/')) : null,
+                'logo_url' => $biz->logo_path ? PublicUrl::asset('storage/'.ltrim($biz->logo_path, '/')) : null,
                 'is_featured' => (bool) $biz->is_featured,
                 'verified_at' => $biz->verified_at?->toIso8601String(),
                 'created_at' => $biz->created_at?->toIso8601String(),

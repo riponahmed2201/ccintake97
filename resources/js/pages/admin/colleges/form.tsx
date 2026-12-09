@@ -1,20 +1,20 @@
-import React, { useMemo, useRef, useState } from "react";
-import { Head, Link, router, useForm } from "@inertiajs/react";
-import AdminLayout from "@/layouts/admin-layout";
-import { Button } from "@/components/ui/button";
-import { ArrowLeft, ImagePlus, Plus, Save, Trash2 } from "lucide-react";
-import type { College } from "@/types";
+import React, { useMemo, useRef, useState } from 'react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import AdminLayout from '@/layouts/admin-layout';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft, ImagePlus, Plus, Save, Trash2 } from 'lucide-react';
+import type { College } from '@/types';
 
 interface Props {
     college: College | null;
 }
 
 const fieldClass =
-    "h-10 w-full rounded-md border !border-[#DBDFE9] !bg-[#FCFCFC] px-3 text-[13px] font-normal !text-[#071437] !shadow-none outline-none transition-all duration-200 placeholder:!text-[#99A1B7] hover:!border-[#C4CADA] focus:!border-[#1B84FF] focus:!bg-white focus:!ring-[3px] focus:!ring-[#1B84FF]/10 dark:!bg-[#FCFCFC] dark:!text-[#071437]";
-const textareaClass = fieldClass.replace("h-10 ", "p-3 ").replace("px-3 ", "");
-const labelClass = "mb-1.5 block text-[12.5px] font-semibold text-[#071437]";
+    'h-10 w-full rounded-md border !border-[#DBDFE9] !bg-[#FCFCFC] px-3 text-[13px] font-normal !text-[#071437] !shadow-none outline-none transition-all duration-200 placeholder:!text-[#99A1B7] hover:!border-[#C4CADA] focus:!border-[#1B84FF] focus:!bg-white focus:!ring-[3px] focus:!ring-[#1B84FF]/10 dark:!bg-[#FCFCFC] dark:!text-[#071437]';
+const textareaClass = fieldClass.replace('h-10 ', 'p-3 ').replace('px-3 ', '');
+const labelClass = 'mb-1.5 block text-[12.5px] font-semibold text-[#071437]';
 const cardClass =
-    "rounded-2xl border border-[#F1F1F4] bg-white p-6 shadow-[0_1px_2px_rgba(7,20,55,0.03)]";
+    'rounded-2xl border border-[#F1F1F4] bg-white p-6 shadow-[0_1px_2px_rgba(7,20,55,0.03)]';
 
 function SectionHead({
     n,
@@ -42,7 +42,7 @@ function SectionHead({
 
 export default function CollegeForm({ college }: Props) {
     const isEdit = college !== null;
-    const title = isEdit ? "Edit Cadet College" : "Add Cadet College";
+    const title = isEdit ? 'Edit Cadet College' : 'Add Cadet College';
     const logoInput = useRef<HTMLInputElement>(null);
     const [logoBusy, setLogoBusy] = useState(false);
     const [logoError, setLogoError] = useState<string | null>(null);
@@ -61,23 +61,23 @@ export default function CollegeForm({ college }: Props) {
         houses: { name: string; color: string }[];
         logo: File | null;
     }>({
-        name: college?.name ?? "",
-        short_name: college?.short_name ?? "",
-        website: college?.website ?? "",
+        name: college?.name ?? '',
+        short_name: college?.short_name ?? '',
+        website: college?.website ?? '',
         established_year: college?.established_year
             ? String(college.established_year)
-            : "",
-        location: college?.location ?? "",
-        description: college?.description ?? "",
-        tagline: college?.tagline ?? "",
+            : '',
+        location: college?.location ?? '',
+        description: college?.description ?? '',
+        tagline: college?.tagline ?? '',
         intake_number: college?.intake_number
             ? String(college.intake_number)
-            : "",
-        cadet_count: college?.cadet_count ? String(college.cadet_count) : "",
-        ex_cadet_association_url: college?.ex_cadet_association_url ?? "",
+            : '',
+        cadet_count: college?.cadet_count ? String(college.cadet_count) : '',
+        ex_cadet_association_url: college?.ex_cadet_association_url ?? '',
         houses: (college?.houses ?? []).map((h) => ({
             name: h.name,
-            color: h.color || "",
+            color: h.color || '',
         })),
         logo: null,
     });
@@ -98,23 +98,23 @@ export default function CollegeForm({ college }: Props) {
                 : null,
             intake_number: d.intake_number ? parseInt(d.intake_number) : null,
             cadet_count: d.cadet_count ? parseInt(d.cadet_count) : null,
-            houses: d.houses.filter((h) => h.name.trim() !== ""),
+            houses: d.houses.filter((h) => h.name.trim() !== ''),
             logo: d.logo,
         }));
         if (isEdit) {
             form.put(`/admin/colleges/${college.id}`);
         } else {
-            form.post("/admin/colleges", { forceFormData: true });
+            form.post('/admin/colleges', { forceFormData: true });
         }
     };
 
     const pickLogo = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-        e.target.value = "";
+        e.target.value = '';
         if (!file) return;
         setLogoError(null);
         if (!isEdit) {
-            form.setData("logo", file);
+            form.setData('logo', file);
             return;
         }
         // Existing college: upload straight away, like the old dialog did.
@@ -125,7 +125,7 @@ export default function CollegeForm({ college }: Props) {
             {
                 forceFormData: true,
                 preserveScroll: true,
-                onError: (errs) => setLogoError(errs.logo || "Upload failed."),
+                onError: (errs) => setLogoError(errs.logo || 'Upload failed.'),
                 onFinish: () => setLogoBusy(false),
             },
         );
@@ -133,7 +133,7 @@ export default function CollegeForm({ college }: Props) {
 
     const removeLogo = () => {
         if (!isEdit) {
-            form.setData("logo", null);
+            form.setData('logo', null);
             return;
         }
         router.delete(`/admin/colleges/${college.id}/logo`, {
@@ -141,9 +141,9 @@ export default function CollegeForm({ college }: Props) {
         });
     };
 
-    const setHouse = (i: number, key: "name" | "color", value: string) =>
+    const setHouse = (i: number, key: 'name' | 'color', value: string) =>
         form.setData(
-            "houses",
+            'houses',
             form.data.houses.map((h, j) =>
                 j === i ? { ...h, [key]: value } : h,
             ),
@@ -151,15 +151,15 @@ export default function CollegeForm({ college }: Props) {
 
     const text = (
         key:
-            | "name"
-            | "short_name"
-            | "website"
-            | "established_year"
-            | "location"
-            | "tagline"
-            | "intake_number"
-            | "cadet_count"
-            | "ex_cadet_association_url",
+            | 'name'
+            | 'short_name'
+            | 'website'
+            | 'established_year'
+            | 'location'
+            | 'tagline'
+            | 'intake_number'
+            | 'cadet_count'
+            | 'ex_cadet_association_url',
         label: string,
         props: React.InputHTMLAttributes<HTMLInputElement> = {},
     ) => (
@@ -181,7 +181,7 @@ export default function CollegeForm({ college }: Props) {
         <AdminLayout
             title={title}
             breadcrumbs={[
-                { title: "Cadet Colleges", href: "/admin/colleges" },
+                { title: 'Cadet Colleges', href: '/admin/colleges' },
                 { title },
             ]}
         >
@@ -197,7 +197,7 @@ export default function CollegeForm({ college }: Props) {
                             <ArrowLeft className="size-3.5" /> Back to colleges
                         </Link>
                         <h1 className="text-[20px] font-bold tracking-tight text-[#071437]">
-                            {isEdit ? college.name : "Add Cadet College"}
+                            {isEdit ? college.name : 'Add Cadet College'}
                         </h1>
                     </div>
                 </div>
@@ -219,7 +219,7 @@ export default function CollegeForm({ college }: Props) {
                                     />
                                 ) : (
                                     <span className="text-[12px] font-bold text-[#99A1B7]">
-                                        {form.data.short_name || "Logo"}
+                                        {form.data.short_name || 'Logo'}
                                     </span>
                                 )}
                             </span>
@@ -251,10 +251,10 @@ export default function CollegeForm({ college }: Props) {
                                     >
                                         <ImagePlus className="mr-1.5 size-3.5" />
                                         {logoBusy
-                                            ? "Uploading…"
+                                            ? 'Uploading…'
                                             : logoSrc
-                                              ? "Replace"
-                                              : "Upload"}
+                                              ? 'Replace'
+                                              : 'Upload'}
                                     </Button>
                                     {logoSrc && (
                                         <Button
@@ -283,23 +283,23 @@ export default function CollegeForm({ college }: Props) {
                             title="Basics"
                             desc="Name, location and a short description."
                         />
-                        {text("name", "College Name *", {
+                        {text('name', 'College Name *', {
                             required: true,
-                            placeholder: "e.g. Faujdarhat Cadet College",
+                            placeholder: 'e.g. Faujdarhat Cadet College',
                         })}
                         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                            {text("short_name", "Short Name / Code", {
-                                placeholder: "e.g. FCC, MCC",
+                            {text('short_name', 'Short Name / Code', {
+                                placeholder: 'e.g. FCC, MCC',
                             })}
-                            {text("established_year", "Established Year", {
-                                type: "number",
-                                placeholder: "1958",
+                            {text('established_year', 'Established Year', {
+                                type: 'number',
+                                placeholder: '1958',
                             })}
-                            {text("location", "Campus Location", {
-                                placeholder: "City, Division",
+                            {text('location', 'Campus Location', {
+                                placeholder: 'City, Division',
                             })}
-                            {text("website", "Official Website", {
-                                placeholder: "https://...",
+                            {text('website', 'Official Website', {
+                                placeholder: 'https://...',
                             })}
                         </div>
                         <div>
@@ -310,7 +310,7 @@ export default function CollegeForm({ college }: Props) {
                                 className={textareaClass}
                                 value={form.data.description}
                                 onChange={(e) =>
-                                    form.setData("description", e.target.value)
+                                    form.setData('description', e.target.value)
                                 }
                             />
                         </div>
@@ -322,25 +322,25 @@ export default function CollegeForm({ college }: Props) {
                             desc="Link this college to the 1997 intake and its ex-cadet body."
                         />
                         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                            {text("tagline", "Tagline")}
+                            {text('tagline', 'Tagline')}
                             {text(
-                                "intake_number",
-                                "Intake Number (for Member ID)",
+                                'intake_number',
+                                'Intake Number (for Member ID)',
                                 {
-                                    type: "number",
+                                    type: 'number',
                                     min: 1,
-                                    placeholder: "e.g. 23",
+                                    placeholder: 'e.g. 23',
                                 },
                             )}
-                            {text("cadet_count", "Cadets in 1997 intake", {
-                                type: "number",
+                            {text('cadet_count', 'Cadets in 1997 intake', {
+                                type: 'number',
                                 min: 1,
-                                placeholder: "Leave empty until confirmed",
+                                placeholder: 'Leave empty until confirmed',
                             })}
                             {text(
-                                "ex_cadet_association_url",
-                                "Ex-Cadet Association Link",
-                                { placeholder: "https://" },
+                                'ex_cadet_association_url',
+                                'Ex-Cadet Association Link',
+                                { placeholder: 'https://' },
                             )}
                         </div>
                     </section>
@@ -357,7 +357,7 @@ export default function CollegeForm({ college }: Props) {
                                     placeholder="House name, e.g. Jinnah House"
                                     value={h.name}
                                     onChange={(e) =>
-                                        setHouse(i, "name", e.target.value)
+                                        setHouse(i, 'name', e.target.value)
                                     }
                                 />
                                 <input
@@ -365,7 +365,7 @@ export default function CollegeForm({ college }: Props) {
                                     placeholder="Color, e.g. Blue"
                                     value={h.color}
                                     onChange={(e) =>
-                                        setHouse(i, "color", e.target.value)
+                                        setHouse(i, 'color', e.target.value)
                                     }
                                 />
                                 <Button
@@ -375,7 +375,7 @@ export default function CollegeForm({ college }: Props) {
                                     aria-label="Remove house"
                                     onClick={() =>
                                         form.setData(
-                                            "houses",
+                                            'houses',
                                             form.data.houses.filter(
                                                 (_, j) => j !== i,
                                             ),
@@ -391,9 +391,9 @@ export default function CollegeForm({ college }: Props) {
                             variant="outline"
                             size="sm"
                             onClick={() =>
-                                form.setData("houses", [
+                                form.setData('houses', [
                                     ...form.data.houses,
-                                    { name: "", color: "" },
+                                    { name: '', color: '' },
                                 ])
                             }
                         >
@@ -414,7 +414,7 @@ export default function CollegeForm({ college }: Props) {
                         disabled={form.processing}
                         className="h-10 rounded-lg bg-[#1B84FF] px-5 text-[13px] font-semibold text-white hover:bg-[#1B84FF]/90"
                     >
-                        {isEdit ? "Update College" : "Save College"}
+                        {isEdit ? 'Update College' : 'Save College'}
                     </Button>
                 </div>
             </form>

@@ -11,6 +11,7 @@ use App\Models\MembershipApplication;
 use App\Models\User;
 use App\Services\SequenceService;
 use App\Support\CadetProfileOptions;
+use App\Support\PublicUrl;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -39,7 +40,7 @@ class ProfileController extends Controller
             'houseColors' => CadetProfileOptions::HOUSE_COLORS,
             'bloodGroups' => CadetProfileOptions::BLOOD_GROUPS,
             'jobTypes' => CadetProfileOptions::JOB_TYPES,
-            'photoUrl' => $user->avatar_path ? asset('storage/'.ltrim($user->avatar_path, '/')) : null,
+            'photoUrl' => $user->avatar_path ? PublicUrl::asset('storage/'.ltrim($user->avatar_path, '/')) : null,
             'cadetEditable' => ! $member->college_id && ! $member->applications()->where('status', 'submitted')->exists(),
         ]);
     }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PublicUrl;
 use Illuminate\Database\Eloquent\Model;
 
 class HeroSlide extends Model
@@ -31,9 +32,9 @@ class HeroSlide extends Model
         }
 
         if (str_starts_with($this->image_path, '/')) {
-            return asset(ltrim($this->image_path, '/'));
+            return PublicUrl::asset(ltrim($this->image_path, '/'));
         }
 
-        return asset('storage/'.ltrim($this->image_path, '/'));
+        return PublicUrl::asset('storage/'.ltrim($this->image_path, '/'));
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PublicUrl;
 use Illuminate\Database\Eloquent\Model;
 
 class GalleryItem extends Model
@@ -29,9 +30,9 @@ class GalleryItem extends Model
         }
 
         if (str_starts_with($this->image_path, '/')) {
-            return asset(ltrim($this->image_path, '/'));
+            return PublicUrl::asset(ltrim($this->image_path, '/'));
         }
 
-        return asset('storage/'.ltrim($this->image_path, '/'));
+        return PublicUrl::asset('storage/'.ltrim($this->image_path, '/'));
     }
 }

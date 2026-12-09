@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\ContactInquiry;
 use App\Models\SystemSetting;
 use App\Models\TimelineMilestone;
+use App\Support\PublicUrl;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -264,9 +265,9 @@ class CmsSectionController extends Controller
     private function resolveUrl(string $path): string
     {
         if (str_starts_with($path, '/') || preg_match('#^(https?:)?//#', $path)) {
-            return asset(ltrim($path, '/'));
+            return PublicUrl::asset(ltrim($path, '/'));
         }
 
-        return asset('storage/'.ltrim($path, '/'));
+        return PublicUrl::asset('storage/'.ltrim($path, '/'));
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PublicUrl;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -41,7 +42,7 @@ class College extends Model
      */
     public function getLogoUrlAttribute(): ?string
     {
-        return $this->logo_path ? asset('storage/'.ltrim($this->logo_path, '/')) : null;
+        return $this->logo_path ? PublicUrl::asset('storage/'.ltrim($this->logo_path, '/')) : null;
     }
 
     /** @return HasMany<CollegeHouse, $this> */

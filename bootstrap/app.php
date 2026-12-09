@@ -20,6 +20,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Behind nginx/Caddy/Cloudflare, trust the proxy's forwarded host and scheme so https
+        // URLs and secure cookies work. Override with TRUSTED_PROXIES (comma list, or * for all).
+        $middleware->trustProxies(at: array_filter(explode(',', (string) env(
+            'TRUSTED_PROXIES',
+            '127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16',
+        ))));
+
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
         $middleware->web(append: [

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1B33"/>
+      <stop offset="0.55" stop-color="#07111F"/>
+      <stop offset="1" stop-color="#1A0707"/>
+    </linearGradient>
+    <radialGradient id="gold" cx="0.82" cy="0.1" r="0.55">
+      <stop offset="0" stop-color="#F7941D" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#F7941D" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="red" cx="0.12" cy="0.95" r="0.6">
+      <stop offset="0" stop-color="#8B0505" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#8B0505" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="blue" cx="0.2" cy="0.05" r="0.5">
+      <stop offset="0" stop-color="#1F4FB8" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#1F4FB8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="56" height="56" patternUnits="userSpaceOnUse">
+      <path d="M56 0H0V56" fill="none" stroke="#FFFFFF" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFC27D" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFC27D" stop-opacity="0.05"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#base)"/>
+  <rect width="1600" height="1000" fill="url(#blue)"/>
+  <rect width="1600" height="1000" fill="url(#red)"/>
+  <rect width="1600" height="1000" fill="url(#gold)"/>
+  <rect width="1600" height="1000" fill="url(#grid)"/>
+  <!-- concentric crest rings, right side -->
+  <g fill="none" stroke="url(#ring)">
+    <circle cx="1340" cy="190" r="120" stroke-width="1.2"/>
+    <circle cx="1340" cy="190" r="200" stroke-width="1"/>
+    <circle cx="1340" cy="190" r="290" stroke-width="0.9"/>
+    <circle cx="1340" cy="190" r="390" stroke-width="0.8"/>
+  </g>
+  <g fill="none" stroke="url(#ring)">
+    <circle cx="180" cy="860" r="110" stroke-width="1.2"/>
+    <circle cx="180" cy="860" r="200" stroke-width="1"/>
+    <circle cx="180" cy="860" r="310" stroke-width="0.8"/>
+  </g>
+  <!-- ten dots, one per cadet college, along a soft arc -->
+  <g fill="#FFC27D">
+    <circle cx="420" cy="150" r="3" opacity="0.7"/>
+    <circle cx="520" cy="118" r="3" opacity="0.5"/>
+    <circle cx="630" cy="96" r="3" opacity="0.7"/>
+    <circle cx="745" cy="84" r="3" opacity="0.5"/>
+    <circle cx="860" cy="80" r="3" opacity="0.7"/>
+    <circle cx="975" cy="84" r="3" opacity="0.5"/>
+    <circle cx="1090" cy="96" r="3" opacity="0.7"/>
+    <circle cx="1200" cy="118" r="3" opacity="0.5"/>
+    <circle cx="1300" cy="150" r="3" opacity="0.7"/>
+    <circle cx="1390" cy="190" r="3" opacity="0.5"/>
+  </g>
+  <!-- brand ribbon accent along the bottom edge -->
+  <g opacity="0.85">
+    <rect x="0" y="994" width="320" height="6" fill="#1F4FB8"/>
+    <rect x="320" y="994" width="320" height="6" fill="#1E9A4B"/>
+    <rect x="640" y="994" width="320" height="6" fill="#D62828"/>
+    <rect x="960" y="994" width="320" height="6" fill="#F7C61D"/>
+    <rect x="1280" y="994" width="320" height="6" fill="#F7941D"/>
+  </g>
+</svg>

@@ -144,9 +144,9 @@ class WebsiteCmsData
         }
 
         if (str_starts_with($path, '/') || preg_match('#^(https?:)?//#', $path)) {
-            return asset(ltrim($path, '/'));
+            return PublicUrl::asset(ltrim($path, '/'));
         }
 
-        return asset('storage/'.ltrim($path, '/'));
+        return PublicUrl::asset('storage/'.ltrim($path, '/'));
     }
 }
