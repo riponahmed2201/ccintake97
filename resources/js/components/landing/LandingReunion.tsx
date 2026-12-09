@@ -9,35 +9,48 @@ import {
 import { Reveal, SectionHeading } from '@/components/landing/primitives';
 import { useSignupDialog } from '@/contexts/signup-dialog-context';
 import { assetUrl } from '@/lib/utils';
+import { filled, withEmphasis } from '@/components/landing/emphasis';
 
-const REUNION_TARGET = new Date('2027-11-01T00:00:00+06:00');
+export type ReunionConfig = {
+    eyebrow?: string | null;
+    title?: string | null;
+    subtitle?: string | null;
+    target_date?: string | null;
+    venue?: string | null;
+    cta_label?: string | null;
+    bg_image?: string | null;
+};
 
-function useReunionCountdown() {
+const DEFAULT_TARGET = '2027-11-01T00:00:00+06:00';
+
+function useReunionCountdown(target: string) {
     const [parts, setParts] = useState({ days: 0, label: '' });
 
     useEffect(() => {
         const tick = () => {
-            const diff = REUNION_TARGET.getTime() - Date.now();
+            const when = new Date(target);
+            const diff = (Number.isNaN(when.getTime()) ? new Date(DEFAULT_TARGET) : when).getTime() - Date.now();
             if (diff <= 0) {
                 setParts({ days: 0, label: 'Reunion season' });
                 return;
             }
             setParts({
                 days: Math.ceil(diff / (1000 * 60 * 60 * 24)),
-                label: 'days until Winter 2027',
+                label: 'days to go',
             });
         };
         tick();
         const id = window.setInterval(tick, 60_000);
         return () => window.clearInterval(id);
-    }, []);
+    }, [target]);
 
     return parts;
 }
 
-export function LandingReunion() {
+export function LandingReunion({ config }: { config?: ReunionConfig } = {}) {
     const { openSignup } = useSignupDialog();
-    const countdown = useReunionCountdown();
+    const countdown = useReunionCountdown(filled(config?.target_date) ?? DEFAULT_TARGET);
+    const title = filled(config?.title);
 
     return (
         <section
@@ -46,12 +59,13 @@ export function LandingReunion() {
         >
             <div className="pointer-events-none absolute inset-0 -z-10">
                 <img
-                    src={assetUrl('/images/campus/reunion-parade-rcc.jpg')}
+                    src={filled(config?.bg_image) ?? assetUrl('/images/campus/reunion-parade-rcc.jpg')}
                     alt=""
                     loading="lazy"
                     className="h-full w-full object-cover object-[center_30%] sm:object-[center_35%]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#070B14]/55 via-[#070B14]/15 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#070B14]/92 via-[#070B14]/72 to-[#070B14]/40" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#070B14]/60 to-transparent" />
             </div>
             <div className={LANDING_CONTAINER}>
                 <div
@@ -59,17 +73,24 @@ export function LandingReunion() {
                 >
                     <div className="lg:col-span-7">
                         <SectionHeading
-                            eyebrow="30th jubilee"
+                            eyebrow={filled(config?.eyebrow) ?? '30th jubilee'}
                             light
                             title={
-                                <>
-                                    Grand Reunion{' '}
-                                    <em className="font-normal text-brand-gold-bright">
-                                        2027.
-                                    </em>
-                                </>
+                                title ? (
+                                    withEmphasis(title, 'font-normal text-brand-gold-bright')
+                                ) : (
+                                    <>
+                                        Grand Reunion{' '}
+                                        <em className="font-normal text-brand-gold-bright">
+                                            2027.
+                                        </em>
+                                    </>
+                                )
                             }
-                            intro="Three decades of unbroken brotherhood. All 500 batchmates, our families and our revered faculty — together in Dhaka for a historic national assembly."
+                            intro={
+                                filled(config?.subtitle) ??
+                                'Three decades of unbroken brotherhood. All 500 batchmates, our families and our revered faculty — together in Dhaka for a historic national assembly.'
+                            }
                         />
                         <Reveal delay={200}>
                             <div className="mt-8 inline-flex flex-col rounded-2xl border border-[#F7F3EA]/15 bg-[#0B1220]/50 px-6 py-4 backdrop-blur-sm sm:flex-row sm:items-baseline sm:gap-4">
@@ -87,7 +108,7 @@ export function LandingReunion() {
                                     {
                                         icon: MapPin,
                                         k: 'Venue',
-                                        v: 'Sena Malancha · Dhaka Club · Kurmitola',
+                                        v: filled(config?.venue) ?? 'Sena Malancha · Dhaka Club · Kurmitola',
                                     },
                                     {
                                         icon: Calendar,
@@ -167,7 +188,7 @@ export function LandingReunion() {
                                             className="w-full"
                                             onClick={openSignup}
                                         >
-                                            Reserve your seat
+                                            {filled(config?.cta_label) ?? 'Reserve your seat'}
                                         </PrimaryCta>
                                     </div>
                                 </div>

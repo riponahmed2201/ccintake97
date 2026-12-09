@@ -6,6 +6,19 @@ import {
 } from '@/components/landing/layout';
 import { Reveal, SectionHeading } from '@/components/landing/primitives';
 import { assetUrl, cn } from '@/lib/utils';
+import { filled, paragraphs, withEmphasis } from '@/components/landing/emphasis';
+
+export type AboutConfig = {
+    eyebrow?: string | null;
+    title?: string | null;
+    body?: string | null;
+    mosaic_1_caption?: string | null;
+    mosaic_2_caption?: string | null;
+    mosaic_3_caption?: string | null;
+    mosaic_1_image?: string | null;
+    mosaic_2_image?: string | null;
+    mosaic_3_image?: string | null;
+};
 
 const MOSAIC = [
     {
@@ -32,11 +45,25 @@ export function LandingAbout({
     omitHeading = false,
     className,
     aside,
+    config,
 }: {
     omitHeading?: boolean;
     className?: string;
     aside?: ReactNode;
+    /** Values saved in Admin → Landing Sections; anything unset keeps the default copy. */
+    config?: AboutConfig;
 }) {
+    const mosaic = MOSAIC.map((ph, i) => {
+        const n = (i + 1) as 1 | 2 | 3;
+        return {
+            ...ph,
+            src: filled(config?.[`mosaic_${n}_image`]) ?? ph.src,
+            caption: filled(config?.[`mosaic_${n}_caption`]) ?? ph.caption,
+        };
+    });
+    const customBody = filled(config?.body);
+    const customTitle = filled(config?.title);
+
     return (
         <section
             id={omitHeading ? undefined : 'about'}
@@ -66,19 +93,44 @@ export function LandingAbout({
                             </div>
                         ) : (
                             <SectionHeading
-                                eyebrow="Our story"
+                                eyebrow={filled(config?.eyebrow) ?? 'Our story'}
                                 title={
-                                    <>
-                                        Bound by a{' '}
-                                        <em className="font-normal text-[#8B0505] italic">
-                                            shared
-                                        </em>{' '}
-                                        beginning.
-                                    </>
+                                    customTitle ? (
+                                        withEmphasis(
+                                            customTitle,
+                                            'font-normal text-[#8B0505] italic',
+                                        )
+                                    ) : (
+                                        <>
+                                            Bound by a{' '}
+                                            <em className="font-normal text-[#8B0505] italic">
+                                                shared
+                                            </em>{' '}
+                                            beginning.
+                                        </>
+                                    )
                                 }
                             />
                         )}
                         <Reveal delay={100}>
+                            {customBody ? (
+                                paragraphs(customBody).map((para, i) => (
+                                    <p
+                                        key={i}
+                                        className={cn(
+                                            'text-lg leading-[1.75] text-[#4A4F5C]',
+                                            i === 0
+                                                ? omitHeading
+                                                    ? 'mt-5'
+                                                    : 'mt-8'
+                                                : 'mt-4',
+                                        )}
+                                    >
+                                        {para}
+                                    </p>
+                                ))
+                            ) : (
+                                <>
                             <p
                                 className={cn(
                                     'text-lg leading-[1.75] text-[#4A4F5C]',
@@ -96,6 +148,8 @@ export function LandingAbout({
                                 directory, a way to find batchmates, and a home
                                 for welfare and the reunion planned for 2027.
                             </p>
+                                </>
+                            )}
                             <blockquote className="mt-8 rounded-r-2xl border-l-2 border-brand-gold bg-slate-50 py-5 pr-6 pl-6 font-serif text-xl leading-snug text-brand-navy italic">
                                 “No rank outside this room supersedes that of a
                                 brother who stood the same cold morning muster
@@ -130,7 +184,7 @@ export function LandingAbout({
                     <div className="-mx-5 sm:-mx-8 lg:col-span-7 lg:mx-0">
                         <Reveal delay={100}>
                             <div className="grid h-[520px] grid-cols-5 grid-rows-2 gap-3 sm:h-[600px] lg:h-[660px]">
-                                {MOSAIC.map((ph) => (
+                                {mosaic.map((ph) => (
                                     <figure
                                         key={ph.src}
                                         className={`group relative overflow-hidden rounded-xl bg-brand-navy ring-1 ring-brand-navy/10 ${ph.cls}`}

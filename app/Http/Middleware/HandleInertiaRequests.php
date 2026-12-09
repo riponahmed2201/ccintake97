@@ -42,6 +42,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => 'CCINTAKE97.COM',
             'site' => fn () => SiteContact::get(),
+            'siteFooter' => fn () => \App\Support\WebsiteCmsData::footer(),
             'auth' => [
                 'user' => $user ? [
                     'id' => $user->id,

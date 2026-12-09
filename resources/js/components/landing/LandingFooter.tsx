@@ -1,5 +1,5 @@
-import { Link } from '@inertiajs/react';
-import { ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import { ArrowUpRight, Facebook, Linkedin, Mail, MapPin, Phone, Youtube } from 'lucide-react';
 import BrandMark from '@/components/brand-mark';
 import { LANDING_CONTAINER } from '@/components/landing/layout';
 import { BrandRibbon } from '@/components/landing/primitives';
@@ -8,6 +8,20 @@ import { useSiteContact } from '@/hooks/use-site-contact';
 
 export function LandingFooter() {
     const site = useSiteContact();
+    // Footer copy and social links, edited in Admin → Landing Sections → Footer & Social.
+    const { siteFooter } = usePage().props as unknown as {
+        siteFooter?: {
+            description?: string | null;
+            facebook_url?: string | null;
+            linkedin_url?: string | null;
+            youtube_url?: string | null;
+        };
+    };
+    const socials = [
+        { href: siteFooter?.facebook_url, label: 'Facebook', Icon: Facebook },
+        { href: siteFooter?.linkedin_url, label: 'LinkedIn', Icon: Linkedin },
+        { href: siteFooter?.youtube_url, label: 'YouTube', Icon: Youtube },
+    ].filter((s): s is typeof s & { href: string } => !!s.href);
 
     return (
         <footer className="relative overflow-hidden bg-gradient-to-b from-[#2A0606] via-[#160505] to-[#0C0303] text-brand-cream-text">
@@ -39,10 +53,25 @@ export function LandingFooter() {
                             </div>
                         </div>
                         <p className="mt-7 max-w-sm text-sm leading-relaxed text-white/75">
-                            The central association uniting the officers,
-                            physicians, engineers, diplomats and leaders who
-                            entered the cadet colleges of Bangladesh in 1997.
+                            {siteFooter?.description ||
+                                'The central association uniting the officers, physicians, engineers, diplomats and leaders who entered the cadet colleges of Bangladesh in 1997.'}
                         </p>
+                        {socials.length > 0 && (
+                            <div className="mt-5 flex gap-2.5">
+                                {socials.map(({ href, label, Icon }) => (
+                                    <a
+                                        key={label}
+                                        href={href}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        aria-label={label}
+                                        className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-white/80 transition-all duration-300 hover:border-[#FFC27D] hover:bg-[#FFC27D] hover:text-[#2A0606]"
+                                    >
+                                        <Icon className="h-4 w-4" />
+                                    </a>
+                                ))}
+                            </div>
+                        )}
                         <Link
                             href="/?signup=1"
                             className="group mt-6 inline-flex items-center gap-2 rounded-full border border-[#FFC27D]/25 bg-white/[0.06] px-5 py-2.5 text-sm font-medium text-[#FFC27D] transition-all duration-300 hover:border-[#FFC27D] hover:bg-[#FFC27D] hover:text-[#2A0606]"

@@ -10,7 +10,8 @@ import { LandingTimeline } from '@/components/landing/LandingTimeline';
 import { LandingCampusLife } from '@/components/landing/LandingCampusLife';
 import { LandingSectors } from '@/components/landing/LandingSectors';
 import { LandingEvents } from '@/components/landing/LandingEvents';
-// import { LandingCommittee } from '@/components/landing/LandingCommittee';
+import { LandingCommittee } from '@/components/landing/LandingCommittee';
+import { LandingReunion } from '@/components/landing/LandingReunion';
 import { LandingWelfare } from '@/components/landing/LandingWelfare';
 import { LandingNews } from '@/components/landing/LandingNews';
 import { LandingFooter } from '@/components/landing/LandingFooter';
@@ -22,6 +23,7 @@ export function LandingPage({
     articles,
     businesses = [],
     metrics,
+    committee,
     cms,
 }: WelcomeProps) {
     const landing = useLandingPage(colleges);
@@ -55,7 +57,7 @@ export function LandingPage({
                         cmsSlides={cms?.heroSlides}
                         heroConfig={cms?.heroConfig}
                     />
-                    <LandingAbout />
+                    <LandingAbout config={cms?.aboutConfig} />
                     <LandingColleges
                         selectedRegion={landing.selectedRegion}
                         setSelectedRegion={landing.setSelectedRegion}
@@ -67,10 +69,18 @@ export function LandingPage({
                     />
                     <LandingTimeline milestones={cms?.milestones} />
                     <LandingCampusLife galleryItems={cms?.galleryItems} />
-                    <LandingSectors />
+                    <LandingSectors items={cms?.sectors} />
                     <LandingEvents events={events} />
-                    {/* <LandingCommittee committee={committee} mergedColleges={landing.mergedColleges} /> */}
-                    <LandingWelfare />
+                    {cms?.visibility?.committee && (
+                        <LandingCommittee
+                            committee={committee}
+                            mergedColleges={landing.mergedColleges}
+                        />
+                    )}
+                    <LandingWelfare items={cms?.welfare} />
+                    {cms?.visibility?.reunion && (
+                        <LandingReunion config={cms?.reunionConfig} />
+                    )}
                     <LandingNews articles={articles} businesses={businesses} />
                 </main>
                 <LandingFooter />

@@ -44,6 +44,12 @@ class CmsSectionController extends Controller
                 'cta_label' => $settings['cms_reunion_cta_label'] ?? 'Reserve Your Place',
                 'bg_image' => $this->resolveUrl($settings['cms_reunion_bg_image'] ?? '/images/campus/reunion-parade-rcc.jpg'),
             ],
+            'sectorsConfig' => json_decode($settings['cms_sectors'] ?? 'null', true),
+            'welfareConfig' => json_decode($settings['cms_welfare'] ?? 'null', true),
+            'visibilityConfig' => [
+                'reunion' => ($settings['cms_show_reunion'] ?? '0') === '1',
+                'committee' => ($settings['cms_show_committee'] ?? '0') === '1',
+            ],
             'footerConfig' => [
                 'description' => $settings['cms_footer_description'] ?? 'Official alumni network for the 1997 Cadet College intake across ten institutions.',
                 'facebook_url' => $settings['cms_footer_facebook_url'] ?? '',
@@ -135,6 +141,47 @@ class CmsSectionController extends Controller
             AuditLog::log('cms.footer_updated', 'cms', null, null, $validated);
 
             return back()->with('success', 'Footer & social links updated.');
+        }
+
+        if ($section === 'sectors') {
+            $validated = $request->validate([
+                'items' => 'required|array|size:6',
+                'items.*.title' => 'required|string|max:80',
+                'items.*.count' => 'required|string|max:20',
+                'items.*.unit' => 'required|string|max:60',
+                'items.*.description' => 'required|string|max:400',
+                'items.*.highlight' => 'nullable|string|max:120',
+            ]);
+            SystemSetting::set('cms_sectors', array_values($validated['items']), 'cms');
+            AuditLog::log('cms.sectors_updated', 'cms', null, null, ['count' => 6]);
+
+            return back()->with('success', '“Where we lead” section updated.');
+        }
+
+        if ($section === 'welfare') {
+            $validated = $request->validate([
+                'items' => 'required|array|size:4',
+                'items.*.figure' => 'required|string|max:20',
+                'items.*.label' => 'required|string|max:40',
+                'items.*.title' => 'required|string|max:80',
+                'items.*.description' => 'required|string|max:400',
+            ]);
+            SystemSetting::set('cms_welfare', array_values($validated['items']), 'cms');
+            AuditLog::log('cms.welfare_updated', 'cms', null, null, ['count' => 4]);
+
+            return back()->with('success', 'Welfare section updated.');
+        }
+
+        if ($section === 'visibility') {
+            $validated = $request->validate([
+                'reunion' => 'required|boolean',
+                'committee' => 'required|boolean',
+            ]);
+            SystemSetting::set('cms_show_reunion', $request->boolean('reunion') ? '1' : '0', 'cms');
+            SystemSetting::set('cms_show_committee', $request->boolean('committee') ? '1' : '0', 'cms');
+            AuditLog::log('cms.visibility_updated', 'cms', null, null, $validated);
+
+            return back()->with('success', 'Section visibility updated.');
         }
 
         return back()->with('error', 'Unknown section.');

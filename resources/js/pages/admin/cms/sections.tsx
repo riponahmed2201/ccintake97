@@ -36,6 +36,11 @@ import {
     Trash2,
 } from 'lucide-react';
 import { checkImageSize } from '@/lib/utils';
+import {
+    SectorsEditor,
+    VisibilityEditor,
+    WelfareEditor,
+} from '@/components/admin/cms-landing-editors';
 
 interface Milestone {
     id: number;
@@ -87,6 +92,9 @@ interface CmsSectionsProps {
         linkedin_url: string;
         youtube_url: string;
     };
+    sectorsConfig?: Record<string, string>[] | null;
+    welfareConfig?: Record<string, string>[] | null;
+    visibilityConfig?: { reunion: boolean; committee: boolean };
 }
 
 const fieldClass =
@@ -103,9 +111,19 @@ export default function CmsSections({
     aboutConfig,
     reunionConfig,
     footerConfig,
+    sectorsConfig = null,
+    welfareConfig = null,
+    visibilityConfig = { reunion: false, committee: false },
 }: CmsSectionsProps) {
     const [tab, setTab] = useState<
-        'about' | 'timeline' | 'reunion' | 'footer' | 'inquiries'
+        | 'about'
+        | 'timeline'
+        | 'sectors'
+        | 'welfare'
+        | 'reunion'
+        | 'footer'
+        | 'visibility'
+        | 'inquiries'
     >('about');
 
     // About State
@@ -319,8 +337,11 @@ export default function CmsSections({
                             key: 'timeline',
                             label: `Timeline (${milestones.length})`,
                         },
+                        { key: 'sectors', label: 'Where We Lead' },
+                        { key: 'welfare', label: 'Welfare Figures' },
                         { key: 'reunion', label: 'Reunion Banner' },
                         { key: 'footer', label: 'Footer & Social' },
+                        { key: 'visibility', label: 'Show / Hide Sections' },
                         {
                             key: 'inquiries',
                             label: `Contact Inquiries (${inquiries.length})`,
@@ -370,13 +391,16 @@ export default function CmsSections({
                                     }
                                     required
                                 />
+                                <p className="mt-1 text-[11.5px] text-[#99A1B7]">
+                                    Wrap a word in *stars* to highlight it, e.g. Bound by a *shared* beginning.
+                                </p>
                             </div>
                             <div className="sm:col-span-2">
                                 <label className={labelClass}>
                                     Story / Description
                                 </label>
                                 <textarea
-                                    rows={3}
+                                    rows={6}
                                     className={textareaClass}
                                     value={aboutBody}
                                     onChange={(e) =>
@@ -384,6 +408,9 @@ export default function CmsSections({
                                     }
                                     required
                                 />
+                                <p className="mt-1 text-[11.5px] text-[#99A1B7]">
+                                    Leave a blank line between paragraphs.
+                                </p>
                             </div>
                         </div>
 
@@ -769,6 +796,12 @@ export default function CmsSections({
                             </Button>
                         </div>
                     </form>
+                )}
+
+                {tab === 'sectors' && <SectorsEditor saved={sectorsConfig} />}
+                {tab === 'welfare' && <WelfareEditor saved={welfareConfig} />}
+                {tab === 'visibility' && (
+                    <VisibilityEditor saved={visibilityConfig} />
                 )}
 
                 {tab === 'inquiries' && (

@@ -10,7 +10,12 @@ import {
 } from '@/components/landing/primitives';
 import { SECTORS } from '@/components/landing/constants';
 
-export function LandingSectors() {
+export type SectorItem = { title: string; count: string; unit: string; description: string; highlight?: string | null };
+
+export function LandingSectors({ items }: { items?: SectorItem[] | null } = {}) {
+    // Text is editable in Admin → Landing Sections; icons stay fixed by position.
+    const sectors = SECTORS.map((d, i) => ({ ...d, ...(items?.[i] ?? {}), highlight: items?.[i]?.highlight ?? d.highlight }));
+
     return (
         <section
             id="sectors"
@@ -32,7 +37,7 @@ export function LandingSectors() {
                 <div
                     className={`grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 ${LANDING_SECTION_BODY}`}
                 >
-                    {SECTORS.map((s, i) => {
+                    {sectors.map((s, i) => {
                         const Icon = s.icon;
                         return (
                             <Reveal

@@ -93,8 +93,48 @@ class WebsiteCmsData
                     'youtube_url' => $settings['cms_footer_youtube_url'] ?? null,
                 ],
                 'initiatives' => $initiatives,
+                'sectors' => self::jsonList($settings['cms_sectors'] ?? null),
+                'welfare' => self::jsonList($settings['cms_welfare'] ?? null),
+                'visibility' => [
+                    'reunion' => ($settings['cms_show_reunion'] ?? '0') === '1',
+                    'committee' => ($settings['cms_show_committee'] ?? '0') === '1',
+                ],
             ],
         ];
+    }
+
+    /**
+     * Footer copy and social links, shared with every page (the footer appears site-wide).
+     *
+     * @return array{description: ?string, facebook_url: ?string, linkedin_url: ?string, youtube_url: ?string}
+     */
+    public static function footer(): array
+    {
+        $settings = SystemSetting::whereIn('key', ['cms_footer_description', 'cms_footer_facebook_url', 'cms_footer_linkedin_url', 'cms_footer_youtube_url'])
+            ->pluck('value', 'key');
+        $value = fn (string $key): ?string => trim((string) ($settings[$key] ?? '')) !== '' ? trim((string) $settings[$key]) : null;
+
+        return [
+            'description' => $value('cms_footer_description'),
+            'facebook_url' => $value('cms_footer_facebook_url'),
+            'linkedin_url' => $value('cms_footer_linkedin_url'),
+            'youtube_url' => $value('cms_footer_youtube_url'),
+        ];
+    }
+
+    /**
+     * Decode a JSON list stored in settings; null when unset or invalid so the page keeps its defaults.
+     *
+     * @return list<array<string, mixed>>|null
+     */
+    private static function jsonList(?string $raw): ?array
+    {
+        if (! $raw) {
+            return null;
+        }
+        $decoded = json_decode($raw, true);
+
+        return is_array($decoded) && array_is_list($decoded) ? $decoded : null;
     }
 
     private static function resolveOptionalUrl(?string $path): ?string
