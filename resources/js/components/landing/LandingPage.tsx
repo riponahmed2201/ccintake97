@@ -7,6 +7,7 @@ import { LandingHero } from '@/components/landing/LandingHero';
 import { LandingAbout } from '@/components/landing/LandingAbout';
 import { LandingColleges } from '@/components/landing/LandingColleges';
 import { LandingTimeline } from '@/components/landing/LandingTimeline';
+import { LandingDirectoryCta } from '@/components/landing/LandingDirectoryCta';
 import { LandingCampusLife } from '@/components/landing/LandingCampusLife';
 import { LandingSectors } from '@/components/landing/LandingSectors';
 import { LandingEvents } from '@/components/landing/LandingEvents';
@@ -70,6 +71,7 @@ export function LandingPage({
                     <LandingTimeline milestones={cms?.milestones} />
                     <LandingCampusLife galleryItems={cms?.galleryItems} />
                     <LandingSectors items={cms?.sectors} />
+                    <LandingDirectoryCta />
                     <LandingEvents events={events} />
                     {cms?.visibility?.committee && (
                         <LandingCommittee

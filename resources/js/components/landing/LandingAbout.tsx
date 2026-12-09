@@ -5,41 +5,45 @@ import {
     LANDING_SECTION,
 } from '@/components/landing/layout';
 import { Reveal, SectionHeading } from '@/components/landing/primitives';
-import { assetUrl, cn } from '@/lib/utils';
-import { filled, paragraphs, withEmphasis } from '@/components/landing/emphasis';
+import { cn } from '@/lib/utils';
+import { HERO_SLIDES } from '@/components/landing/constants';
+import {
+    filled,
+    paragraphs,
+    withEmphasis,
+} from '@/components/landing/emphasis';
 
 export type AboutConfig = {
     eyebrow?: string | null;
     title?: string | null;
     body?: string | null;
-    mosaic_1_caption?: string | null;
-    mosaic_2_caption?: string | null;
-    mosaic_3_caption?: string | null;
-    mosaic_1_image?: string | null;
-    mosaic_2_image?: string | null;
-    mosaic_3_image?: string | null;
 };
 
-const MOSAIC = [
-    {
-        src: assetUrl('/images/campus/cadets-in-class.jpg'),
-        alt: 'Cadets in a classroom',
-        caption: 'Prep hour',
-        cls: 'col-span-3 row-span-2',
-    },
-    {
-        src: assetUrl('/images/campus/flag-raising.jpg'),
-        alt: 'Flag raising ceremony',
-        caption: 'Morning colours',
-        cls: 'col-span-2',
-    },
-    {
-        src: assetUrl('/images/campus/athletes-contingent.jpg'),
-        alt: 'Athletes contingent on parade',
-        caption: 'Inter-house athletics',
-        cls: 'col-span-2',
-    },
+/** One photo per cadet college, so every college sees its own campus. RCC sits in a wide slot. */
+const MOSAIC_ORDER = [
+    'FCC',
+    'JCC',
+    'MCC',
+    'SCC',
+    'CCR',
+    'RCC',
+    'BCC',
+    'PCC',
+    'MGCC',
+    'CCC',
 ];
+const MOSAIC_WIDE = new Set(['FCC', 'RCC']);
+
+const MOSAIC = MOSAIC_ORDER.map((code) => {
+    const slide = HERO_SLIDES.find((h) => h.college === code)!;
+    return {
+        code,
+        src: slide.src,
+        position: slide.position,
+        name: slide.caption.split(' Cadet')[0],
+        wide: MOSAIC_WIDE.has(code),
+    };
+});
 
 export function LandingAbout({
     omitHeading = false,
@@ -53,14 +57,6 @@ export function LandingAbout({
     /** Values saved in Admin → Landing Sections; anything unset keeps the default copy. */
     config?: AboutConfig;
 }) {
-    const mosaic = MOSAIC.map((ph, i) => {
-        const n = (i + 1) as 1 | 2 | 3;
-        return {
-            ...ph,
-            src: filled(config?.[`mosaic_${n}_image`]) ?? ph.src,
-            caption: filled(config?.[`mosaic_${n}_caption`]) ?? ph.caption,
-        };
-    });
     const customBody = filled(config?.body);
     const customTitle = filled(config?.title);
 
@@ -131,23 +127,25 @@ export function LandingAbout({
                                 ))
                             ) : (
                                 <>
-                            <p
-                                className={cn(
-                                    'text-lg leading-[1.75] text-[#4A4F5C]',
-                                    omitHeading ? 'mt-5' : 'mt-8',
-                                )}
-                            >
-                                They arrived as Class 7 cadets: reveille, drill,
-                                prep and house life at Faujdarhat, Jhenaidah,
-                                Mirzapur, Rajshahi, Sylhet, Rangpur, Barishal,
-                                Pabna, Mymensingh Girls&apos; and Cumilla. Most
-                                passed out around 2003.
-                            </p>
-                            <p className="mt-4 text-lg leading-[1.75] text-[#4A4F5C]">
-                                ccIntake97 is their association — a verified
-                                directory, a way to find batchmates, and a home
-                                for welfare and the reunion planned for 2027.
-                            </p>
+                                    <p
+                                        className={cn(
+                                            'text-lg leading-[1.75] text-[#4A4F5C]',
+                                            omitHeading ? 'mt-5' : 'mt-8',
+                                        )}
+                                    >
+                                        They arrived as Class 7 cadets:
+                                        reveille, drill, prep and house life at
+                                        Faujdarhat, Jhenaidah, Mirzapur,
+                                        Rajshahi, Sylhet, Rangpur, Barishal,
+                                        Pabna, Mymensingh Girls&apos; and
+                                        Cumilla. Most passed out around 2003.
+                                    </p>
+                                    <p className="mt-4 text-lg leading-[1.75] text-[#4A4F5C]">
+                                        ccIntake97 is their association — a
+                                        verified directory, a way to find
+                                        batchmates, and a home for welfare and
+                                        the reunion planned for 2027.
+                                    </p>
                                 </>
                             )}
                             <blockquote className="mt-8 rounded-r-2xl border-l-2 border-brand-gold bg-slate-50 py-5 pr-6 pl-6 font-serif text-xl leading-snug text-brand-navy italic">
@@ -181,23 +179,32 @@ export function LandingAbout({
                         </Reveal>
                     </div>
 
-                    <div className="-mx-5 sm:-mx-8 lg:col-span-7 lg:mx-0">
+                    <div className="lg:col-span-7">
                         <Reveal delay={100}>
-                            <div className="grid h-[520px] grid-cols-5 grid-rows-2 gap-3 sm:h-[600px] lg:h-[660px]">
-                                {mosaic.map((ph) => (
+                            <div className="grid auto-rows-[150px] grid-cols-2 gap-3 sm:auto-rows-[190px] lg:h-[680px] lg:auto-rows-auto lg:grid-cols-4 lg:grid-rows-3">
+                                {MOSAIC.map((ph) => (
                                     <figure
-                                        key={ph.src}
-                                        className={`group relative overflow-hidden rounded-xl bg-brand-navy ring-1 ring-brand-navy/10 ${ph.cls}`}
+                                        key={ph.code}
+                                        className={cn(
+                                            'group relative overflow-hidden rounded-xl bg-brand-navy ring-1 ring-brand-navy/10',
+                                            ph.wide && 'col-span-2',
+                                        )}
                                     >
                                         <img
                                             src={ph.src}
-                                            alt={ph.alt}
+                                            alt={`${ph.name} Cadet College`}
                                             loading="lazy"
+                                            style={{
+                                                objectPosition: ph.position,
+                                            }}
                                             className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                                         />
-                                        <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent px-5 pt-12 pb-4">
-                                            <span className="block text-xs font-medium tracking-[0.2em] text-white/80 uppercase">
-                                                {ph.caption}
+                                        <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 pt-14 pb-3">
+                                            <span className="block text-[11px] font-semibold tracking-[0.2em] text-[#FFC27D] uppercase">
+                                                {ph.code}
+                                            </span>
+                                            <span className="block font-serif text-base leading-tight text-white">
+                                                {ph.name}
                                             </span>
                                         </figcaption>
                                     </figure>

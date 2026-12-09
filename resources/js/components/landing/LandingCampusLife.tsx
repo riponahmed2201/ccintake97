@@ -74,9 +74,7 @@ export function LandingCampusLife({
                 {photos.slice(0, 5).map((ph, i) => (
                     <figure
                         key={ph.src}
-                        className={`group relative overflow-hidden rounded-2xl bg-brand-navy shadow-[0_20px_50px_-24px_rgba(11,18,32,0.35)] ring-1 ring-brand-navy/10 transition-all duration-300 hover:ring-[#5E0A0A]/50 ${
-                            i === 0 ? 'col-span-2 row-span-2' : ''
-                        }`}
+                        className={`group relative overflow-hidden rounded-2xl bg-brand-navy shadow-[0_20px_50px_-24px_rgba(11,18,32,0.35)] ring-1 ring-brand-navy/10 transition-all duration-300 hover:ring-[#5E0A0A]/50 ${i === 0 ? 'col-span-2 row-span-2' : ''}`}
                     >
                         <img
                             src={ph.src}

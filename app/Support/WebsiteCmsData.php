@@ -68,12 +68,6 @@ class WebsiteCmsData
                     'eyebrow' => $settings['cms_about_eyebrow'] ?? null,
                     'title' => $settings['cms_about_title'] ?? null,
                     'body' => $settings['cms_about_body'] ?? null,
-                    'mosaic_1_caption' => $settings['cms_about_mosaic_1_caption'] ?? null,
-                    'mosaic_2_caption' => $settings['cms_about_mosaic_2_caption'] ?? null,
-                    'mosaic_3_caption' => $settings['cms_about_mosaic_3_caption'] ?? null,
-                    'mosaic_1_image' => self::resolveOptionalUrl($settings['cms_about_mosaic_1_image'] ?? null),
-                    'mosaic_2_image' => self::resolveOptionalUrl($settings['cms_about_mosaic_2_image'] ?? null),
-                    'mosaic_3_image' => self::resolveOptionalUrl($settings['cms_about_mosaic_3_image'] ?? null),
                 ],
                 'milestones' => $milestones,
                 'galleryItems' => $galleryItems,
@@ -110,7 +104,7 @@ class WebsiteCmsData
      */
     public static function footer(): array
     {
-        $settings = SystemSetting::whereIn('key', ['cms_footer_description', 'cms_footer_facebook_url', 'cms_footer_linkedin_url', 'cms_footer_youtube_url'])
+        $settings = SystemSetting::whereIn('key', ['cms_footer_description', 'cms_footer_facebook_url', 'cms_footer_linkedin_url', 'cms_footer_youtube_url', 'cms_show_reunion', 'cms_show_committee'])
             ->pluck('value', 'key');
         $value = fn (string $key): ?string => trim((string) ($settings[$key] ?? '')) !== '' ? trim((string) $settings[$key]) : null;
 
@@ -119,6 +113,9 @@ class WebsiteCmsData
             'facebook_url' => $value('cms_footer_facebook_url'),
             'linkedin_url' => $value('cms_footer_linkedin_url'),
             'youtube_url' => $value('cms_footer_youtube_url'),
+            // Footer links to these sections only while they are switched on.
+            'show_reunion' => ($settings['cms_show_reunion'] ?? '0') === '1',
+            'show_committee' => ($settings['cms_show_committee'] ?? '0') === '1',
         ];
     }
 

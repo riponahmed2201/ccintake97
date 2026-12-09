@@ -192,31 +192,32 @@ export const HERO_SLIDES = [
 ];
 export const HERO_INTERVAL = 6500;
 
+// Daily life across the colleges. The first photo is shown large on desktop.
 export const CAMPUS_LIFE = [
     {
         src: assetUrl('/images/campus/athletics.jpg'),
         title: 'Inter-house athletics',
-        place: 'RCC',
+        place: 'Sport',
+    },
+    {
+        src: assetUrl('/images/campus/flag-raising.jpg'),
+        title: 'Morning colours',
+        place: 'Parade',
+    },
+    {
+        src: assetUrl('/images/campus/cadets-in-class.jpg'),
+        title: 'Prep hour',
+        place: 'Classroom',
+    },
+    {
+        src: assetUrl('/images/campus/athletes-contingent.jpg'),
+        title: 'The contingent marches',
+        place: 'Parade',
     },
     {
         src: assetUrl('/images/campus/playground-mcc.jpg'),
         title: 'The parade ground',
-        place: 'MCC',
-    },
-    {
-        src: assetUrl('/images/campus/rcc.jpg'),
-        title: 'The academic block',
-        place: 'RCC',
-    },
-    {
-        src: assetUrl('/images/campus/fcc.jpg'),
-        title: 'Where it all began',
-        place: 'FCC',
-    },
-    {
-        src: assetUrl('/images/campus/ccr.jpg'),
-        title: 'Northern sentinel',
-        place: 'CCR',
+        place: 'Grounds',
     },
 ];
 

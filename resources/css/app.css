@@ -288,3 +288,96 @@
         stroke-dashoffset: 0;
     }
 }
+
+/* Body of a published news article. Tailwind's reset strips default element styling and the
+   typography plugin is not installed, so the article HTML is styled here. */
+.article-body {
+    color: #2b3040;
+    font-size: 1.125rem;
+    line-height: 1.85;
+}
+.article-body > :first-child {
+    margin-top: 0;
+}
+.article-body p {
+    margin-top: 1.4em;
+}
+.article-body h2,
+.article-body h3,
+.article-body h4 {
+    margin-top: 2em;
+    font-family: var(--font-serif, 'Playfair Display', serif);
+    font-weight: 500;
+    line-height: 1.25;
+    color: #0b1220;
+}
+.article-body h2 {
+    font-size: 1.75rem;
+}
+.article-body h3 {
+    font-size: 1.4rem;
+}
+.article-body h4 {
+    font-size: 1.15rem;
+}
+.article-body a {
+    color: #8b0505;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.article-body ul,
+.article-body ol {
+    margin-top: 1.4em;
+    padding-left: 1.5em;
+}
+.article-body ul {
+    list-style: disc;
+}
+.article-body ol {
+    list-style: decimal;
+}
+.article-body li {
+    margin-top: 0.5em;
+}
+.article-body blockquote {
+    margin-top: 1.8em;
+    border-left: 3px solid #f7941d;
+    background: #f8fafc;
+    padding: 1rem 1.4rem;
+    border-radius: 0 1rem 1rem 0;
+    font-family: var(--font-serif, 'Playfair Display', serif);
+    font-style: italic;
+    font-size: 1.25rem;
+    color: #0b1220;
+}
+.article-body img {
+    margin-top: 1.8em;
+    max-width: 100%;
+    height: auto;
+    border-radius: 1rem;
+}
+.article-body figcaption {
+    margin-top: 0.6em;
+    font-size: 0.85rem;
+    color: #78829d;
+}
+.article-body hr {
+    margin: 2.4em 0;
+    border-color: rgba(11, 18, 32, 0.1);
+}
+.article-body table {
+    margin-top: 1.8em;
+    width: 100%;
+    font-size: 0.95rem;
+    border-collapse: collapse;
+}
+.article-body th,
+.article-body td {
+    border: 1px solid rgba(11, 18, 32, 0.12);
+    padding: 0.55rem 0.8rem;
+    text-align: left;
+}
+.article-body th {
+    background: #f8fafc;
+    font-weight: 600;
+}

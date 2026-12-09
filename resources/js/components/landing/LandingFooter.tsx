@@ -1,5 +1,13 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowUpRight, Facebook, Linkedin, Mail, MapPin, Phone, Youtube } from 'lucide-react';
+import {
+    ArrowUpRight,
+    Facebook,
+    Linkedin,
+    Mail,
+    MapPin,
+    Phone,
+    Youtube,
+} from 'lucide-react';
 import BrandMark from '@/components/brand-mark';
 import { LANDING_CONTAINER } from '@/components/landing/layout';
 import { BrandRibbon } from '@/components/landing/primitives';
@@ -15,6 +23,8 @@ export function LandingFooter() {
             facebook_url?: string | null;
             linkedin_url?: string | null;
             youtube_url?: string | null;
+            show_reunion?: boolean;
+            show_committee?: boolean;
         };
     };
     const socials = [
@@ -87,14 +97,20 @@ export function LandingFooter() {
                                 ['/about', 'About'],
                                 ['/colleges', 'Colleges'],
                                 ['/gallery', 'Gallery'],
+                                ['/contact', 'Contact'],
                             ],
                         },
                         {
                             h: 'Activities',
                             links: [
                                 ['/#news', 'News & ventures'],
-                                ['/#constitution', 'Charter'],
-                                ['/#reunion', 'Reunion 2027'],
+                                ['/directory', 'Member directory'],
+                                ...(siteFooter?.show_committee
+                                    ? [['/#constitution', 'Charter']]
+                                    : []),
+                                ...(siteFooter?.show_reunion
+                                    ? [['/#reunion', 'Reunion 2027']]
+                                    : []),
                             ],
                         },
                     ].map((col) => (
@@ -105,12 +121,21 @@ export function LandingFooter() {
                             <ul className="mt-5 space-y-3 text-sm">
                                 {col.links.map(([href, label]) => (
                                     <li key={href}>
-                                        <a
-                                            href={href}
-                                            className="text-white/75 transition-colors hover:text-white"
-                                        >
-                                            {label}
-                                        </a>
+                                        {href.includes('#') ? (
+                                            <a
+                                                href={href}
+                                                className="text-white/75 transition-colors hover:text-white"
+                                            >
+                                                {label}
+                                            </a>
+                                        ) : (
+                                            <Link
+                                                href={href}
+                                                className="text-white/75 transition-colors hover:text-white"
+                                            >
+                                                {label}
+                                            </Link>
+                                        )}
                                     </li>
                                 ))}
                             </ul>
@@ -161,7 +186,7 @@ export function LandingFooter() {
                     </div>
                 </div>
 
-                <div className="flex flex-col items-start justify-between gap-3 pt-8 text-xs text-white/60 sm:flex-row sm:items-center">
+                <div className="flex flex-col items-start justify-between gap-3 pt-8 text-xs text-white/60 sm:flex-row sm:items-center sm:pr-16">
                     <span>
                         © {new Date().getFullYear()} CCINTAKE97.COM · All rights
                         reserved

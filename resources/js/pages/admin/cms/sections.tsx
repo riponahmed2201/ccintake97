@@ -70,12 +70,6 @@ interface CmsSectionsProps {
         eyebrow: string;
         title: string;
         body: string;
-        mosaic_1_caption: string;
-        mosaic_2_caption: string;
-        mosaic_3_caption: string;
-        mosaic_1_image: string;
-        mosaic_2_image: string;
-        mosaic_3_image: string;
     };
     reunionConfig: {
         eyebrow: string;
@@ -130,12 +124,6 @@ export default function CmsSections({
     const [aboutEyebrow, setAboutEyebrow] = useState(aboutConfig.eyebrow);
     const [aboutTitle, setAboutTitle] = useState(aboutConfig.title);
     const [aboutBody, setAboutBody] = useState(aboutConfig.body);
-    const [m1Caption, setM1Caption] = useState(aboutConfig.mosaic_1_caption);
-    const [m2Caption, setM2Caption] = useState(aboutConfig.mosaic_2_caption);
-    const [m3Caption, setM3Caption] = useState(aboutConfig.mosaic_3_caption);
-    const [m1File, setM1File] = useState<File | null>(null);
-    const [m2File, setM2File] = useState<File | null>(null);
-    const [m3File, setM3File] = useState<File | null>(null);
     const [savingAbout, setSavingAbout] = useState(false);
 
     // Reunion State
@@ -174,12 +162,6 @@ export default function CmsSections({
         fd.append('eyebrow', aboutEyebrow);
         fd.append('title', aboutTitle);
         fd.append('body', aboutBody);
-        fd.append('mosaic_1_caption', m1Caption);
-        fd.append('mosaic_2_caption', m2Caption);
-        fd.append('mosaic_3_caption', m3Caption);
-        if (m1File) fd.append('mosaic_1_image', m1File);
-        if (m2File) fd.append('mosaic_2_image', m2File);
-        if (m3File) fd.append('mosaic_3_image', m3File);
 
         router.post('/admin/cms/sections/config', fd, {
             preserveScroll: true,
@@ -332,7 +314,7 @@ export default function CmsSections({
                 {/* Tabs */}
                 <div className="flex flex-wrap gap-2 border-b border-[#F1F1F4] pb-3">
                     {[
-                        { key: 'about', label: 'About & Mosaic' },
+                        { key: 'about', label: 'About' },
                         {
                             key: 'timeline',
                             label: `Timeline (${milestones.length})`,
@@ -392,7 +374,8 @@ export default function CmsSections({
                                     required
                                 />
                                 <p className="mt-1 text-[11.5px] text-[#99A1B7]">
-                                    Wrap a word in *stars* to highlight it, e.g. Bound by a *shared* beginning.
+                                    Wrap a word in *stars* to highlight it, e.g.
+                                    Bound by a *shared* beginning.
                                 </p>
                             </div>
                             <div className="sm:col-span-2">
@@ -414,67 +397,11 @@ export default function CmsSections({
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-1 gap-4 border-t border-[#F1F1F4] pt-5 md:grid-cols-3">
-                            {[
-                                {
-                                    idx: 1,
-                                    preview: aboutConfig.mosaic_1_image,
-                                    cap: m1Caption,
-                                    setCap: setM1Caption,
-                                    setFile: setM1File,
-                                },
-                                {
-                                    idx: 2,
-                                    preview: aboutConfig.mosaic_2_image,
-                                    cap: m2Caption,
-                                    setCap: setM2Caption,
-                                    setFile: setM2File,
-                                },
-                                {
-                                    idx: 3,
-                                    preview: aboutConfig.mosaic_3_image,
-                                    cap: m3Caption,
-                                    setCap: setM3Caption,
-                                    setFile: setM3File,
-                                },
-                            ].map((item) => (
-                                <div
-                                    key={item.idx}
-                                    className="space-y-2.5 rounded-xl border border-[#F1F1F4] bg-[#FCFCFC] p-4"
-                                >
-                                    <img
-                                        src={item.preview}
-                                        alt={item.cap}
-                                        className="h-32 w-full rounded-lg object-cover"
-                                    />
-                                    <div>
-                                        <label className={labelClass}>
-                                            Mosaic Photo {item.idx} Caption
-                                        </label>
-                                        <Input
-                                            className={fieldClass}
-                                            value={item.cap}
-                                            onChange={(e) =>
-                                                item.setCap(e.target.value)
-                                            }
-                                            required
-                                        />
-                                    </div>
-                                    <input
-                                        type="file"
-                                        accept="image/*"
-                                        onChange={(e) =>
-                                            item.setFile(
-                                                checkImageSize(
-                                                    e.target.files?.[0],
-                                                ),
-                                            )
-                                        }
-                                        className="block w-full text-[11.5px] text-[#4B5675] file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-[#F1F6FF] file:px-2.5 file:py-1.5 file:font-semibold file:text-[#1B84FF]"
-                                    />
-                                </div>
-                            ))}
-                        </div>
+                        <p className="rounded-lg bg-[#F8FAFC] px-4 py-3 text-[12.5px] text-[#78829D]">
+                            The photo grid beside this text shows one photo from
+                            each of the ten cadet colleges. It is fixed, so
+                            every college is always represented.
+                        </p>
 
                         <div className="flex justify-end border-t border-[#F1F1F4] pt-4">
                             <Button

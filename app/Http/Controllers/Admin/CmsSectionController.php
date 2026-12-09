@@ -29,12 +29,6 @@ class CmsSectionController extends Controller
                 'eyebrow' => $settings['cms_about_eyebrow'] ?? 'The Association',
                 'title' => $settings['cms_about_title'] ?? 'Ten colleges. One shared history.',
                 'body' => $settings['cms_about_body'] ?? 'From Class 7 induction in 1997 to leadership across Bangladesh and the global diaspora, CCINTAKE 97 brings together batchmates from all ten cadet colleges under one verified network.',
-                'mosaic_1_caption' => $settings['cms_about_mosaic_1_caption'] ?? 'Prep hour',
-                'mosaic_2_caption' => $settings['cms_about_mosaic_2_caption'] ?? 'Morning colours',
-                'mosaic_3_caption' => $settings['cms_about_mosaic_3_caption'] ?? 'Inter-house athletics',
-                'mosaic_1_image' => $this->resolveUrl($settings['cms_about_mosaic_1_image'] ?? '/images/campus/cadets-in-class.jpg'),
-                'mosaic_2_image' => $this->resolveUrl($settings['cms_about_mosaic_2_image'] ?? '/images/campus/flag-raising.jpg'),
-                'mosaic_3_image' => $this->resolveUrl($settings['cms_about_mosaic_3_image'] ?? '/images/campus/athletes-contingent.jpg'),
             ],
             'reunionConfig' => [
                 'eyebrow' => $settings['cms_reunion_eyebrow'] ?? 'Thirtieth Year · 2027',
@@ -69,28 +63,10 @@ class CmsSectionController extends Controller
                 'eyebrow' => 'required|string|max:80',
                 'title' => 'required|string|max:160',
                 'body' => 'required|string|max:2000',
-                'mosaic_1_caption' => 'required|string|max:80',
-                'mosaic_2_caption' => 'required|string|max:80',
-                'mosaic_3_caption' => 'required|string|max:80',
-                'mosaic_1_image' => 'nullable|image|max:5120',
-                'mosaic_2_image' => 'nullable|image|max:5120',
-                'mosaic_3_image' => 'nullable|image|max:5120',
             ]);
 
-            foreach (['eyebrow', 'title', 'body', 'mosaic_1_caption', 'mosaic_2_caption', 'mosaic_3_caption'] as $k) {
+            foreach (['eyebrow', 'title', 'body'] as $k) {
                 SystemSetting::set("cms_about_{$k}", $validated[$k], 'cms');
-            }
-
-            foreach ([1, 2, 3] as $idx) {
-                $field = "mosaic_{$idx}_image";
-                if ($request->hasFile($field)) {
-                    $old = SystemSetting::get("cms_about_{$field}");
-                    if ($old && ! str_starts_with($old, '/')) {
-                        Storage::disk('public')->delete($old);
-                    }
-                    $path = $request->file($field)->store('cms/about', 'public');
-                    SystemSetting::set("cms_about_{$field}", $path, 'cms');
-                }
             }
 
             AuditLog::log('cms.about_updated', 'cms', null, null, ['title' => $validated['title']]);
