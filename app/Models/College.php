@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Support\PublicUrl;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class College extends Model
 {
@@ -37,12 +38,26 @@ class College extends Model
     ];
 
     /**
-     * Public URL of the uploaded crest, relative to the site root so it works
-     * regardless of which host the site is served from.
+     * Public URL of the crest, relative to the site root so it works on any host.
+     *
+     * An admin-uploaded crest wins. If that file is missing from storage (a fresh server, or
+     * uploads not copied across) the crest bundled with the app in public/images/college-logos
+     * is used instead, so the logo never shows as a broken image.
      */
     public function getLogoUrlAttribute(): ?string
     {
-        return $this->logo_path ? PublicUrl::asset('storage/'.ltrim($this->logo_path, '/')) : null;
+        if ($this->logo_path && Storage::disk('public')->exists($this->logo_path)) {
+            return PublicUrl::storage($this->logo_path);
+        }
+
+        if ($this->short_name) {
+            $bundled = 'images/college-logos/'.strtoupper($this->short_name).'.png';
+            if (is_file(public_path($bundled))) {
+                return PublicUrl::asset($bundled);
+            }
+        }
+
+        return null;
     }
 
     /** @return HasMany<CollegeHouse, $this> */

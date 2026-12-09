@@ -81,4 +81,13 @@ class CollegeLogoTest extends TestCase
             ->post("/admin/colleges/{$college->id}/logo", ['logo' => UploadedFile::fake()->image('x.png')])
             ->assertForbidden();
     }
+
+    public function test_logo_falls_back_to_bundled_crest_when_file_missing_from_storage(): void
+    {
+        $college = College::where('short_name', 'FCC')->first();
+        $college->update(['logo_path' => 'college-logos/FCC.png']);
+        Storage::disk('public')->delete('college-logos/FCC.png');
+
+        $this->assertSame('/images/college-logos/FCC.png', $college->fresh()->logo_url);
+    }
 }
