@@ -114,7 +114,9 @@ Route::middleware(['auth', 'role_or_permission:super_admin|admin.access'])
 
         // Colleges
         Route::get('/colleges', [Admin\CollegeController::class, 'index'])->name('colleges.index');
+        Route::get('/colleges/create', [Admin\CollegeController::class, 'create'])->name('colleges.create');
         Route::post('/colleges', [Admin\CollegeController::class, 'store'])->name('colleges.store');
+        Route::get('/colleges/{id}/edit', [Admin\CollegeController::class, 'edit'])->name('colleges.edit');
         Route::put('/colleges/{id}', [Admin\CollegeController::class, 'update'])->name('colleges.update');
         Route::post('/colleges/{id}/toggle', [Admin\CollegeController::class, 'toggleParticipation'])->name('colleges.toggle');
         Route::post('/colleges/{id}/logo', [Admin\CollegeController::class, 'uploadLogo'])->name('colleges.logo');

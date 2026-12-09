@@ -14,6 +14,24 @@ use Inertia\Response;
 
 class CollegeController extends Controller
 {
+    private const RULES = [
+        'name' => 'required|string|max:255',
+        'short_name' => 'nullable|string|max:50',
+        'website' => 'nullable|url|max:255',
+        'established_year' => 'nullable|integer|min:1900|max:2099',
+        'location' => 'nullable|string|max:255',
+        'description' => 'nullable|string',
+        'tagline' => 'nullable|string|max:255',
+        'intake_number' => 'nullable|integer|min:1|max:200',
+        'cadet_count' => 'nullable|integer|min:1|max:2000',
+        'ex_cadet_association_url' => 'nullable|url|max:255',
+        'houses' => 'nullable|array|max:20',
+        'houses.*.name' => 'required|string|max:100|distinct',
+        'houses.*.color' => 'nullable|string|max:50',
+        'is_participating' => 'boolean',
+        'display_order' => 'integer',
+    ];
+
     public function index(Request $request): Response
     {
         $query = College::withCount('members')
@@ -52,27 +70,30 @@ class CollegeController extends Controller
         ]);
     }
 
+    public function create(): Response
+    {
+        return Inertia::render('admin/colleges/form', ['college' => null]);
+    }
+
+    public function edit(int $id): Response
+    {
+        return Inertia::render('admin/colleges/form', [
+            'college' => College::with('houses')->findOrFail($id),
+        ]);
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'short_name' => 'nullable|string|max:50',
-            'website' => 'nullable|url|max:255',
-            'established_year' => 'nullable|integer|min:1900|max:2099',
-            'location' => 'nullable|string|max:255',
-            'description' => 'nullable|string',
-            'tagline' => 'nullable|string|max:255',
-            'intake_number' => 'nullable|integer|min:1|max:200',
-            'cadet_count' => 'nullable|integer|min:1|max:2000',
-            'ex_cadet_association_url' => 'nullable|url|max:255',
-            'houses' => 'nullable|array|max:20',
-            'houses.*.name' => 'required|string|max:100|distinct',
-            'houses.*.color' => 'nullable|string|max:50',
-            'is_participating' => 'boolean',
-            'display_order' => 'integer',
+            'logo' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
+            ...self::RULES,
         ]);
 
         $validated['slug'] = Str::slug($validated['name']);
+        unset($validated['logo']);
+        if ($request->hasFile('logo')) {
+            $validated['logo_path'] = $request->file('logo')->store('college-logos', 'public');
+        }
 
         $houses = $validated['houses'] ?? null;
         unset($validated['houses']);
@@ -81,7 +102,7 @@ class CollegeController extends Controller
         $this->syncHouses($college, $houses);
         AuditLog::log('college.created', 'colleges', $college->id, null, $college->toArray());
 
-        return back()->with('success', "College {$college->name} added successfully.");
+        return redirect()->route('admin.colleges.index')->with('success', "College {$college->name} added successfully.");
     }
 
     public function update(Request $request, int $id): RedirectResponse
@@ -90,21 +111,7 @@ class CollegeController extends Controller
         $previous = $college->load('houses')->toArray();
 
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'short_name' => 'nullable|string|max:50',
-            'website' => 'nullable|url|max:255',
-            'established_year' => 'nullable|integer|min:1900|max:2099',
-            'location' => 'nullable|string|max:255',
-            'description' => 'nullable|string',
-            'tagline' => 'nullable|string|max:255',
-            'intake_number' => 'nullable|integer|min:1|max:200',
-            'cadet_count' => 'nullable|integer|min:1|max:2000',
-            'ex_cadet_association_url' => 'nullable|url|max:255',
-            'houses' => 'nullable|array|max:20',
-            'houses.*.name' => 'required|string|max:100|distinct',
-            'houses.*.color' => 'nullable|string|max:50',
-            'is_participating' => 'boolean',
-            'display_order' => 'integer',
+            ...self::RULES,
         ]);
 
         $houses = $validated['houses'] ?? null;
@@ -114,7 +121,7 @@ class CollegeController extends Controller
         $this->syncHouses($college, $houses);
         AuditLog::log('college.updated', 'colleges', $college->id, $previous, $college->fresh('houses')->toArray());
 
-        return back()->with('success', "College {$college->name} updated.");
+        return redirect()->route('admin.colleges.index')->with('success', "College {$college->name} updated.");
     }
 
     public function toggleParticipation(int $id): RedirectResponse

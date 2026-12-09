@@ -1,0 +1,423 @@
+import React, { useMemo, useRef, useState } from "react";
+import { Head, Link, router, useForm } from "@inertiajs/react";
+import AdminLayout from "@/layouts/admin-layout";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft, ImagePlus, Plus, Save, Trash2 } from "lucide-react";
+import type { College } from "@/types";
+
+interface Props {
+    college: College | null;
+}
+
+const fieldClass =
+    "h-10 w-full rounded-md border !border-[#DBDFE9] !bg-[#FCFCFC] px-3 text-[13px] font-normal !text-[#071437] !shadow-none outline-none transition-all duration-200 placeholder:!text-[#99A1B7] hover:!border-[#C4CADA] focus:!border-[#1B84FF] focus:!bg-white focus:!ring-[3px] focus:!ring-[#1B84FF]/10 dark:!bg-[#FCFCFC] dark:!text-[#071437]";
+const textareaClass = fieldClass.replace("h-10 ", "p-3 ").replace("px-3 ", "");
+const labelClass = "mb-1.5 block text-[12.5px] font-semibold text-[#071437]";
+const cardClass =
+    "rounded-2xl border border-[#F1F1F4] bg-white p-6 shadow-[0_1px_2px_rgba(7,20,55,0.03)]";
+
+function SectionHead({
+    n,
+    title,
+    desc,
+}: {
+    n: number;
+    title: string;
+    desc: string;
+}) {
+    return (
+        <div className="flex items-start gap-3 border-b border-[#F1F1F4] pb-4">
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#F1F6FF] text-[12.5px] font-bold text-[#1B84FF]">
+                {n}
+            </span>
+            <div>
+                <h2 className="text-[14px] leading-7 font-bold text-[#071437]">
+                    {title}
+                </h2>
+                <p className="text-[12px] text-[#78829D]">{desc}</p>
+            </div>
+        </div>
+    );
+}
+
+export default function CollegeForm({ college }: Props) {
+    const isEdit = college !== null;
+    const title = isEdit ? "Edit Cadet College" : "Add Cadet College";
+    const logoInput = useRef<HTMLInputElement>(null);
+    const [logoBusy, setLogoBusy] = useState(false);
+    const [logoError, setLogoError] = useState<string | null>(null);
+
+    const form = useForm<{
+        name: string;
+        short_name: string;
+        website: string;
+        established_year: string;
+        location: string;
+        description: string;
+        tagline: string;
+        intake_number: string;
+        cadet_count: string;
+        ex_cadet_association_url: string;
+        houses: { name: string; color: string }[];
+        logo: File | null;
+    }>({
+        name: college?.name ?? "",
+        short_name: college?.short_name ?? "",
+        website: college?.website ?? "",
+        established_year: college?.established_year
+            ? String(college.established_year)
+            : "",
+        location: college?.location ?? "",
+        description: college?.description ?? "",
+        tagline: college?.tagline ?? "",
+        intake_number: college?.intake_number
+            ? String(college.intake_number)
+            : "",
+        cadet_count: college?.cadet_count ? String(college.cadet_count) : "",
+        ex_cadet_association_url: college?.ex_cadet_association_url ?? "",
+        houses: (college?.houses ?? []).map((h) => ({
+            name: h.name,
+            color: h.color || "",
+        })),
+        logo: null,
+    });
+
+    const pendingPreview = useMemo(
+        () => (form.data.logo ? URL.createObjectURL(form.data.logo) : null),
+        [form.data.logo],
+    );
+    const logoSrc = pendingPreview ?? college?.logo_url ?? null;
+    const err = form.errors as Record<string, string | undefined>;
+
+    const submit = (e: React.FormEvent) => {
+        e.preventDefault();
+        form.transform((d) => ({
+            ...d,
+            established_year: d.established_year
+                ? parseInt(d.established_year)
+                : null,
+            intake_number: d.intake_number ? parseInt(d.intake_number) : null,
+            cadet_count: d.cadet_count ? parseInt(d.cadet_count) : null,
+            houses: d.houses.filter((h) => h.name.trim() !== ""),
+            logo: d.logo,
+        }));
+        if (isEdit) {
+            form.put(`/admin/colleges/${college.id}`);
+        } else {
+            form.post("/admin/colleges", { forceFormData: true });
+        }
+    };
+
+    const pickLogo = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        e.target.value = "";
+        if (!file) return;
+        setLogoError(null);
+        if (!isEdit) {
+            form.setData("logo", file);
+            return;
+        }
+        // Existing college: upload straight away, like the old dialog did.
+        setLogoBusy(true);
+        router.post(
+            `/admin/colleges/${college.id}/logo`,
+            { logo: file },
+            {
+                forceFormData: true,
+                preserveScroll: true,
+                onError: (errs) => setLogoError(errs.logo || "Upload failed."),
+                onFinish: () => setLogoBusy(false),
+            },
+        );
+    };
+
+    const removeLogo = () => {
+        if (!isEdit) {
+            form.setData("logo", null);
+            return;
+        }
+        router.delete(`/admin/colleges/${college.id}/logo`, {
+            preserveScroll: true,
+        });
+    };
+
+    const setHouse = (i: number, key: "name" | "color", value: string) =>
+        form.setData(
+            "houses",
+            form.data.houses.map((h, j) =>
+                j === i ? { ...h, [key]: value } : h,
+            ),
+        );
+
+    const text = (
+        key:
+            | "name"
+            | "short_name"
+            | "website"
+            | "established_year"
+            | "location"
+            | "tagline"
+            | "intake_number"
+            | "cadet_count"
+            | "ex_cadet_association_url",
+        label: string,
+        props: React.InputHTMLAttributes<HTMLInputElement> = {},
+    ) => (
+        <div>
+            <label className={labelClass}>{label}</label>
+            <input
+                className={fieldClass}
+                value={form.data[key]}
+                onChange={(e) => form.setData(key, e.target.value)}
+                {...props}
+            />
+            {err[key] && (
+                <p className="mt-1 text-[11.5px] text-rose-600">{err[key]}</p>
+            )}
+        </div>
+    );
+
+    return (
+        <AdminLayout
+            title={title}
+            breadcrumbs={[
+                { title: "Cadet Colleges", href: "/admin/colleges" },
+                { title },
+            ]}
+        >
+            <Head title={`${title} - CCINTAKE 97 Admin`} />
+
+            <form onSubmit={submit} className="w-full space-y-6">
+                <div className="flex items-center justify-between gap-4">
+                    <div>
+                        <Link
+                            href="/admin/colleges"
+                            className="mb-2 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#78829D] hover:text-[#1B84FF]"
+                        >
+                            <ArrowLeft className="size-3.5" /> Back to colleges
+                        </Link>
+                        <h1 className="text-[20px] font-bold tracking-tight text-[#071437]">
+                            {isEdit ? college.name : "Add Cadet College"}
+                        </h1>
+                    </div>
+                </div>
+
+                <div className="space-y-6">
+                    <section className={`${cardClass} space-y-4`}>
+                        <SectionHead
+                            n={1}
+                            title="Logo / crest"
+                            desc="Shown beside the college name across the site."
+                        />
+                        <div className="flex items-center gap-4 rounded-xl border border-dashed border-[#DBDFE9] bg-[#FCFCFC] p-4">
+                            <span className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-amber-300/70 bg-white">
+                                {logoSrc ? (
+                                    <img
+                                        src={logoSrc}
+                                        alt=""
+                                        className="size-full object-contain p-1"
+                                    />
+                                ) : (
+                                    <span className="text-[12px] font-bold text-[#99A1B7]">
+                                        {form.data.short_name || "Logo"}
+                                    </span>
+                                )}
+                            </span>
+                            <div className="flex-1 space-y-1.5">
+                                <div className="text-[13px] font-semibold text-[#071437]">
+                                    College logo / crest
+                                </div>
+                                <div className="text-[11.5px] text-[#78829D]">
+                                    PNG, JPG or WebP · max 2 MB · square,
+                                    transparent background works best
+                                </div>
+                                <div className="flex gap-2 pt-0.5">
+                                    <input
+                                        ref={logoInput}
+                                        type="file"
+                                        accept="image/png,image/jpeg,image/webp"
+                                        className="hidden"
+                                        onChange={pickLogo}
+                                    />
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        disabled={logoBusy}
+                                        onClick={() =>
+                                            logoInput.current?.click()
+                                        }
+                                        className="h-8 rounded-lg border-[#DBDFE9] bg-white px-3 text-[12px] font-semibold text-[#4B5675] hover:bg-[#FCFCFC]"
+                                    >
+                                        <ImagePlus className="mr-1.5 size-3.5" />
+                                        {logoBusy
+                                            ? "Uploading…"
+                                            : logoSrc
+                                              ? "Replace"
+                                              : "Upload"}
+                                    </Button>
+                                    {logoSrc && (
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="ghost"
+                                            onClick={removeLogo}
+                                            className="h-8 rounded-lg px-3 text-[12px] font-semibold text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                                        >
+                                            <Trash2 className="mr-1.5 size-3.5" />
+                                            Remove
+                                        </Button>
+                                    )}
+                                </div>
+                                {(logoError || err.logo) && (
+                                    <div className="text-[11.5px] text-rose-600">
+                                        {logoError || err.logo}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </section>
+                    <section className={`${cardClass} space-y-4`}>
+                        <SectionHead
+                            n={2}
+                            title="Basics"
+                            desc="Name, location and a short description."
+                        />
+                        {text("name", "College Name *", {
+                            required: true,
+                            placeholder: "e.g. Faujdarhat Cadet College",
+                        })}
+                        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                            {text("short_name", "Short Name / Code", {
+                                placeholder: "e.g. FCC, MCC",
+                            })}
+                            {text("established_year", "Established Year", {
+                                type: "number",
+                                placeholder: "1958",
+                            })}
+                            {text("location", "Campus Location", {
+                                placeholder: "City, Division",
+                            })}
+                            {text("website", "Official Website", {
+                                placeholder: "https://...",
+                            })}
+                        </div>
+                        <div>
+                            <label className={labelClass}>Description</label>
+                            <textarea
+                                rows={3}
+                                placeholder="Brief history or notes about the college"
+                                className={textareaClass}
+                                value={form.data.description}
+                                onChange={(e) =>
+                                    form.setData("description", e.target.value)
+                                }
+                            />
+                        </div>
+                    </section>
+                    <section className={`${cardClass} space-y-4`}>
+                        <SectionHead
+                            n={3}
+                            title="Intake &amp; association"
+                            desc="Link this college to the 1997 intake and its ex-cadet body."
+                        />
+                        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                            {text("tagline", "Tagline")}
+                            {text(
+                                "intake_number",
+                                "Intake Number (for Member ID)",
+                                {
+                                    type: "number",
+                                    min: 1,
+                                    placeholder: "e.g. 23",
+                                },
+                            )}
+                            {text("cadet_count", "Cadets in 1997 intake", {
+                                type: "number",
+                                min: 1,
+                                placeholder: "Leave empty until confirmed",
+                            })}
+                            {text(
+                                "ex_cadet_association_url",
+                                "Ex-Cadet Association Link",
+                                { placeholder: "https://" },
+                            )}
+                        </div>
+                    </section>
+                    <section className={`${cardClass} space-y-3`}>
+                        <SectionHead
+                            n={4}
+                            title="Houses"
+                            desc="Optional. List the college houses and their colours."
+                        />
+                        {form.data.houses.map((h, i) => (
+                            <div key={i} className="flex gap-2">
+                                <input
+                                    className={fieldClass}
+                                    placeholder="House name, e.g. Jinnah House"
+                                    value={h.name}
+                                    onChange={(e) =>
+                                        setHouse(i, "name", e.target.value)
+                                    }
+                                />
+                                <input
+                                    className={fieldClass}
+                                    placeholder="Color, e.g. Blue"
+                                    value={h.color}
+                                    onChange={(e) =>
+                                        setHouse(i, "color", e.target.value)
+                                    }
+                                />
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="icon"
+                                    aria-label="Remove house"
+                                    onClick={() =>
+                                        form.setData(
+                                            "houses",
+                                            form.data.houses.filter(
+                                                (_, j) => j !== i,
+                                            ),
+                                        )
+                                    }
+                                >
+                                    <Trash2 className="size-4" />
+                                </Button>
+                            </div>
+                        ))}
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() =>
+                                form.setData("houses", [
+                                    ...form.data.houses,
+                                    { name: "", color: "" },
+                                ])
+                            }
+                        >
+                            <Plus className="size-4" /> Add house
+                        </Button>
+                    </section>
+                </div>
+
+                <div className="flex justify-end gap-2 pb-6">
+                    <Link
+                        href="/admin/colleges"
+                        className="inline-flex h-10 items-center rounded-lg border border-[#DBDFE9] bg-white px-4 text-[13px] font-semibold text-[#4B5675] hover:bg-[#FCFCFC]"
+                    >
+                        Cancel
+                    </Link>
+                    <Button
+                        type="submit"
+                        disabled={form.processing}
+                        className="h-10 rounded-lg bg-[#1B84FF] px-5 text-[13px] font-semibold text-white hover:bg-[#1B84FF]/90"
+                    >
+                        {isEdit ? "Update College" : "Save College"}
+                    </Button>
+                </div>
+            </form>
+        </AdminLayout>
+    );
+}
