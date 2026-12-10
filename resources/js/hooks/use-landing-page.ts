@@ -70,7 +70,7 @@ export function useLandingPage(colleges: WelcomeProps['colleges'] = []) {
     }, []);
 
     const mergedColleges = useMemo((): MergedCollege[] => {
-        return CADET_COLLEGES_DATA.map((canonical) => {
+        const merged = CADET_COLLEGES_DATA.map((canonical, canonicalIndex) => {
             const dbMatch = colleges.find(
                 (c) =>
                     (c.short_name &&
@@ -96,8 +96,18 @@ export function useLandingPage(colleges: WelcomeProps['colleges'] = []) {
                 members_count: dbMatch?.members_count ?? 0,
                 website: dbMatch?.website || '',
                 logo_url: dbMatch?.logo_url ?? null,
+                position: 0,
+                // The order chosen in Admin → Cadet Colleges; colleges not in the database keep
+                // their built-in place after the ones that are.
+                sortKey: dbMatch?.display_order ?? 1000 + canonicalIndex,
             };
         });
+        return merged
+            .sort((a, b) => a.sortKey - b.sortKey)
+            .map(({ sortKey, ...college }, i) => {
+                void sortKey;
+                return { ...college, position: i + 1 };
+            });
     }, [colleges]);
 
     const filteredColleges = useMemo(() => {

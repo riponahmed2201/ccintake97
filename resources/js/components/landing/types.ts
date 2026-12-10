@@ -82,4 +82,6 @@ export type MergedCollege = {
     website: string;
     association_url: string;
     logo_url: string | null;
+    /** 1-based place in the order set in Admin → Cadet Colleges. */
+    position: number;
 };

@@ -58,7 +58,12 @@ export function LandingPage({
                         cmsSlides={cms?.heroSlides}
                         heroConfig={cms?.heroConfig}
                     />
-                    <LandingAbout config={cms?.aboutConfig} />
+                    <LandingAbout
+                        config={cms?.aboutConfig}
+                        collegeOrder={landing.mergedColleges.map(
+                            (c) => c.short_name,
+                        )}
+                    />
                     <LandingColleges
                         selectedRegion={landing.selectedRegion}
                         setSelectedRegion={landing.setSelectedRegion}

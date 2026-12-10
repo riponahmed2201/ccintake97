@@ -223,7 +223,7 @@ export default function CollegesIndex({
                             <TableHeader className="bg-[#FCFCFC]">
                                 <TableRow className="border-[#F1F1F4] hover:bg-transparent">
                                     <TableHead className="w-14 px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">
-                                        SL
+                                        Order
                                     </TableHead>
                                     <TableHead className="px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">
                                         College Name
@@ -259,13 +259,13 @@ export default function CollegesIndex({
                                         </TableCell>
                                     </TableRow>
                                 ) : (
-                                    colleges.data.map((c, idx) => (
+                                    colleges.data.map((c) => (
                                         <TableRow
                                             key={c.id}
                                             className="border-[#F1F1F4] transition-colors hover:bg-[#FCFCFC]"
                                         >
                                             <TableCell className="px-5 py-3.5 text-[12.5px] font-medium text-[#78829D] tabular-nums">
-                                                {(colleges.from || 1) + idx}
+                                                {c.display_order}
                                             </TableCell>
                                             <TableCell className="px-5 py-3.5">
                                                 <div className="flex items-center gap-3">

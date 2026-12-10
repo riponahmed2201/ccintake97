@@ -162,11 +162,7 @@ export function LandingColleges({
                                     <span className="text-white">
                                         <span className="font-serif text-lg tracking-normal normal-case italic">
                                             {String(
-                                                CADET_COLLEGES_DATA.findIndex(
-                                                    (c) =>
-                                                        c.short_name ===
-                                                        activeCollege.short_name,
-                                                ) + 1,
+                                                activeCollege.position,
                                             ).padStart(2, '0')}
                                         </span>
                                         <span className="text-[#F7F3EA]/75">

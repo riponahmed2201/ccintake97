@@ -19,44 +19,43 @@ export type AboutConfig = {
     body?: string | null;
 };
 
-/** One photo per cadet college, so every college sees its own campus. RCC sits in a wide slot. */
-const MOSAIC_ORDER = [
-    'FCC',
-    'JCC',
-    'MCC',
-    'SCC',
-    'CCR',
-    'RCC',
-    'BCC',
-    'PCC',
-    'MGCC',
-    'CCC',
-];
-const MOSAIC_WIDE = new Set(['FCC', 'RCC']);
+/** One photo per cadet college, so every college sees its own campus. */
+const MOSAIC_SOURCE = HERO_SLIDES.map((slide) => ({
+    code: slide.college,
+    src: slide.src,
+    position: slide.position,
+    name: slide.caption.split(' Cadet')[0],
+}));
 
-const MOSAIC = MOSAIC_ORDER.map((code) => {
-    const slide = HERO_SLIDES.find((h) => h.college === code)!;
-    return {
-        code,
-        src: slide.src,
-        position: slide.position,
-        name: slide.caption.split(' Cadet')[0],
-        wide: MOSAIC_WIDE.has(code),
+/** Photos in the order set in Admin → Cadet Colleges. The 1st and 6th take the wide slots. */
+function orderedMosaic(order?: string[]) {
+    const rank = (code: string) => {
+        const i = order?.indexOf(code) ?? -1;
+        return i === -1
+            ? 1000 + MOSAIC_SOURCE.findIndex((m) => m.code === code)
+            : i;
     };
-});
+    return [...MOSAIC_SOURCE]
+        .sort((a, b) => rank(a.code) - rank(b.code))
+        .map((m, i) => ({ ...m, wide: i === 0 || i === 5 }));
+}
 
 export function LandingAbout({
     omitHeading = false,
     className,
     aside,
     config,
+    collegeOrder,
 }: {
     omitHeading?: boolean;
     className?: string;
     aside?: ReactNode;
     /** Values saved in Admin → Landing Sections; anything unset keeps the default copy. */
     config?: AboutConfig;
+    /** College codes in display order (from Admin → Cadet Colleges). */
+    collegeOrder?: string[];
 }) {
+    const mosaic = orderedMosaic(collegeOrder);
     const customBody = filled(config?.body);
     const customTitle = filled(config?.title);
 
@@ -182,7 +181,7 @@ export function LandingAbout({
                     <div className="lg:col-span-7">
                         <Reveal delay={100}>
                             <div className="grid auto-rows-[150px] grid-cols-2 gap-3 sm:auto-rows-[190px] lg:h-[680px] lg:auto-rows-auto lg:grid-cols-4 lg:grid-rows-3">
-                                {MOSAIC.map((ph) => (
+                                {mosaic.map((ph) => (
                                     <figure
                                         key={ph.code}
                                         className={cn(

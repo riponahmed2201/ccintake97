@@ -114,7 +114,15 @@ export function LandingHero({
     const { openSignup } = useSignupDialog();
     const verifiedLabel =
         metrics.verified_members > 0 ? String(metrics.verified_members) : '—';
-    const slides = cmsSlides && cmsSlides.length > 0 ? cmsSlides : HERO_SLIDES;
+    const orderedDefaults = [...HERO_SLIDES].sort(
+        (a, b) =>
+            (mergedColleges.find((c) => c.short_name === a.college)?.position ??
+                99) -
+            (mergedColleges.find((c) => c.short_name === b.college)?.position ??
+                99),
+    );
+    const slides =
+        cmsSlides && cmsSlides.length > 0 ? cmsSlides : orderedDefaults;
     const activeIndex = heroSlide % slides.length;
 
     return (

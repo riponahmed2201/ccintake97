@@ -57,6 +57,7 @@ export default function CollegeForm({ college }: Props) {
         tagline: string;
         intake_number: string;
         cadet_count: string;
+        display_order: string;
         ex_cadet_association_url: string;
         houses: { name: string; color: string }[];
         logo: File | null;
@@ -74,6 +75,9 @@ export default function CollegeForm({ college }: Props) {
             ? String(college.intake_number)
             : '',
         cadet_count: college?.cadet_count ? String(college.cadet_count) : '',
+        display_order: college?.display_order
+            ? String(college.display_order)
+            : '',
         ex_cadet_association_url: college?.ex_cadet_association_url ?? '',
         houses: (college?.houses ?? []).map((h) => ({
             name: h.name,
@@ -98,6 +102,7 @@ export default function CollegeForm({ college }: Props) {
                 : null,
             intake_number: d.intake_number ? parseInt(d.intake_number) : null,
             cadet_count: d.cadet_count ? parseInt(d.cadet_count) : null,
+            display_order: d.display_order ? parseInt(d.display_order) : null,
             houses: d.houses.filter((h) => h.name.trim() !== ''),
             logo: d.logo,
         }));
@@ -159,6 +164,7 @@ export default function CollegeForm({ college }: Props) {
             | 'tagline'
             | 'intake_number'
             | 'cadet_count'
+            | 'display_order'
             | 'ex_cadet_association_url',
         label: string,
         props: React.InputHTMLAttributes<HTMLInputElement> = {},
@@ -281,7 +287,7 @@ export default function CollegeForm({ college }: Props) {
                         <SectionHead
                             n={2}
                             title="Basics"
-                            desc="Name, location and a short description."
+                            desc="Name, location and a short description. Display Order sets where this college appears on the website (1 = first)."
                         />
                         {text('name', 'College Name *', {
                             required: true,
@@ -300,6 +306,14 @@ export default function CollegeForm({ college }: Props) {
                             })}
                             {text('website', 'Official Website', {
                                 placeholder: 'https://...',
+                            })}
+                            {text('display_order', 'Display Order', {
+                                type: 'number',
+                                min: 1,
+                                max: 999,
+                                placeholder: isEdit
+                                    ? 'e.g. 1 = first'
+                                    : 'Empty = add at the end',
                             })}
                         </div>
                         <div>
@@ -322,7 +336,9 @@ export default function CollegeForm({ college }: Props) {
                             desc="Link this college to the 1997 intake and its ex-cadet body."
                         />
                         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                            {text('tagline', 'Tagline')}
+                            {text('tagline', 'Tagline', {
+                                placeholder: 'A short line about the college',
+                            })}
                             {text(
                                 'intake_number',
                                 'Intake Number (for Member ID)',

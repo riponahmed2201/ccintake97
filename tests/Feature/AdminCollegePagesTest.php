@@ -121,4 +121,25 @@ class AdminCollegePagesTest extends TestCase
         $this->actingAs($admin)->get('/admin/colleges?search=zzzz-nothing')
             ->assertInertia(fn (Assert $page) => $page->where('colleges.total', 0));
     }
+
+    public function test_new_college_goes_last_and_order_can_be_changed(): void
+    {
+        $admin = $this->admin();
+        $last = (int) College::max('display_order');
+
+        $this->actingAs($admin)->post('/admin/colleges', ['name' => 'Order Test College'])->assertRedirect();
+        $college = College::where('name', 'Order Test College')->firstOrFail();
+        $this->assertSame($last + 1, $college->display_order);
+
+        $this->actingAs($admin)->put("/admin/colleges/{$college->id}", ['name' => 'Order Test College', 'display_order' => 1])->assertRedirect();
+        $this->assertSame(1, $college->fresh()->display_order);
+
+        // Leaving the field empty on update keeps the current order.
+        $this->actingAs($admin)->put("/admin/colleges/{$college->id}", ['name' => 'Order Test College', 'display_order' => null])->assertRedirect();
+        $this->assertSame(1, $college->fresh()->display_order);
+
+        College::where('display_order', 1)->where('id', '!=', $college->id)->update(['display_order' => 50]);
+
+        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('colleges.0.name', 'Order Test College'));
+    }
 }

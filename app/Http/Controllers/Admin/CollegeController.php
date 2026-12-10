@@ -29,7 +29,7 @@ class CollegeController extends Controller
         'houses.*.name' => 'required|string|max:100|distinct',
         'houses.*.color' => 'nullable|string|max:50',
         'is_participating' => 'boolean',
-        'display_order' => 'integer',
+        'display_order' => 'nullable|integer|min:1|max:999',
     ];
 
     public function index(Request $request): Response
@@ -90,6 +90,8 @@ class CollegeController extends Controller
         ]);
 
         $validated['slug'] = Str::slug($validated['name']);
+        // A new college goes to the end of the list unless an order number is given.
+        $validated['display_order'] ??= ((int) College::max('display_order')) + 1;
         unset($validated['logo']);
         if ($request->hasFile('logo')) {
             $validated['logo_path'] = $request->file('logo')->store('college-logos', 'public');
@@ -116,6 +118,9 @@ class CollegeController extends Controller
 
         $houses = $validated['houses'] ?? null;
         unset($validated['houses']);
+        if (($validated['display_order'] ?? null) === null) {
+            unset($validated['display_order']);
+        }
 
         $college->update($validated);
         $this->syncHouses($college, $houses);
