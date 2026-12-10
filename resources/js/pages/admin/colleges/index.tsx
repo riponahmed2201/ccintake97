@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '@/layouts/admin-layout';
 import { Button } from '@/components/ui/button';
@@ -18,7 +18,23 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Edit2, ExternalLink, Plus, Search } from 'lucide-react';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import {
+    AlertTriangle,
+    Edit2,
+    ExternalLink,
+    Plus,
+    Search,
+    Trash2,
+    X,
+} from 'lucide-react';
 import type { College } from '@/types';
 
 type CollegeRow = College & { members_count: number };
@@ -78,6 +94,29 @@ export default function CollegesIndex({
         });
     };
 
+    // Search as you type (debounced); Enter still searches immediately.
+    useEffect(() => {
+        if (search === (filters?.search || '')) return;
+        const timer = setTimeout(() => applyFilter('search', search), 350);
+        return () => clearTimeout(timer);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [search]);
+
+    const [toDelete, setToDelete] = useState<CollegeRow | null>(null);
+    const [deleting, setDeleting] = useState(false);
+
+    const confirmDelete = () => {
+        if (!toDelete) return;
+        setDeleting(true);
+        router.delete(`/admin/colleges/${toDelete.id}`, {
+            preserveScroll: true,
+            onFinish: () => {
+                setDeleting(false);
+                setToDelete(null);
+            },
+        });
+    };
+
     const handleToggle = (id: number) => {
         router.post(`/admin/colleges/${id}/toggle`);
     };
@@ -127,8 +166,21 @@ export default function CollegesIndex({
                                 placeholder="Search by college name, short code, or location..."
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                className={`${fieldClass} pl-9`}
+                                className={`${fieldClass} pl-9 ${search ? 'pr-9' : ''}`}
                             />
+                            {search && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setSearch('');
+                                        applyFilter('search', '');
+                                    }}
+                                    aria-label="Clear search"
+                                    className="absolute top-2.5 right-3 flex size-5 cursor-pointer items-center justify-center rounded-full text-[#99A1B7] hover:bg-[#F1F1F4] hover:text-[#071437]"
+                                >
+                                    <X className="size-3.5" />
+                                </button>
+                            )}
                         </form>
                         <Select
                             value={selectedStatus || ALL}
@@ -283,13 +335,26 @@ export default function CollegesIndex({
                                                 </button>
                                             </TableCell>
                                             <TableCell className="px-5 py-3.5 text-right">
-                                                <Link
-                                                    href={`/admin/colleges/${c.id}/edit`}
-                                                    className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-[#4B5675] transition-colors hover:bg-[#F1F6FF] hover:text-[#1B84FF]"
-                                                    title="Edit College"
-                                                >
-                                                    <Edit2 className="size-4" />
-                                                </Link>
+                                                <div className="inline-flex items-center gap-1">
+                                                    <Link
+                                                        href={`/admin/colleges/${c.id}/edit`}
+                                                        className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-[#4B5675] transition-colors hover:bg-[#F1F6FF] hover:text-[#1B84FF]"
+                                                        title="Edit College"
+                                                    >
+                                                        <Edit2 className="size-4" />
+                                                    </Link>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setToDelete(c)
+                                                        }
+                                                        className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-[#4B5675] transition-colors hover:bg-rose-50 hover:text-rose-600"
+                                                        title="Delete College"
+                                                        aria-label={`Delete ${c.name}`}
+                                                    >
+                                                        <Trash2 className="size-4" />
+                                                    </button>
+                                                </div>
                                             </TableCell>
                                         </TableRow>
                                     ))
@@ -370,6 +435,54 @@ export default function CollegesIndex({
                     </div>
                 </div>
             </div>
+            <Dialog
+                open={!!toDelete}
+                onOpenChange={(open) => !open && !deleting && setToDelete(null)}
+            >
+                <DialogContent className="rounded-2xl border-[#F1F1F4] !bg-white !text-[#071437] sm:max-w-md">
+                    <DialogHeader>
+                        <div className="mb-2 flex size-11 items-center justify-center rounded-full bg-rose-50 text-rose-600">
+                            <AlertTriangle className="size-5" />
+                        </div>
+                        <DialogTitle className="text-[16px] font-bold text-[#071437]">
+                            Delete this college?
+                        </DialogTitle>
+                        <DialogDescription className="text-[13.5px] leading-relaxed text-[#4B5675]">
+                            <strong className="text-[#071437]">
+                                {toDelete?.name}
+                            </strong>{' '}
+                            and its houses and logo will be permanently removed.
+                            This cannot be undone.
+                            {toDelete && toDelete.members_count > 0 && (
+                                <span className="mt-2 block rounded-lg bg-amber-50 px-3 py-2 text-amber-800">
+                                    {toDelete.members_count} member(s) belong to
+                                    this college, so it cannot be deleted. Mark
+                                    it inactive instead.
+                                </span>
+                            )}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter className="gap-2">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            disabled={deleting}
+                            onClick={() => setToDelete(null)}
+                            className="h-9 rounded-lg border-[#DBDFE9] bg-white px-4 text-[13px] font-semibold text-[#4B5675] hover:bg-[#FCFCFC]"
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            type="button"
+                            disabled={deleting}
+                            onClick={confirmDelete}
+                            className="h-9 rounded-lg bg-rose-600 px-4 text-[13px] font-semibold text-white hover:bg-rose-700"
+                        >
+                            {deleting ? 'Deleting…' : 'Yes, delete'}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </AdminLayout>
     );
 }

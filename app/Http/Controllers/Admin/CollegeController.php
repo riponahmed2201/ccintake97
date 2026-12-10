@@ -124,6 +124,29 @@ class CollegeController extends Controller
         return redirect()->route('admin.colleges.index')->with('success', "College {$college->name} updated.");
     }
 
+    public function destroy(int $id): RedirectResponse
+    {
+        $college = College::withCount(['members', 'applications'])->findOrFail($id);
+
+        // Members and applications keep a reference to their college, so a college in use
+        // cannot be removed without orphaning them. It can be marked inactive instead.
+        if ($college->members_count > 0 || $college->applications_count > 0) {
+            return back()->with('error', "{$college->name} cannot be deleted: {$college->members_count} member(s) and {$college->applications_count} application(s) belong to it. Mark it inactive instead.");
+        }
+
+        $snapshot = $college->load('houses')->toArray();
+        $name = $college->name;
+
+        if ($college->logo_path) {
+            Storage::disk('public')->delete($college->logo_path);
+        }
+        $college->delete();
+
+        AuditLog::log('college.deleted', 'colleges', $id, $snapshot, null);
+
+        return back()->with('success', "College {$name} deleted.");
+    }
+
     public function toggleParticipation(int $id): RedirectResponse
     {
         $college = College::findOrFail($id);

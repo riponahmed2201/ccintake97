@@ -118,6 +118,7 @@ Route::middleware(['auth', 'role_or_permission:super_admin|admin.access'])
         Route::post('/colleges', [Admin\CollegeController::class, 'store'])->name('colleges.store');
         Route::get('/colleges/{id}/edit', [Admin\CollegeController::class, 'edit'])->name('colleges.edit');
         Route::put('/colleges/{id}', [Admin\CollegeController::class, 'update'])->name('colleges.update');
+        Route::delete('/colleges/{id}', [Admin\CollegeController::class, 'destroy'])->name('colleges.destroy');
         Route::post('/colleges/{id}/toggle', [Admin\CollegeController::class, 'toggleParticipation'])->name('colleges.toggle');
         Route::post('/colleges/{id}/logo', [Admin\CollegeController::class, 'uploadLogo'])->name('colleges.logo');
         Route::delete('/colleges/{id}/logo', [Admin\CollegeController::class, 'removeLogo'])->name('colleges.logo.remove');
