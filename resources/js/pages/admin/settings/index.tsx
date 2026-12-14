@@ -56,7 +56,7 @@ export default function SettingsIndex({ settings }: SettingsIndexProps) {
         settings.site_tagline || 'Friends Forever',
     );
     const [contactEmail, setContactEmail] = useState(
-        settings.contact_email || 'contact@intake97.com',
+        settings.contact_email || 'ccintake97@gmail.com',
     );
     const [contactPhone, setContactPhone] = useState(
         settings.contact_phone || '+880 1711 000097',

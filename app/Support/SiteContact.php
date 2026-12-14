@@ -10,7 +10,7 @@ use App\Models\SystemSetting;
  */
 class SiteContact
 {
-    public const DEFAULT_EMAIL = 'secretariat@intake97.com';
+    public const DEFAULT_EMAIL = 'ccintake97@gmail.com';
 
     /**
      * @return array{email: string, phone: string, address: string, hours: string}

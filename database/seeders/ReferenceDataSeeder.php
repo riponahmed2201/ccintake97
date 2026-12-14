@@ -244,7 +244,7 @@ class ReferenceDataSeeder extends Seeder
         $settings = [
             ['key' => 'site_name', 'value' => 'CCINTAKE97.COM', 'group' => 'general'],
             ['key' => 'site_tagline', 'value' => 'Friends Forever', 'group' => 'general'],
-            ['key' => 'contact_email', 'value' => 'contact@intake97.com', 'group' => 'general'],
+            ['key' => 'contact_email', 'value' => 'ccintake97@gmail.com', 'group' => 'general'],
             ['key' => 'contact_phone', 'value' => '+880 1711 000097', 'group' => 'general'],
             ['key' => 'office_address', 'value' => 'Intake 97 Secretariat, Dhaka, Bangladesh', 'group' => 'general'],
             ['key' => 'contact_hours', 'value' => 'Sun – Thu · 10:00 – 18:00 (Dhaka time)', 'group' => 'general'],

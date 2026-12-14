@@ -76,7 +76,7 @@ class PublicContactTest extends TestCase
     public function test_site_contact_falls_back_to_defaults_when_unset(): void
     {
         $this->get('/contact')->assertInertia(fn (Assert $page) => $page
-            ->where('site.email', 'secretariat@intake97.com')
+            ->where('site.email', 'ccintake97@gmail.com')
             ->has('site.phone')
             ->has('site.hours'));
     }

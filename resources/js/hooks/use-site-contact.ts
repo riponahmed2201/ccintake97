@@ -8,7 +8,7 @@ export type SiteContact = {
 };
 
 const FALLBACK: SiteContact = {
-    email: 'secretariat@intake97.com',
+    email: 'ccintake97@gmail.com',
     phone: '+880 1711 000097',
     address: 'Dhaka, Bangladesh',
     hours: 'Sun – Thu · 10:00 – 18:00 (Dhaka time)',
