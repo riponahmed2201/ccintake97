@@ -160,14 +160,6 @@ export function LandingAbout({
                                     </p>
                                 </>
                             )}
-                            <blockquote className="mt-8 rounded-r-2xl border-l-2 border-brand-gold bg-slate-50 py-5 pr-6 pl-6 font-serif text-xl leading-snug text-brand-navy italic">
-                                “No rank outside this room supersedes that of a
-                                brother who stood the same cold morning muster
-                                beside you.”
-                                <footer className="mt-2.5 font-sans text-xs font-medium tracking-[0.2em] text-[#8B0505] uppercase not-italic">
-                                    — Central Council Founding Charter
-                                </footer>
-                            </blockquote>
                             {omitHeading && aside}
                             {!omitHeading && (
                                 <dl className="mt-10 grid grid-cols-2 gap-x-4 gap-y-6 border-t border-[#091324]/10 pt-6 sm:grid-cols-4">
