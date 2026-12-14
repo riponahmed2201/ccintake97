@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import AdminLayout from '@/layouts/admin-layout';
 import { Button } from '@/components/ui/button';
@@ -123,6 +123,18 @@ export default function CmsHero({ slides, heroConfig, banners }: CmsHeroProps) {
     const [slideActive, setSlideActive] = useState(true);
     const [slideImage, setSlideImage] = useState<File | null>(null);
     const [slideSaving, setSlideSaving] = useState(false);
+    // Preview of the picture in the dialog: the newly chosen file, else the saved one.
+    const [slidePreview, setSlidePreview] = useState<string | null>(null);
+    useEffect(() => {
+        if (!slideImage) {
+            setSlidePreview(null);
+            return;
+        }
+        const url = URL.createObjectURL(slideImage);
+        setSlidePreview(url);
+        return () => URL.revokeObjectURL(url);
+    }, [slideImage]);
+    const previewSrc = slidePreview ?? editingSlide?.image_url ?? null;
 
     // Banner Editor State
     const [bannerKey, setBannerKey] = useState<
@@ -734,6 +746,42 @@ export default function CmsHero({ slides, heroConfig, banners }: CmsHeroProps) {
                                     />
                                 </div>
                             </div>
+                            {previewSrc && (
+                                <div>
+                                    <p className={labelClass}>
+                                        {slidePreview
+                                            ? 'New image preview'
+                                            : 'Current image'}
+                                    </p>
+                                    <div className="relative aspect-[16/7] overflow-hidden rounded-xl border border-[#F1F1F4] bg-[#F1F1F4]">
+                                        <img
+                                            src={previewSrc}
+                                            alt={slideTitle || 'Hero slide'}
+                                            style={{
+                                                objectPosition: slidePosition,
+                                            }}
+                                            className="h-full w-full object-cover"
+                                        />
+                                        <div
+                                            aria-hidden="true"
+                                            className="absolute inset-0 bg-black"
+                                            style={{
+                                                opacity: Math.min(
+                                                    0.85,
+                                                    Math.max(
+                                                        0,
+                                                        Number(slideDim) || 0,
+                                                    ),
+                                                ),
+                                            }}
+                                        />
+                                    </div>
+                                    <p className="mt-1.5 text-[11.5px] text-[#78829D]">
+                                        Shows how the slide is cropped with the
+                                        position and dim above.
+                                    </p>
+                                </div>
+                            )}
                             <div>
                                 <label className={labelClass}>
                                     {editingSlide
