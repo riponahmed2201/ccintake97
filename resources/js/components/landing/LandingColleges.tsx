@@ -275,7 +275,7 @@ export function LandingColleges({
                             <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/55 to-black/30 lg:from-black/85 lg:via-black/35 lg:to-black/5" />
                             <div className="absolute inset-x-0 top-0 -z-10 h-28 bg-gradient-to-b from-black/45 to-transparent" />
 
-                            <div className="flex min-h-[380px] flex-col justify-between p-5 sm:min-h-[500px] sm:p-10 lg:min-h-[600px] lg:p-12">
+                            <div className="flex min-h-[380px] flex-col justify-between p-5 sm:min-h-[400px] sm:p-10 lg:min-h-[440px] lg:p-12">
                                 <div className="flex items-start justify-between text-xs tracking-[0.2em] uppercase">
                                     <span className="text-white">
                                         <span className="font-serif text-lg tracking-normal normal-case italic">
