@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { HOUSE_DOT } from '@/components/landing/house-colors';
 import type { MergedCollege } from '@/components/landing/types';
 
@@ -101,6 +102,39 @@ export function LandingHouses({
     collegeName: string;
     fallbackImage?: string | null;
 }) {
+    const row = useRef<HTMLDivElement>(null);
+    const [current, setCurrent] = useState(0);
+
+    // Which card is in front on a phone, worked out from how far the row has been swiped.
+    useEffect(() => {
+        const el = row.current;
+        if (!el) return;
+        const onScroll = () => {
+            const cards = Array.from(el.children) as HTMLElement[];
+            if (cards.length < 2) return;
+            const step = cards[1].offsetLeft - cards[0].offsetLeft;
+            setCurrent(
+                Math.min(
+                    cards.length - 1,
+                    Math.max(0, Math.round(el.scrollLeft / step)),
+                ),
+            );
+        };
+        el.addEventListener('scroll', onScroll, { passive: true });
+        return () => el.removeEventListener('scroll', onScroll);
+    }, [houses.length]);
+
+    const showCard = (i: number) => {
+        const el = row.current;
+        const card = el?.children[i] as HTMLElement | undefined;
+        if (!el || !card) return;
+        el.scrollTo({
+            left:
+                card.offsetLeft - parseFloat(getComputedStyle(el).paddingLeft),
+            behavior: 'smooth',
+        });
+    };
+
     if (houses.length === 0) return null;
 
     return (
@@ -115,7 +149,10 @@ export function LandingHouses({
                     </h3>
                 </div>
             </div>
-            <div className="-mx-5 mt-5 flex snap-x snap-mandatory scroll-px-5 [scrollbar-width:none] gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden">
+            <div
+                ref={row}
+                className="-mx-5 mt-5 flex snap-x snap-mandatory scroll-px-5 [scrollbar-width:none] gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden"
+            >
                 {houses.map((h, i) => (
                     <HouseCard
                         index={i}
@@ -125,6 +162,28 @@ export function LandingHouses({
                     />
                 ))}
             </div>
+            {houses.length > 1 && (
+                <div
+                    className="mt-3 flex items-center justify-center gap-1 sm:hidden"
+                    role="group"
+                    aria-label="Houses"
+                >
+                    {houses.map((h, i) => (
+                        <button
+                            key={h.name}
+                            type="button"
+                            onClick={() => showCard(i)}
+                            aria-label={`Show ${h.name} house`}
+                            aria-current={i === current}
+                            className="flex h-6 w-6 cursor-pointer items-center justify-center"
+                        >
+                            <span
+                                className={`block h-2 rounded-full transition-all duration-300 ${i === current ? 'w-6 bg-[#8B0505]' : 'w-2 bg-brand-navy/25'}`}
+                            />
+                        </button>
+                    ))}
+                </div>
+            )}
         </div>
     );
 }

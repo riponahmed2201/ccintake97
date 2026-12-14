@@ -100,6 +100,7 @@ class CollegeReferenceData
             'Suhrawardy' => ['/images/houses/mcc-suhrawardy.jpg', 'Rafi2252, CC BY-SA 3.0, via Wikimedia Commons'],
             'Fazlul Haque' => ['/images/houses/mcc-fazlul-haque.jpg', 'Rafi2252, CC BY-SA 3.0, via Wikimedia Commons'],
         ],
+        'CCC' => ['Meghna' => ['/images/houses/ccc-meghna.jpg', 'Ibrahim Husain Meraj, CC BY-SA 4.0, via Wikimedia Commons']],
         'JCC' => ['Hunayn' => ['/images/houses/jcc-hunayn.jpg', null]],
     ];
 
