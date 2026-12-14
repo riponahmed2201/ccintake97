@@ -207,17 +207,12 @@ export function LandingHero({
                                 v: String(metrics.total_colleges),
                                 l: 'Colleges',
                             },
-                            {
-                                v: verifiedLabel,
-                                l: 'Verified',
-                                title:
-                                    metrics.verified_members > 0
-                                        ? undefined
-                                        : 'Updates as members verify',
-                            },
+                            ...(metrics.verified_members >= 50
+                                ? [{ v: verifiedLabel, l: 'Verified' }]
+                                : []),
                             { v: String(metrics.intake_year), l: 'Intake' },
                         ].map((st) => (
-                            <div key={st.l} title={st.title}>
+                            <div key={st.l}>
                                 <dd className="font-sans text-3xl font-bold tracking-tight text-white tabular-nums sm:text-4xl">
                                     {st.l === 'Intake' ? (
                                         st.v

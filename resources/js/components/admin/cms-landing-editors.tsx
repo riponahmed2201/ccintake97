@@ -263,7 +263,7 @@ export function WelfareEditor({ saved }: { saved: Partial<Pillar>[] | null }) {
                 </h2>
                 <p className="mt-0.5 text-[12.5px] text-[#78829D]">
                     Update the totals as the trust grows. Figures can include
-                    symbols, e.g. ৳42M+ or 12,000+.
+                    symbols, e.g. 120+ or ৳5M+. Leave empty to hide it.
                 </p>
             </div>
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

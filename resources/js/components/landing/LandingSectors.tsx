@@ -44,7 +44,7 @@ export function LandingSectors({
                             </em>
                         </>
                     }
-                    intro="From military commands and surgical theaters to boardrooms and diplomatic missions across six continents."
+                    intro="Batchmates serving in the armed forces, medicine, technology, public service, finance and law, at home and abroad."
                 />
                 <div
                     className={`grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 ${LANDING_SECTION_BODY}`}
@@ -65,14 +65,16 @@ export function LandingSectors({
                                                 strokeWidth={1.6}
                                             />
                                         </span>
-                                        <div className="text-right">
-                                            <div className="font-sans text-2xl font-bold tracking-tight text-brand-navy tabular-nums">
-                                                <CountUp value={s.count} />
+                                        {s.count && (
+                                            <div className="text-right">
+                                                <div className="font-sans text-2xl font-bold tracking-tight text-brand-navy tabular-nums">
+                                                    <CountUp value={s.count} />
+                                                </div>
+                                                <div className="text-xs font-semibold tracking-[0.16em] text-brand-navy/70 uppercase">
+                                                    {s.unit}
+                                                </div>
                                             </div>
-                                            <div className="text-xs font-semibold tracking-[0.16em] text-brand-navy/70 uppercase">
-                                                {s.unit}
-                                            </div>
-                                        </div>
+                                        )}
                                     </div>
                                     <h3 className="mt-6 text-lg font-semibold text-brand-navy">
                                         {s.title}

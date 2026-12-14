@@ -364,10 +364,9 @@ export default function Marketing({
                                 }
                                 intro="Medical lifelines, protected futures for the children of fallen batchmates, and privileges shared among our own."
                                 stats={[
-                                    { value: '৳42M+', label: 'Disbursed' },
-                                    { value: '18', label: 'Scholars' },
-                                    { value: '12,000+', label: 'Families' },
-                                    { value: '100%', label: 'Audited' },
+                                    { value: '4', label: 'Pillars' },
+                                    { value: '10', label: 'Colleges' },
+                                    { value: '1997', label: 'Intake' },
                                 ]}
                             />
                             <LandingWelfare

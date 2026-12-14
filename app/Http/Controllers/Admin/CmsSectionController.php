@@ -124,8 +124,8 @@ class CmsSectionController extends Controller
             $validated = $request->validate([
                 'items' => 'required|array|size:6',
                 'items.*.title' => 'required|string|max:80',
-                'items.*.count' => 'required|string|max:20',
-                'items.*.unit' => 'required|string|max:60',
+                'items.*.count' => 'nullable|string|max:20',
+                'items.*.unit' => 'nullable|string|max:60',
                 'items.*.description' => 'required|string|max:400',
                 'items.*.highlight' => 'nullable|string|max:120',
             ]);
@@ -138,7 +138,7 @@ class CmsSectionController extends Controller
         if ($section === 'welfare') {
             $validated = $request->validate([
                 'items' => 'required|array|size:4',
-                'items.*.figure' => 'required|string|max:20',
+                'items.*.figure' => 'nullable|string|max:20',
                 'items.*.label' => 'required|string|max:40',
                 'items.*.title' => 'required|string|max:80',
                 'items.*.description' => 'required|string|max:400',

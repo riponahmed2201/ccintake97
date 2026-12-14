@@ -45,14 +45,13 @@ export function LandingWelfare({
                                     </em>
                                 </h2>
                                 <p className="mt-3 text-base leading-relaxed text-[#4A4F5C]">
-                                    Every contribution is ring-fenced,
-                                    independently audited, and deployed with
-                                    zero administrative overhead.
+                                    Contributions are held by the association
+                                    and used only for the purposes below.
                                 </p>
                             </div>
                             <div className="flex shrink-0 items-center gap-2.5 rounded-full bg-[#F8FAFC] px-4 py-2 text-sm font-semibold text-[#091324] ring-1 ring-[#5E0A0A]/35">
                                 <ShieldCheck className="h-4 w-4 text-[#8B0505]" />
-                                <span>100% Audited Fiduciary Parity</span>
+                                <span>Run by batchmates, for batchmates</span>
                             </div>
                         </div>
                     </Reveal>
@@ -82,7 +81,7 @@ export function LandingWelfare({
                                             <div className="mt-6 font-sans text-3xl font-bold tracking-tight text-[#091324] tabular-nums">
                                                 <CountUp value={w.figure} />
                                             </div>
-                                            <h3 className="mt-2 text-lg font-semibold text-[#091324]">
+                                            <h3 className="mt-6 text-lg font-semibold text-[#091324]">
                                                 {w.title}
                                             </h3>
                                             <p className="mt-2.5 text-sm leading-relaxed text-[#4A4F5C]">
@@ -153,10 +152,12 @@ export function LandingWelfare({
                                                 {w.label}
                                             </span>
                                         </div>
-                                        <div className="mt-6 font-sans text-3xl font-bold tracking-tight text-white tabular-nums">
-                                            <CountUp value={w.figure} />
-                                        </div>
-                                        <h3 className="mt-2 text-lg font-semibold text-white">
+                                        {w.figure && (
+                                            <div className="mt-6 font-sans text-3xl font-bold tracking-tight text-white tabular-nums">
+                                                <CountUp value={w.figure} />
+                                            </div>
+                                        )}
+                                        <h3 className="mt-6 text-lg font-semibold text-white">
                                             {w.title}
                                         </h3>
                                         <p className="mt-2 text-sm leading-relaxed text-white/75">

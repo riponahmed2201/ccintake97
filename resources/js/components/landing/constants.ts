@@ -320,57 +320,57 @@ export const PHOTO_CREDITS = [
 export const SECTORS = [
     {
         title: 'Armed Forces & Defense',
-        count: '84',
-        unit: 'Officers & Commanders',
+        count: '',
+        unit: '',
         icon: Shield,
         description:
-            'Brigadiers, Commodores, Air Commodores and Battalion Commanders across UN Peacekeeping and national defense commands.',
+            'Batchmates serving in the Army, Navy and Air Force and in the nation’s defence.',
         highlight: 'Army · Navy · Air Force',
     },
     {
         title: 'Medicine & Healthcare',
-        count: '96',
-        unit: 'Surgeons & Specialists',
+        count: '',
+        unit: '',
         icon: Stethoscope,
         description:
-            'Fellows of the Royal Colleges, professors of neurosurgery, cardiology chiefs and public-health innovators worldwide.',
-        highlight: 'UK NHS · BSMU · US Healthcare',
+            'Doctors, surgeons, specialists and public-health professionals, at home and abroad.',
+        highlight: 'Hospitals · Research · Public health',
     },
     {
-        title: 'Technology & AI',
-        count: '114',
-        unit: 'Engineers & Founders',
+        title: 'Technology & Engineering',
+        count: '',
+        unit: '',
         icon: Cpu,
         description:
-            'Principal architects and VPs at global technology firms, alongside venture-backed founders building fintech and AI infrastructure.',
-        highlight: 'Silicon Valley · Singapore · Dhaka',
+            'Engineers, technologists and founders building software, infrastructure and businesses.',
+        highlight: 'Engineering · Software · Startups',
     },
     {
-        title: 'Foreign Service & Diplomacy',
-        count: '24',
-        unit: 'Envoys & Diplomats',
+        title: 'Public Service & Diplomacy',
+        count: '',
+        unit: '',
         icon: Globe2,
         description:
-            'Career diplomats, counsellors and UN delegates representing Bangladesh in Geneva, New York, Tokyo, Canberra and London.',
-        highlight: 'Foreign Affairs · United Nations',
+            'Civil servants and diplomats serving Bangladesh at home and overseas.',
+        highlight: 'Civil service · Foreign affairs',
     },
     {
-        title: 'Banking & Global Capital',
-        count: '86',
-        unit: 'Managing Directors',
+        title: 'Banking & Finance',
+        count: '',
+        unit: '',
         icon: Coins,
         description:
-            'Managing directors, private-equity partners and chief risk officers in Canary Wharf, Wall Street and DIFC Dubai.',
-        highlight: 'Wall Street · London · DIFC',
+            'Bankers, financial professionals and entrepreneurs across banking, capital and trade.',
+        highlight: 'Banking · Finance · Business',
     },
     {
-        title: 'Judiciary & Corporate Law',
-        count: '48',
-        unit: 'Barristers & Jurists',
+        title: 'Law & Justice',
+        count: '',
+        unit: '',
         icon: Scale,
         description:
-            'Advocates of the Supreme Court, constitutional jurists and partners leading corporate and arbitration practices.',
-        highlight: 'Supreme Court · Cross-border Law',
+            'Advocates, jurists and legal professionals in the courts and in corporate practice.',
+        highlight: 'Courts · Corporate law',
     },
 ];
 
@@ -441,35 +441,35 @@ export const FALLBACK_COMMITTEE = [
 export const WELFARE_PILLARS = [
     {
         icon: HeartHandshake,
-        figure: '৳42M+',
-        label: 'Disbursed',
+        figure: '',
+        label: 'Medical',
         title: 'Emergency Medical Lifeline',
         description:
-            'Zero-friction ICU and emergency funding, released within three hours of verification — anywhere in the world.',
+            'Support for batchmates and their families facing a serious medical emergency.',
     },
     {
         icon: GraduationCap,
-        figure: '18',
-        label: 'Scholars',
+        figure: '',
+        label: 'Education',
         title: "Children's Education Trust",
         description:
-            'Full tuition and mentorship for every child of a fallen batchmate, through to university graduation.',
+            'Help with the education of children of batchmates who are no longer with us.',
     },
     {
         icon: Globe2,
-        figure: '12,000+',
-        label: 'Families',
+        figure: '',
+        label: 'Relief',
         title: 'National Disaster Relief',
         description:
-            'Rapid deployment of water filtration, medical camps and rehabilitation during national flood crises.',
+            'The batch coming together to help families in times of flood and other national disasters.',
     },
     {
         icon: Percent,
-        figure: 'Alumni',
-        label: 'Rates',
+        figure: '',
+        label: 'Offers',
         title: 'Batchmate Enterprise Offers',
         description:
-            'Preferential pricing on diagnostics, legal retainers, cloud infrastructure and international logistics.',
+            'Special offers and support from businesses owned by batchmates, for batchmates.',
     },
 ];
 
