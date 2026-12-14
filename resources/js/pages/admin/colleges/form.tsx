@@ -63,7 +63,7 @@ export default function CollegeForm({ college }: Props) {
         cadet_count: string;
         display_order: string;
         ex_cadet_association_url: string;
-        houses: { name: string; color: string }[];
+        houses: { id?: number; name: string; color: string }[];
         logo: File | null;
     }>({
         name: college?.name ?? '',
@@ -84,6 +84,7 @@ export default function CollegeForm({ college }: Props) {
             : '',
         ex_cadet_association_url: college?.ex_cadet_association_url ?? '',
         houses: (college?.houses ?? []).map((h) => ({
+            id: h.id,
             name: h.name,
             color: h.color || '',
         })),
@@ -107,7 +108,9 @@ export default function CollegeForm({ college }: Props) {
             intake_number: d.intake_number ? parseInt(d.intake_number) : null,
             cadet_count: d.cadet_count ? parseInt(d.cadet_count) : null,
             display_order: d.display_order ? parseInt(d.display_order) : null,
-            houses: d.houses.filter((h) => h.name.trim() !== ''),
+            houses: d.houses
+                .filter((h) => h.name.trim() !== '')
+                .map((h) => ({ id: h.id, name: h.name, color: h.color })),
             logo: d.logo,
         }));
         if (isEdit) {
@@ -173,6 +176,45 @@ export default function CollegeForm({ college }: Props) {
         if (!college) return;
         router.delete(`/admin/colleges/${college.id}/cover`, {
             preserveScroll: true,
+        });
+    };
+
+    const [houseBusy, setHouseBusy] = useState<number | null>(null);
+    const [houseError, setHouseError] = useState<string | null>(null);
+    const houseInput = useRef<HTMLInputElement>(null);
+    const houseTarget = useRef<number | null>(null);
+
+    // The saved photo comes from the server record (not the editable form), so it stays current
+    // after an upload without touching what is typed in the other fields.
+    const savedHouse = (id?: number) =>
+        id ? college?.houses?.find((x) => x.id === id) : undefined;
+
+    const pickHousePhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = checkImageSize(e.target.files?.[0]);
+        e.target.value = '';
+        const houseId = houseTarget.current;
+        if (!file || !college || !houseId) return;
+        setHouseError(null);
+        setHouseBusy(houseId);
+        router.post(
+            `/admin/colleges/${college.id}/houses/${houseId}/photo`,
+            { photo: file },
+            {
+                forceFormData: true,
+                preserveScroll: true,
+                preserveState: true,
+                onError: (errs) =>
+                    setHouseError(errs.photo || 'Upload failed.'),
+                onFinish: () => setHouseBusy(null),
+            },
+        );
+    };
+
+    const removeHousePhoto = (houseId: number) => {
+        if (!college) return;
+        router.delete(`/admin/colleges/${college.id}/houses/${houseId}/photo`, {
+            preserveScroll: true,
+            preserveState: true,
         });
     };
 
@@ -464,44 +506,142 @@ export default function CollegeForm({ college }: Props) {
                         <SectionHead
                             n={4}
                             title="Houses"
-                            desc="Optional. List the college houses and their colours."
+                            desc="Optional. List the college houses and their colours, then add a photo of each house (shown on the colleges page; a house without a photo shows its colour)."
                         />
-                        {form.data.houses.map((h, i) => (
-                            <div key={i} className="flex gap-2">
-                                <input
-                                    className={fieldClass}
-                                    placeholder="House name, e.g. Jinnah House"
-                                    value={h.name}
-                                    onChange={(e) =>
-                                        setHouse(i, 'name', e.target.value)
-                                    }
-                                />
-                                <input
-                                    className={fieldClass}
-                                    placeholder="Color, e.g. Blue"
-                                    value={h.color}
-                                    onChange={(e) =>
-                                        setHouse(i, 'color', e.target.value)
-                                    }
-                                />
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="icon"
-                                    aria-label="Remove house"
-                                    onClick={() =>
-                                        form.setData(
-                                            'houses',
-                                            form.data.houses.filter(
-                                                (_, j) => j !== i,
-                                            ),
-                                        )
-                                    }
+                        <input
+                            ref={houseInput}
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp"
+                            className="hidden"
+                            onChange={pickHousePhoto}
+                        />
+                        {form.data.houses.map((h, i) => {
+                            const saved = savedHouse(h.id);
+                            const photo = saved?.image_url;
+                            return (
+                                <div
+                                    key={h.id ?? `new-${i}`}
+                                    className="space-y-2 rounded-xl border border-[#F1F1F4] bg-[#FCFCFC] p-3"
                                 >
-                                    <Trash2 className="size-4" />
-                                </Button>
-                            </div>
-                        ))}
+                                    <div className="flex gap-2">
+                                        <input
+                                            className={fieldClass}
+                                            placeholder="House name, e.g. Jinnah House"
+                                            value={h.name}
+                                            onChange={(e) =>
+                                                setHouse(
+                                                    i,
+                                                    'name',
+                                                    e.target.value,
+                                                )
+                                            }
+                                        />
+                                        <input
+                                            className={fieldClass}
+                                            placeholder="Color, e.g. Blue"
+                                            value={h.color}
+                                            onChange={(e) =>
+                                                setHouse(
+                                                    i,
+                                                    'color',
+                                                    e.target.value,
+                                                )
+                                            }
+                                        />
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="icon"
+                                            aria-label="Remove house"
+                                            onClick={() =>
+                                                form.setData(
+                                                    'houses',
+                                                    form.data.houses.filter(
+                                                        (_, j) => j !== i,
+                                                    ),
+                                                )
+                                            }
+                                        >
+                                            <Trash2 className="size-4" />
+                                        </Button>
+                                    </div>
+                                    {isEdit && h.id ? (
+                                        <div className="flex items-center gap-3">
+                                            <span className="flex h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md border border-[#DBDFE9] bg-white">
+                                                {photo ? (
+                                                    <img
+                                                        src={photo}
+                                                        alt=""
+                                                        className="size-full object-cover"
+                                                    />
+                                                ) : (
+                                                    <span className="px-1 text-center text-[10.5px] font-semibold text-[#99A1B7]">
+                                                        No photo
+                                                    </span>
+                                                )}
+                                            </span>
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <Button
+                                                    type="button"
+                                                    size="sm"
+                                                    variant="outline"
+                                                    disabled={
+                                                        houseBusy === h.id
+                                                    }
+                                                    onClick={() => {
+                                                        houseTarget.current =
+                                                            h.id ?? null;
+                                                        houseInput.current?.click();
+                                                    }}
+                                                    className="h-8 rounded-lg border-[#DBDFE9] bg-white px-3 text-[12px] font-semibold text-[#4B5675]"
+                                                >
+                                                    <ImagePlus className="mr-1.5 size-3.5" />
+                                                    {houseBusy === h.id
+                                                        ? 'Uploading…'
+                                                        : photo
+                                                          ? 'Replace photo'
+                                                          : 'Add photo'}
+                                                </Button>
+                                                {photo && (
+                                                    <Button
+                                                        type="button"
+                                                        size="sm"
+                                                        variant="ghost"
+                                                        onClick={() =>
+                                                            h.id &&
+                                                            removeHousePhoto(
+                                                                h.id,
+                                                            )
+                                                        }
+                                                        className="h-8 rounded-lg px-3 text-[12px] font-semibold text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                                                    >
+                                                        <Trash2 className="mr-1.5 size-3.5" />
+                                                        Remove
+                                                    </Button>
+                                                )}
+                                                {saved?.image_credit &&
+                                                    photo && (
+                                                        <span className="text-[11px] text-[#78829D]">
+                                                            Credit:{' '}
+                                                            {saved.image_credit}
+                                                        </span>
+                                                    )}
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <p className="text-[11.5px] text-[#78829D]">
+                                            Save the college to add a photo for
+                                            this house.
+                                        </p>
+                                    )}
+                                </div>
+                            );
+                        })}
+                        {houseError && (
+                            <p className="text-[11.5px] text-rose-600">
+                                {houseError}
+                            </p>
+                        )}
                         <Button
                             type="button"
                             variant="outline"

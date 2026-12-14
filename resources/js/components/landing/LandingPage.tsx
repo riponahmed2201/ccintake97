@@ -72,8 +72,6 @@ export function LandingPage({
                         )}
                     />
                     <LandingColleges
-                        selectedRegion={landing.selectedRegion}
-                        setSelectedRegion={landing.setSelectedRegion}
                         activeCollege={landing.activeCollege}
                         filteredColleges={landing.filteredColleges}
                         featureRef={landing.featureRef}

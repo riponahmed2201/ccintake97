@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\College;
+use App\Models\CollegeHouse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -26,6 +27,7 @@ class CollegeController extends Controller
         'cadet_count' => 'nullable|integer|min:1|max:2000',
         'ex_cadet_association_url' => 'nullable|url|max:255',
         'houses' => 'nullable|array|max:20',
+        'houses.*.id' => 'nullable|integer',
         'houses.*.name' => 'required|string|max:100|distinct',
         'houses.*.color' => 'nullable|string|max:50',
         'is_participating' => 'boolean',
@@ -146,6 +148,9 @@ class CollegeController extends Controller
             Storage::disk('public')->delete($college->logo_path);
         }
         $this->deleteStoredCover($college->cover_image_path);
+        foreach ($college->houses as $house) {
+            $this->deleteStoredFile($house->image_path);
+        }
         $college->delete();
 
         AuditLog::log('college.deleted', 'colleges', $id, $snapshot, null);
@@ -248,9 +253,11 @@ class CollegeController extends Controller
     }
 
     /**
-     * Replace the college's houses with the submitted list. A null list leaves them untouched.
+     * Make the college's houses match the submitted list. Houses are matched by id so a rename or
+     * reorder keeps the house's photo; houses missing from the list are removed along with their
+     * uploaded photo. A null list leaves the houses untouched.
      *
-     * @param  array<int, array{name: string, color?: string|null}>|null  $houses
+     * @param  array<int, array{id?: int|null, name: string, color?: string|null}>|null  $houses
      */
     private function syncHouses(College $college, ?array $houses): void
     {
@@ -258,14 +265,76 @@ class CollegeController extends Controller
             return;
         }
 
-        $college->houses()->delete();
+        $existing = $college->houses()->get()->keyBy('id');
+        $kept = [];
 
         foreach (array_values($houses) as $order => $house) {
-            $college->houses()->create([
+            $attributes = [
                 'name' => trim($house['name']),
-                'color' => $house['color'] ?? null,
+                'color' => ($house['color'] ?? null) ?: null,
                 'display_order' => $order + 1,
-            ]);
+            ];
+
+            $current = isset($house['id']) ? $existing->get((int) $house['id']) : null;
+
+            if ($current) {
+                $current->update($attributes);
+                $kept[] = $current->id;
+            } else {
+                $kept[] = $college->houses()->create($attributes)->id;
+            }
+        }
+
+        foreach ($existing->except($kept) as $removed) {
+            $this->deleteStoredFile($removed->image_path);
+            $removed->delete();
+        }
+    }
+
+    public function uploadHousePhoto(Request $request, int $id, int $houseId): RedirectResponse
+    {
+        $house = CollegeHouse::where('college_id', $id)->findOrFail($houseId);
+
+        $request->validate([
+            'photo' => 'required|image|mimes:png,jpg,jpeg,webp|max:5120',
+        ], [
+            'photo.max' => 'The picture is larger than 5 MB. Please choose a smaller image.',
+        ]);
+
+        $path = $request->file('photo')->store('college-houses', 'public');
+        if ($path === false) {
+            throw new \RuntimeException('The uploaded image could not be stored.');
+        }
+
+        $previous = $house->image_path;
+        // An uploaded photo has no credit line of its own; clear any from the replaced picture.
+        $house->update(['image_path' => $path, 'image_credit' => null]);
+        $this->deleteStoredFile($previous);
+
+        AuditLog::log('college.house_photo_updated', 'colleges', $id, ['house' => $house->name, 'image_path' => $previous], ['image_path' => $path]);
+
+        return back()->with('success', "Photo updated for {$house->name} house.");
+    }
+
+    public function removeHousePhoto(int $id, int $houseId): RedirectResponse
+    {
+        $house = CollegeHouse::where('college_id', $id)->findOrFail($houseId);
+        $previous = $house->image_path;
+
+        if ($previous) {
+            $this->deleteStoredFile($previous);
+            $house->update(['image_path' => null, 'image_credit' => null]);
+            AuditLog::log('college.house_photo_removed', 'colleges', $id, ['house' => $house->name, 'image_path' => $previous], null);
+        }
+
+        return back()->with('success', "Photo removed for {$house->name} house.");
+    }
+
+    /** Only uploads are deleted; a path starting with "/" is a file bundled with the app. */
+    private function deleteStoredFile(?string $path): void
+    {
+        if ($path && ! str_starts_with($path, '/')) {
+            Storage::disk('public')->delete($path);
         }
     }
 }

@@ -34,7 +34,8 @@ class CollegeReferenceData
         'FCC' => [
             'intake_number' => 44,
             'association_url' => 'https://www.oldfaujians.com',
-            'houses' => ['Shahidullah' => null, 'Rabindra' => null, 'Nazrul' => null, 'Fazlul Haque' => null],
+            // The FCC representative gave no colours; these are from Wikipedia (editable in the admin).
+            'houses' => ['Shahidullah' => 'Red', 'Rabindra' => 'Yellow', 'Nazrul' => 'Blue', 'Fazlul Haque' => 'Green'],
         ],
         'JCC' => [
             'intake_number' => 34,
@@ -84,6 +85,22 @@ class CollegeReferenceData
         'PCC' => '/images/colleges/pcc-card.jpg',
         'MGCC' => '/images/colleges/mgcc-card.jpg',
         'CCC' => '/images/colleges/ccc-card.jpg',
+    ];
+
+    /**
+     * House pictures: college => house => [bundled file, credit line or null]. Wikimedia Commons
+     * pictures carry their author and licence.
+     *
+     * @var array<string, array<string, array{0: string, 1: string|null}>>
+     */
+    public const HOUSE_PHOTOS = [
+        'FCC' => ['Rabindra' => ['/images/houses/fcc-rabindra.jpg', 'Pabon2585, CC BY-SA 3.0, via Wikimedia Commons']],
+        'MCC' => [
+            'Nazrul' => ['/images/houses/mcc-nazrul.jpg', 'Rafi2252, CC BY-SA 3.0, via Wikimedia Commons'],
+            'Suhrawardy' => ['/images/houses/mcc-suhrawardy.jpg', 'Rafi2252, CC BY-SA 3.0, via Wikimedia Commons'],
+            'Fazlul Haque' => ['/images/houses/mcc-fazlul-haque.jpg', 'Rafi2252, CC BY-SA 3.0, via Wikimedia Commons'],
+        ],
+        'JCC' => ['Hunayn' => ['/images/houses/jcc-hunayn.jpg', null]],
     ];
 
     /**

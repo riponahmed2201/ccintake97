@@ -22,7 +22,6 @@ export const CONTACT_LABEL_CLASS =
 export function useLandingPage(colleges: WelcomeProps['colleges'] = []) {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
-    const [selectedRegion, setSelectedRegion] = useState('All');
     const [activeCollegeCode, setActiveCollegeCode] = useState(
         CADET_COLLEGES_DATA[0].short_name,
     );
@@ -111,10 +110,8 @@ export function useLandingPage(colleges: WelcomeProps['colleges'] = []) {
             });
     }, [colleges]);
 
-    const filteredColleges = useMemo(() => {
-        if (selectedRegion === 'All') return mergedColleges;
-        return mergedColleges.filter((c) => c.region === selectedRegion);
-    }, [mergedColleges, selectedRegion]);
+    // Every college is always listed; the college menu replaced the old region filter.
+    const filteredColleges = mergedColleges;
 
     const activeCollege =
         filteredColleges.find((c) => c.short_name === activeCollegeCode) ??
@@ -134,7 +131,7 @@ export function useLandingPage(colleges: WelcomeProps['colleges'] = []) {
 
     const selectCollege = useCallback((code: string, scroll = false) => {
         setActiveCollegeCode(code);
-        if (scroll && window.innerWidth < 1024) {
+        if (scroll) {
             featureRef.current?.scrollIntoView({
                 behavior: 'smooth',
                 block: 'start',
@@ -185,8 +182,6 @@ export function useLandingPage(colleges: WelcomeProps['colleges'] = []) {
         mobileMenuOpen,
         setMobileMenuOpen,
         scrolled,
-        selectedRegion,
-        setSelectedRegion,
         activeCollegeCode,
         activeCollege,
         featureRef,

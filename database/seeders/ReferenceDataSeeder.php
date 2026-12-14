@@ -316,7 +316,15 @@ class ReferenceDataSeeder extends Seeder
         if ($college->houses()->doesntExist()) {
             $order = 0;
             foreach ($reference['houses'] as $name => $color) {
-                CollegeHouse::create(['college_id' => $college->id, 'name' => $name, 'color' => $color, 'display_order' => ++$order]);
+                [$image, $credit] = CollegeReferenceData::HOUSE_PHOTOS[$short][$name] ?? [null, null];
+                CollegeHouse::create([
+                    'college_id' => $college->id,
+                    'name' => $name,
+                    'color' => $color,
+                    'image_path' => $image,
+                    'image_credit' => $credit,
+                    'display_order' => ++$order,
+                ]);
             }
         }
     }

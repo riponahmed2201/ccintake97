@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import type { RefObject } from 'react';
 import { ArrowRight } from 'lucide-react';
 import {
@@ -9,9 +10,9 @@ import {
     CADET_COLLEGES_DATA,
     CAMPUS_PHOTOS,
     COLLEGE_BANNERS,
-    REGIONS,
 } from '@/components/landing/constants';
 import { PrimaryCta } from '@/components/landing/cta';
+import { LandingHouses } from '@/components/landing/LandingHouses';
 import {
     CollegeEmblem,
     ExploreLink,
@@ -20,22 +21,7 @@ import {
 import { useSignupDialog } from '@/contexts/signup-dialog-context';
 import type { MergedCollege } from '@/components/landing/types';
 
-/** Dot colours for the house colours a member can pick (see CadetProfileOptions::HOUSE_COLORS). */
-const HOUSE_DOT: Record<string, string> = {
-    Red: '#EF4444',
-    Blue: '#3B82F6',
-    Green: '#22C55E',
-    Yellow: '#FACC15',
-    Maroon: '#B91C1C',
-    White: '#FFFFFF',
-    Orange: '#F97316',
-    Purple: '#A855F7',
-    Black: '#111827',
-};
-
 export function LandingColleges({
-    selectedRegion,
-    setSelectedRegion,
     activeCollege,
     filteredColleges,
     featureRef,
@@ -44,8 +30,6 @@ export function LandingColleges({
     omitHeading = false,
     className = '',
 }: {
-    selectedRegion: string;
-    setSelectedRegion: (r: string) => void;
     activeCollege: MergedCollege | undefined;
     filteredColleges: MergedCollege[];
     featureRef: RefObject<HTMLDivElement | null>;
@@ -55,40 +39,42 @@ export function LandingColleges({
     className?: string;
 }) {
     const { openSignup } = useSignupDialog();
+
+    // Fetch every college's wide picture once the page is idle, so choosing a college shows its
+    // picture straight away instead of a dark frame while it downloads.
+    useEffect(() => {
+        const urls = filteredColleges
+            .map(
+                (c) =>
+                    c.cover_url ??
+                    COLLEGE_BANNERS[c.short_name] ??
+                    CAMPUS_PHOTOS[c.short_name],
+            )
+            .filter((u): u is string => Boolean(u));
+        const load = () => urls.forEach((u) => (new Image().src = u));
+        const idle = window as Window & {
+            requestIdleCallback?: (
+                cb: () => void,
+                opts?: { timeout: number },
+            ) => number;
+            cancelIdleCallback?: (id: number) => void;
+        };
+        if (idle.requestIdleCallback) {
+            const id = idle.requestIdleCallback(load, { timeout: 2500 });
+            return () => idle.cancelIdleCallback?.(id);
+        }
+        const t = window.setTimeout(load, 800);
+        return () => window.clearTimeout(t);
+    }, [filteredColleges]);
     // Main picture set in Admin → Cadet Colleges, else the built-in wide photo.
+    const placeholderPhoto = activeCollege
+        ? (CAMPUS_PHOTOS[activeCollege.short_name] ?? undefined)
+        : undefined;
     const bannerPhoto = activeCollege
         ? (activeCollege.cover_url ??
           COLLEGE_BANNERS[activeCollege.short_name] ??
           CAMPUS_PHOTOS[activeCollege.short_name])
         : undefined;
-
-    const regionTabs = (
-        <div className="-mx-5 snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto px-5 sm:mx-0 sm:px-0">
-            <div className="flex w-max min-w-full items-center gap-6 border-b border-[#091324]/10">
-                {REGIONS.map((tab) => {
-                    const active = selectedRegion === tab;
-                    return (
-                        <button
-                            key={tab}
-                            type="button"
-                            onClick={() => setSelectedRegion(tab)}
-                            className={`relative -mb-px border-b-2 pb-3 text-sm whitespace-nowrap transition-colors duration-300 ${
-                                active
-                                    ? 'border-[#5E0A0A] font-semibold text-[#5E0A0A]'
-                                    : 'border-transparent font-medium text-[#091324]/75 hover:border-[#5E0A0A]/35 hover:text-[#5E0A0A]'
-                            }`}
-                        >
-                            {tab === 'All'
-                                ? 'All (10)'
-                                : tab === 'Girls Colleges'
-                                  ? 'Girls’'
-                                  : tab}
-                        </button>
-                    );
-                })}
-            </div>
-        </div>
-    );
 
     return (
         <section
@@ -104,13 +90,12 @@ export function LandingColleges({
                                     Select a Campus
                                 </p>
                                 <h2 className="mt-2 font-serif text-2xl font-medium text-[#091324] sm:text-3xl">
-                                    Browse by{' '}
+                                    Choose your{' '}
                                     <em className="font-normal text-[#8B0505] italic">
-                                        region.
+                                        college.
                                     </em>
                                 </h2>
                             </div>
-                            {regionTabs}
                         </div>
                     </Reveal>
                 ) : (
@@ -131,13 +116,75 @@ export function LandingColleges({
                                     seat in the Central Secretariat.
                                 </p>
                             </div>
-                            {regionTabs}
                         </div>
                     </Reveal>
                 )}
 
                 {activeCollege && (
                     <div className={`${LANDING_SECTION_BODY} space-y-4`}>
+                        {/* College menu: one crest per college */}
+                        <div
+                            role="group"
+                            aria-label="Choose a college"
+                            className="-mx-1 flex snap-x [scrollbar-width:none] gap-1 overflow-x-auto px-1 pb-2 sm:grid sm:grid-cols-5 sm:gap-2 sm:overflow-visible lg:grid-cols-10 [&::-webkit-scrollbar]:hidden"
+                        >
+                            {filteredColleges.map((col) => {
+                                const active =
+                                    col.short_name === activeCollege.short_name;
+                                return (
+                                    <button
+                                        key={col.short_name}
+                                        type="button"
+                                        onClick={() =>
+                                            selectCollege(col.short_name, true)
+                                        }
+                                        aria-pressed={active}
+                                        aria-label={`${col.name}, established ${col.established}`}
+                                        className={`group relative flex w-24 shrink-0 cursor-pointer snap-start flex-col items-center gap-2 rounded-xl px-2 pt-3 pb-3.5 text-center transition-colors duration-200 sm:w-auto ${active ? 'bg-[#8B0505]/[0.06]' : 'hover:bg-brand-navy/[0.04]'}`}
+                                    >
+                                        <span
+                                            className={`flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-white shadow-[0_6px_18px_-8px_rgba(11,18,32,0.4)] ring-2 transition-all duration-200 group-hover:scale-105 sm:h-[4.5rem] sm:w-[4.5rem] ${active ? 'scale-105 ring-[#8B0505]' : 'ring-brand-navy/10'}`}
+                                        >
+                                            {col.logo_url ? (
+                                                <img
+                                                    src={col.logo_url}
+                                                    alt=""
+                                                    loading="lazy"
+                                                    className="h-full w-full object-contain p-1"
+                                                />
+                                            ) : (
+                                                <span className="font-serif text-sm font-semibold text-brand-navy">
+                                                    {col.short_name}
+                                                </span>
+                                            )}
+                                        </span>
+                                        <span className="min-w-0">
+                                            <span
+                                                className={`block text-[13px] leading-tight font-semibold ${active ? 'text-[#8B0505]' : 'text-brand-navy'}`}
+                                            >
+                                                {col.name
+                                                    .replace(
+                                                        / Cadet College$/,
+                                                        '',
+                                                    )
+                                                    .replace(
+                                                        /^Mymensingh Girls.*/,
+                                                        'Mymensingh',
+                                                    )}
+                                            </span>
+                                            <span className="mt-0.5 block text-xs text-[#4A4F5C]">
+                                                Est. {col.established}
+                                            </span>
+                                        </span>
+                                        <span
+                                            aria-hidden="true"
+                                            className={`absolute inset-x-5 bottom-0 h-0.5 rounded-full bg-[#8B0505] transition-opacity duration-200 ${active ? 'opacity-100' : 'opacity-0'}`}
+                                        />
+                                    </button>
+                                );
+                            })}
+                        </div>
+
                         {/* Featured banner */}
                         <div
                             ref={featureRef}
@@ -148,11 +195,23 @@ export function LandingColleges({
                                 className="animate-in duration-700 fade-in"
                             >
                                 {bannerPhoto ? (
-                                    <img
-                                        src={bannerPhoto}
-                                        alt={`${activeCollege.name} campus`}
-                                        className="absolute inset-0 -z-10 h-full w-full animate-[heroZoom_9s_ease-out_forwards] object-cover transition-opacity duration-700 motion-reduce:animate-none"
-                                    />
+                                    <>
+                                        {/* Small card picture, already cached, shown until the wide one arrives. */}
+                                        {placeholderPhoto && (
+                                            <img
+                                                src={placeholderPhoto}
+                                                alt=""
+                                                aria-hidden="true"
+                                                className="absolute inset-0 -z-10 h-full w-full scale-105 object-cover blur-md"
+                                            />
+                                        )}
+                                        <img
+                                            src={bannerPhoto}
+                                            alt={`${activeCollege.name} campus`}
+                                            decoding="async"
+                                            className="absolute inset-0 -z-10 h-full w-full animate-[heroZoom_9s_ease-out_forwards] object-cover motion-reduce:animate-none"
+                                        />
+                                    </>
                                 ) : (
                                     <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_75%_30%,rgba(247,148,29,0.25),transparent_55%)]" />
                                 )}
@@ -230,47 +289,17 @@ export function LandingColleges({
                                                     </dd>
                                                 </div>
                                             ))}
-                                            <div className="col-span-3">
-                                                <dt className="text-xs tracking-[0.2em] text-[#F7F3EA]/75 uppercase">
-                                                    Houses
-                                                </dt>
-                                                {activeCollege.houseList
-                                                    .length > 0 ? (
-                                                    <dd className="mt-2 flex flex-wrap gap-2">
-                                                        {activeCollege.houseList.map(
-                                                            (h) => (
-                                                                <span
-                                                                    key={h.name}
-                                                                    className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium ring-1 ring-white/15"
-                                                                >
-                                                                    {h.color &&
-                                                                        HOUSE_DOT[
-                                                                            h
-                                                                                .color
-                                                                        ] && (
-                                                                            <span
-                                                                                className="h-2.5 w-2.5 rounded-full ring-1 ring-white/50"
-                                                                                style={{
-                                                                                    backgroundColor:
-                                                                                        HOUSE_DOT[
-                                                                                            h
-                                                                                                .color
-                                                                                        ],
-                                                                                }}
-                                                                                aria-label={`${h.color} house`}
-                                                                            />
-                                                                        )}
-                                                                    {h.name}
-                                                                </span>
-                                                            ),
-                                                        )}
-                                                    </dd>
-                                                ) : (
+                                            {activeCollege.houseList.length ===
+                                                0 && (
+                                                <div className="col-span-3">
+                                                    <dt className="text-xs tracking-[0.2em] text-[#F7F3EA]/75 uppercase">
+                                                        Houses
+                                                    </dt>
                                                     <dd className="mt-1 text-sm font-medium">
                                                         {activeCollege.houses}
                                                     </dd>
-                                                )}
-                                            </div>
+                                                </div>
+                                            )}
                                         </dl>
                                         <div className="mt-6 flex items-center justify-between">
                                             <div className="flex gap-2">
@@ -333,72 +362,12 @@ export function LandingColleges({
                             </div>
                         </div>
 
-                        {/* Photo tiles */}
-                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-                            {filteredColleges.map((col) => {
-                                const active =
-                                    col.short_name === activeCollege.short_name;
-                                const photo =
-                                    col.cover_url ??
-                                    CAMPUS_PHOTOS[col.short_name];
-                                return (
-                                    <button
-                                        key={col.short_name}
-                                        type="button"
-                                        onClick={() =>
-                                            selectCollege(col.short_name, true)
-                                        }
-                                        aria-pressed={active}
-                                        className="group relative isolate aspect-[4/3] overflow-hidden rounded-xl bg-brand-navy text-left text-white ring-1 ring-brand-navy/10"
-                                    >
-                                        {photo ? (
-                                            <img
-                                                src={photo}
-                                                alt=""
-                                                loading="lazy"
-                                                className="absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-                                            />
-                                        ) : (
-                                            <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_70%_25%,rgba(247,148,29,0.35),transparent_60%),linear-gradient(135deg,#5E0A0A,#1E0707)]">
-                                                <span className="absolute -top-2 right-3 font-serif text-6xl font-semibold text-white/10">
-                                                    {col.short_name}
-                                                </span>
-                                            </div>
-                                        )}
-                                        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-                                        <div
-                                            className={`absolute inset-0 transition-all duration-300 ${active ? 'ring-[3px] ring-[#5E0A0A] ring-inset' : ''}`}
-                                        />
-                                        <div className="absolute inset-x-0 bottom-0 flex items-center gap-2.5 p-3 sm:p-4">
-                                            <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-white/50">
-                                                {col.logo_url ? (
-                                                    <img
-                                                        src={col.logo_url}
-                                                        alt=""
-                                                        className="h-full w-full object-contain p-0.5"
-                                                    />
-                                                ) : (
-                                                    <span className="font-serif text-xs text-[#0B1220]">
-                                                        {col.short_name}
-                                                    </span>
-                                                )}
-                                            </span>
-                                            <span className="min-w-0">
-                                                <span className="block truncate text-sm leading-tight font-semibold">
-                                                    {col.name.replace(
-                                                        / Cadet College$/,
-                                                        '',
-                                                    )}
-                                                </span>
-                                                <span className="block text-xs text-white/65">
-                                                    Est. {col.established}
-                                                </span>
-                                            </span>
-                                        </div>
-                                    </button>
-                                );
-                            })}
-                        </div>
+                        <LandingHouses
+                            key={activeCollege.short_name}
+                            houses={activeCollege.houseList}
+                            fallbackImage={bannerPhoto}
+                            collegeName={`${activeCollege.name.replace(/ Cadet College$/, '')} Cadet College`}
+                        />
                     </div>
                 )}
 

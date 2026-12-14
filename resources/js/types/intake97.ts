@@ -2,6 +2,8 @@ export interface CollegeHouse {
     id: number;
     name: string;
     color?: string | null;
+    image_url?: string | null;
+    image_credit?: string | null;
 }
 
 export interface College {

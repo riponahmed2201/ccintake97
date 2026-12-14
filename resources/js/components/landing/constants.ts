@@ -317,16 +317,6 @@ export const PHOTO_CREDITS = [
     },
 ];
 
-export const REGIONS = [
-    'All',
-    'Greater Dhaka',
-    'Chittagong',
-    'Rajshahi/Rangpur',
-    'Khulna/Barishal',
-    'Sylhet',
-    'Girls Colleges',
-];
-
 export const SECTORS = [
     {
         title: 'Armed Forces & Defense',

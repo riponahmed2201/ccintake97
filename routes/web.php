@@ -124,6 +124,8 @@ Route::middleware(['auth', 'role_or_permission:super_admin|admin.access'])
         Route::delete('/colleges/{id}/logo', [Admin\CollegeController::class, 'removeLogo'])->name('colleges.logo.remove');
         Route::post('/colleges/{id}/cover', [Admin\CollegeController::class, 'uploadCover'])->name('colleges.cover');
         Route::delete('/colleges/{id}/cover', [Admin\CollegeController::class, 'removeCover'])->name('colleges.cover.remove');
+        Route::post('/colleges/{id}/houses/{houseId}/photo', [Admin\CollegeController::class, 'uploadHousePhoto'])->name('colleges.houses.photo');
+        Route::delete('/colleges/{id}/houses/{houseId}/photo', [Admin\CollegeController::class, 'removeHousePhoto'])->name('colleges.houses.photo.remove');
 
         // Leadership & Committees
         Route::get('/committees', [Admin\CommitteeController::class, 'index'])->name('committees.index');
