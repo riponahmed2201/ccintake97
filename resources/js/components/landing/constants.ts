@@ -201,29 +201,29 @@ export const HERO_INTERVAL = 6500;
 // Daily life across the colleges. The first photo is shown large on desktop.
 export const CAMPUS_LIFE = [
     {
-        src: assetUrl('/images/campus/athletics.jpg'),
-        title: 'Inter-house athletics',
-        place: 'Sport',
+        src: assetUrl('/images/campus/sports-day-jcc.jpg'),
+        title: 'Inter-house sports day',
+        place: 'Jhenaidah',
     },
     {
-        src: assetUrl('/images/campus/flag-raising.jpg'),
-        title: 'Morning colours',
-        place: 'Parade',
+        src: assetUrl('/images/campus/trophy-jcc.jpg'),
+        title: 'The championship trophy',
+        place: 'Jhenaidah',
     },
     {
-        src: assetUrl('/images/campus/cadets-in-class.jpg'),
-        title: 'Prep hour',
-        place: 'Classroom',
+        src: assetUrl('/images/campus/classroom-bcc.jpg'),
+        title: 'Class hour',
+        place: 'Barishal',
     },
     {
-        src: assetUrl('/images/campus/athletes-contingent.jpg'),
-        title: 'The contingent marches',
-        place: 'Parade',
+        src: assetUrl('/images/campus/dining-ccc.jpg'),
+        title: 'The dining hall',
+        place: 'Cumilla',
     },
     {
-        src: assetUrl('/images/campus/playground-mcc.jpg'),
-        title: 'The parade ground',
-        place: 'Grounds',
+        src: assetUrl('/images/campus/lake-bcc.jpg'),
+        title: 'By the campus lake',
+        place: 'Barishal',
     },
 ];
 
