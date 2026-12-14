@@ -149,14 +149,21 @@ export function LandingAbout({
                                         reveille, drill, prep and house life at
                                         Faujdarhat, Jhenaidah, Mirzapur,
                                         Rajshahi, Sylhet, Rangpur, Barishal,
-                                        Pabna, Mymensingh Girls&apos; and
-                                        Cumilla. Most passed out around 2003.
+                                        Pabna, Mymensingh and Cumilla. Most
+                                        passed out around 2003.
                                     </p>
                                     <p className="mt-4 text-lg leading-[1.75] text-[#4A4F5C]">
-                                        ccIntake97 is their association — a
-                                        verified directory, a way to find
-                                        batchmates, and a home for welfare and
-                                        the reunion planned for 2027.
+                                        Different colleges, different houses,
+                                        one intake. Years later, batchmates are
+                                        spread across Bangladesh and the world,
+                                        and ccIntake97 is the place where they
+                                        find each other again.
+                                    </p>
+                                    <p className="mt-4 text-lg leading-[1.75] text-[#4A4F5C]">
+                                        It is their association — a verified
+                                        directory, a way to find batchmates, and
+                                        a home for welfare and a reunion in the
+                                        works.
                                     </p>
                                 </>
                             )}

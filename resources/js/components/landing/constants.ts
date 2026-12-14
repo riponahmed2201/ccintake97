@@ -380,7 +380,7 @@ export const TIMELINE_MILESTONES = [
         title: 'Induction',
         tagline: 'Class 7 · ten colleges',
         description:
-            'Cadets enter Faujdarhat, Jhenaidah, Mirzapur, Rajshahi, Sylhet, Rangpur, Barishal, Pabna, Mymensingh Girls’ and Cumilla — known ever after by college, house and roll.',
+            'Cadets enter Faujdarhat, Jhenaidah, Mirzapur, Rajshahi, Sylhet, Rangpur, Barishal, Pabna, Mymensingh and Cumilla — known ever after by college, house and roll.',
     },
     {
         year: '~2003',

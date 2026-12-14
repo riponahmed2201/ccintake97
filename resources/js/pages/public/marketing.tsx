@@ -33,7 +33,7 @@ const PAGE_META: Record<
         nav: 'About',
         path: '/about',
         description:
-            'ccIntake97 is the association of cadets who entered ten cadet colleges in 1997: a verified directory, welfare support, and a reunion planned for 2027.',
+            'ccIntake97 is the association of cadets who entered ten cadet colleges in 1997: a verified directory, welfare support, and a reunion in the works.',
     },
     colleges: {
         title: 'Colleges',
