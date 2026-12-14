@@ -12,7 +12,7 @@ import BrandMark from '@/components/brand-mark';
 import { LANDING_CONTAINER } from '@/components/landing/layout';
 import { BrandRibbon } from '@/components/landing/primitives';
 import { ScrollToTop } from '@/components/scroll-to-top';
-import { useSiteContact } from '@/hooks/use-site-contact';
+import { telHref, useSiteContact } from '@/hooks/use-site-contact';
 
 export function LandingFooter() {
     const site = useSiteContact();
@@ -171,17 +171,26 @@ export function LandingFooter() {
                                 <Mail className="h-4 w-4 shrink-0 text-[#FFC27D]" />
                                 <span>{site.email}</span>
                             </a>
-                            <a
-                                href={`tel:${site.phone.replace(/[^+\d]/g, '')}`}
-                                className="flex items-center gap-2.5 transition-colors hover:text-white"
-                            >
-                                <Phone className="h-4 w-4 shrink-0 text-[#FFC27D]" />
-                                <span>{site.phone}</span>
-                            </a>
-                            <div className="flex items-start gap-2.5 text-white/65">
-                                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#FFC27D]" />
-                                <span>{site.address}</span>
+                            <div className="flex items-start gap-2.5">
+                                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#FFC27D]" />
+                                <span className="flex flex-col gap-1.5">
+                                    {site.phones.map((n) => (
+                                        <a
+                                            key={n}
+                                            href={telHref(n)}
+                                            className="transition-colors hover:text-white"
+                                        >
+                                            {n}
+                                        </a>
+                                    ))}
+                                </span>
                             </div>
+                            {site.address && (
+                                <div className="flex items-start gap-2.5 text-white/65">
+                                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#FFC27D]" />
+                                    <span>{site.address}</span>
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>

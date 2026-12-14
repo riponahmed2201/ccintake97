@@ -59,13 +59,13 @@ export default function SettingsIndex({ settings }: SettingsIndexProps) {
         settings.contact_email || 'ccintake97@gmail.com',
     );
     const [contactPhone, setContactPhone] = useState(
-        settings.contact_phone || '+880 1711 000097',
+        settings.contact_phone || '01817181781, 01926662227',
     );
     const [officeAddress, setOfficeAddress] = useState(
-        settings.office_address || 'Dhaka, Bangladesh',
+        settings.office_address || '',
     );
     const [contactHours, setContactHours] = useState(
-        settings.contact_hours || 'Sun – Thu · 10:00 – 18:00 (Dhaka time)',
+        settings.contact_hours || '',
     );
     const [registrationOpen, setRegistrationOpen] = useState(
         settings.registration_open === 'true',
@@ -229,7 +229,8 @@ export default function SettingsIndex({ settings }: SettingsIndexProps) {
                                 </div>
                                 <div>
                                     <label className={labelClass}>
-                                        Official Secretariat Phone
+                                        Official Secretariat Phone(s) (separate
+                                        several with a comma)
                                     </label>
                                     <div className="relative">
                                         <Phone className="absolute top-3 left-3 size-4 text-[#99A1B7]" />
@@ -244,7 +245,8 @@ export default function SettingsIndex({ settings }: SettingsIndexProps) {
                                 </div>
                                 <div>
                                     <label className={labelClass}>
-                                        Helpline Hours
+                                        Helpline Hours (optional, hidden on the
+                                        site when empty)
                                     </label>
                                     <Input
                                         className={fieldClass}
@@ -256,7 +258,8 @@ export default function SettingsIndex({ settings }: SettingsIndexProps) {
                                 </div>
                                 <div className="sm:col-span-2">
                                     <label className={labelClass}>
-                                        Secretariat Physical Address
+                                        Secretariat Physical Address (optional,
+                                        hidden on the site when empty)
                                     </label>
                                     <div className="relative">
                                         <MapPin className="absolute top-3 left-3 size-4 text-[#99A1B7]" />

@@ -128,12 +128,12 @@ export function LandingColleges({
                 ) : (
                     <Reveal>
                         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-                            <div className="max-w-2xl">
+                            <div>
                                 <p className="text-xs font-medium tracking-[0.26em] text-[#8B0505] uppercase">
                                     Different Cadet Colleges Intake
                                 </p>
-                                <h2 className="mt-4 font-serif text-5xl leading-[1.02] font-medium tracking-[-0.01em] text-[#091324] lg:text-[3.75rem]">
-                                    Ten colleges.{' '}
+                                <h2 className="mt-4 font-serif text-5xl leading-[1.02] font-medium tracking-[-0.01em] text-[#091324] md:whitespace-nowrap lg:text-[3.25rem] xl:text-[3.75rem]">
+                                    Ten Cadet colleges.{' '}
                                     <em className="font-normal text-[#8B0505] italic">
                                         Equal voice.
                                     </em>

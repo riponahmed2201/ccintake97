@@ -61,7 +61,7 @@ const PAGE_META: Record<
         nav: 'Contact',
         path: '/contact',
         description:
-            'Write to the ccIntake97 Secretariat about membership, the 2027 reunion, or your college chapter.',
+            'Write to the ccIntake97 Secretariat about membership, the reunion, or your college chapter.',
     },
 };
 
@@ -140,12 +140,17 @@ export default function Marketing({
                             ),
                             slogan: 'Friends Forever',
                             email: site.email,
-                            telephone: site.phone,
-                            address: {
-                                '@type': 'PostalAddress',
-                                streetAddress: site.address,
-                                addressCountry: 'BD',
-                            },
+                            telephone:
+                                site.phones.length > 1
+                                    ? site.phones
+                                    : site.phone,
+                            address: site.address
+                                ? {
+                                      '@type': 'PostalAddress',
+                                      streetAddress: site.address,
+                                      addressCountry: 'BD',
+                                  }
+                                : undefined,
                         })}
                     />
                 )}
@@ -262,12 +267,12 @@ export default function Marketing({
                                 breadcrumb="Colleges"
                                 imageStrength={55}
                                 title={
-                                    <>
-                                        Ten colleges.{' '}
+                                    <span className="lg:whitespace-nowrap">
+                                        Ten Cadet colleges.{' '}
                                         <em className="font-normal text-[#FFC27D] italic">
                                             Equal voice.
                                         </em>
-                                    </>
+                                    </span>
                                 }
                                 intro="Every constituent cadet college from the 1997 intake holds an equal seat and sovereign parity in the Central Secretariat."
                             />
@@ -405,11 +410,11 @@ export default function Marketing({
                                     <>
                                         Write to the{' '}
                                         <em className="font-normal text-[#FFC27D] italic">
-                                            Council.
+                                            Secretariat.
                                         </em>
                                     </>
                                 }
-                                intro="For membership verification, Grand Reunion 2027 reservations, welfare endowments, or regional chapter affiliations."
+                                intro="For membership verification, reunion plans, welfare endowments, or regional chapter affiliations."
                             />
                             <LandingContact
                                 omitHeading

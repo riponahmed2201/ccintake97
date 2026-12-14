@@ -27,7 +27,7 @@ class SettingController extends Controller
             'site_name' => 'required|string|max:120',
             'site_tagline' => 'nullable|string|max:255',
             'contact_email' => 'required|email|max:190',
-            'contact_phone' => 'nullable|string|max:40',
+            'contact_phone' => 'nullable|string|max:120',
             'office_address' => 'nullable|string|max:255',
             'contact_hours' => 'nullable|string|max:120',
             'registration_open' => 'required|in:true,false',

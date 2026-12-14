@@ -245,9 +245,7 @@ class ReferenceDataSeeder extends Seeder
             ['key' => 'site_name', 'value' => 'CCINTAKE97.COM', 'group' => 'general'],
             ['key' => 'site_tagline', 'value' => 'Friends Forever', 'group' => 'general'],
             ['key' => 'contact_email', 'value' => 'ccintake97@gmail.com', 'group' => 'general'],
-            ['key' => 'contact_phone', 'value' => '+880 1711 000097', 'group' => 'general'],
-            ['key' => 'office_address', 'value' => 'Intake 97 Secretariat, Dhaka, Bangladesh', 'group' => 'general'],
-            ['key' => 'contact_hours', 'value' => 'Sun – Thu · 10:00 – 18:00 (Dhaka time)', 'group' => 'general'],
+            ['key' => 'contact_phone', 'value' => '01817181781, 01926662227', 'group' => 'general'],
             ['key' => 'registration_open', 'value' => 'true', 'group' => 'system'],
             ['key' => 'timezone', 'value' => 'Asia/Dhaka', 'group' => 'system'],
         ];

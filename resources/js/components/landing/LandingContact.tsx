@@ -1,5 +1,16 @@
-import { Link } from '@inertiajs/react';
-import { ArrowRight, Check, Loader2, Mail, MapPin, Phone } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import {
+    ArrowRight,
+    Check,
+    Facebook,
+    Linkedin,
+    Loader2,
+    Mail,
+    MapPin,
+    Phone,
+    Share2,
+    Youtube,
+} from 'lucide-react';
 import {
     LANDING_CONTAINER,
     LANDING_GRID_GAP,
@@ -7,8 +18,17 @@ import {
 } from '@/components/landing/layout';
 import { Reveal } from '@/components/landing/primitives';
 import { CONTACT_LABEL_CLASS } from '@/hooks/use-landing-page';
-import { useSiteContact } from '@/hooks/use-site-contact';
+import { telHref, useSiteContact } from '@/hooks/use-site-contact';
 import type { Dispatch, FormEvent, SetStateAction } from 'react';
+
+const CONTACT_TOPICS = [
+    'Membership verification',
+    'My college chapter',
+    'Reunion',
+    'Welfare & support',
+    'Correct my details',
+    'Something else',
+];
 
 type ContactForm = {
     name: string;
@@ -50,6 +70,19 @@ export function LandingContact({
     className?: string;
 }) {
     const site = useSiteContact();
+    // Social links are edited in Admin → Landing Sections → Footer & Social; the card hides when none are set.
+    const { siteFooter } = usePage().props as unknown as {
+        siteFooter?: {
+            facebook_url?: string | null;
+            linkedin_url?: string | null;
+            youtube_url?: string | null;
+        };
+    };
+    const socials = [
+        { href: siteFooter?.facebook_url, label: 'Facebook', Icon: Facebook },
+        { href: siteFooter?.linkedin_url, label: 'LinkedIn', Icon: Linkedin },
+        { href: siteFooter?.youtube_url, label: 'YouTube', Icon: Youtube },
+    ].filter((x): x is typeof x & { href: string } => !!x.href);
     const labelCls = `${CONTACT_LABEL_CLASS} mb-2 font-semibold text-[#091324]/70`;
     const fieldBase =
         'w-full rounded-xl border border-[#091324]/12 bg-[#F8FAFC] text-base text-[#091324] transition-all placeholder:text-[#091324]/35 hover:border-[#5E0A0A]/25 focus:border-[#5E0A0A] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#5E0A0A]/12';
@@ -57,17 +90,15 @@ export function LandingContact({
     const textareaCls = `${fieldBase} min-h-[136px] resize-y px-4 py-3.5 leading-relaxed`;
 
     const channels = [
-        {
-            icon: MapPin,
-            k: 'Address',
-            v: (
-                <>
-                    Central Secretariat
-                    <br />
-                    <span className="text-[#4A4F5C]">{site.address}</span>
-                </>
-            ),
-        },
+        ...(site.address
+            ? [
+                  {
+                      icon: MapPin,
+                      k: 'Address',
+                      v: <span className="text-[#4A4F5C]">{site.address}</span>,
+                  },
+              ]
+            : []),
         {
             icon: Mail,
             k: 'Email',
@@ -85,12 +116,47 @@ export function LandingContact({
             k: 'Helpline',
             v: (
                 <>
-                    {site.phone}
-                    <br />
-                    <span className="text-sm text-[#4A4F5C]">{site.hours}</span>
+                    {site.phones.map((n) => (
+                        <a
+                            key={n}
+                            href={telHref(n)}
+                            className="block font-medium text-[#091324] transition-colors hover:text-[#8B0505]"
+                        >
+                            {n}
+                        </a>
+                    ))}
+                    {site.hours && (
+                        <span className="mt-1 block text-sm text-[#4A4F5C]">
+                            {site.hours}
+                        </span>
+                    )}
                 </>
             ),
         },
+        ...(socials.length > 0
+            ? [
+                  {
+                      icon: Share2,
+                      k: 'Follow us',
+                      v: (
+                          <span className="flex flex-wrap gap-x-5 gap-y-1.5">
+                              {socials.map(({ href, label, Icon }) => (
+                                  <a
+                                      key={label}
+                                      href={href}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-2 font-medium text-[#091324] transition-colors hover:text-[#8B0505]"
+                                  >
+                                      <Icon className="h-4 w-4" />
+                                      {label}
+                                  </a>
+                              ))}
+                          </span>
+                      ),
+                  },
+              ]
+            : []),
     ];
 
     return (
@@ -118,8 +184,8 @@ export function LandingContact({
                                     </em>
                                 </h2>
                                 <p className="mt-3 max-w-md text-base leading-relaxed text-[#4A4F5C]">
-                                    Write to the Dhaka Secretariat, or call
-                                    during helpline hours.
+                                    Write to the Secretariat, or call us on the
+                                    helpline.
                                 </p>
                             </Reveal>
                         ) : (
@@ -133,7 +199,7 @@ export function LandingContact({
                                 <h2 className="mt-4 font-serif text-4xl leading-[1.04] font-medium text-[#091324] sm:text-5xl lg:text-[3.35rem]">
                                     Write to the{' '}
                                     <em className="font-normal text-[#8B0505] italic">
-                                        Council.
+                                        Secretariat.
                                     </em>
                                 </h2>
                                 <p className="mt-5 max-w-md text-base leading-relaxed text-[#4A4F5C]">
@@ -168,6 +234,50 @@ export function LandingContact({
                                     </div>
                                 ))}
                             </dl>
+                            <div className="mt-8 rounded-2xl border border-[#5E0A0A]/[0.08] bg-white/70 p-5">
+                                <p className="text-xs font-semibold tracking-[0.2em] text-[#8B0505] uppercase">
+                                    What would you like to write about?
+                                </p>
+                                <p className="mt-1.5 text-sm text-[#4A4F5C]">
+                                    Pick a topic and we will start the message
+                                    for you.
+                                </p>
+                                <div className="mt-4 flex flex-wrap gap-2">
+                                    {CONTACT_TOPICS.map((topic) => {
+                                        const active =
+                                            contactForm.subject === topic;
+                                        return (
+                                            <button
+                                                key={topic}
+                                                type="button"
+                                                aria-pressed={active}
+                                                onClick={() => {
+                                                    setContactForm((f) => ({
+                                                        ...f,
+                                                        subject: topic,
+                                                    }));
+                                                    document
+                                                        .getElementById(
+                                                            'contact-message',
+                                                        )
+                                                        ?.focus({
+                                                            preventScroll:
+                                                                window.innerWidth >=
+                                                                1024,
+                                                        });
+                                                }}
+                                                className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                                                    active
+                                                        ? 'border-[#8B0505] bg-[#8B0505] text-white'
+                                                        : 'border-[#091324]/15 bg-white text-[#091324]/80 hover:border-[#8B0505]/50 hover:text-[#8B0505]'
+                                                }`}
+                                            >
+                                                {topic}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
                             <p className="mt-5 text-sm leading-relaxed text-[#4A4F5C]">
                                 Questions about joining, verification or privacy
                                 are answered in our{' '}
@@ -317,7 +427,7 @@ export function LandingContact({
                                                                 e.target.value,
                                                         })
                                                     }
-                                                    placeholder="Membership verification, Reunion 2027, or general inquiry"
+                                                    placeholder="e.g. Membership verification"
                                                     maxLength={255}
                                                     aria-invalid={
                                                         !!contactErrors.subject
@@ -338,6 +448,7 @@ export function LandingContact({
                                                     </span>
                                                 </span>
                                                 <textarea
+                                                    id="contact-message"
                                                     required
                                                     rows={4}
                                                     value={contactForm.message}

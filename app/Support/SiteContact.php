@@ -13,7 +13,7 @@ class SiteContact
     public const DEFAULT_EMAIL = 'ccintake97@gmail.com';
 
     /**
-     * @return array{email: string, phone: string, address: string, hours: string}
+     * @return array{email: string, phone: string, phones: array<int, string>, address: string, hours: string}
      */
     public static function get(): array
     {
@@ -22,11 +22,15 @@ class SiteContact
 
         $value = fn (string $key, string $default): string => trim((string) ($settings[$key] ?? '')) !== '' ? trim((string) $settings[$key]) : $default;
 
+        $phone = $value('contact_phone', '01817181781, 01926662227');
+
         return [
             'email' => $value('contact_email', self::DEFAULT_EMAIL),
-            'phone' => $value('contact_phone', '+880 1711 000097'),
-            'address' => $value('office_address', 'Dhaka, Bangladesh'),
-            'hours' => $value('contact_hours', 'Sun – Thu · 10:00 – 18:00 (Dhaka time)'),
+            'phone' => $phone,
+            // Several numbers can be saved in one field, separated by commas or new lines.
+            'phones' => array_values(array_filter(array_map('trim', preg_split('/[,\n;]+/', $phone) ?: []))),
+            'address' => $value('office_address', ''),
+            'hours' => $value('contact_hours', ''),
         ];
     }
 
