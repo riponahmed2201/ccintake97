@@ -52,6 +52,44 @@ export default function PublicGallery({
                 image_url: c.src,
             })),
             {
+                title: 'BEXCA Reunion ’23',
+                place_label: 'Barishal',
+                category: 'reunion' as const,
+                image_url: assetUrl('/images/gallery/bcc-bexca-reunion-23.jpg'),
+            },
+            {
+                title: 'Batchmates at the reunion',
+                place_label: 'Barishal',
+                category: 'reunion' as const,
+                image_url: assetUrl('/images/gallery/bcc-reunion-group.jpg'),
+            },
+            {
+                title: 'Reunion evening',
+                place_label: 'Barishal',
+                category: 'reunion' as const,
+                image_url: assetUrl('/images/gallery/bcc-reunion-blazers.jpg'),
+            },
+            {
+                title: 'Back on the parade ground',
+                place_label: 'Barishal',
+                category: 'reunion' as const,
+                image_url: assetUrl('/images/gallery/bcc-reunion-field.jpg'),
+            },
+            {
+                title: '45th Raising Day celebration',
+                place_label: 'Barishal',
+                category: 'events' as const,
+                image_url: assetUrl('/images/gallery/bcc-raising-day-45.jpg'),
+            },
+            {
+                title: 'Raising Day with families',
+                place_label: 'Barishal',
+                category: 'events' as const,
+                image_url: assetUrl(
+                    '/images/gallery/bcc-raising-day-families.jpg',
+                ),
+            },
+            {
                 title: 'Reunion parade, 2025',
                 place_label: 'RCC',
                 category: 'reunion' as const,
