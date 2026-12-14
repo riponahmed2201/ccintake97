@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 import { ArrowRight } from 'lucide-react';
 import {
@@ -40,6 +40,8 @@ export function LandingColleges({
 }) {
     const { openSignup } = useSignupDialog();
 
+    const preloaded = useRef<HTMLImageElement[]>([]);
+
     // Fetch every college's wide picture once the page is idle, so choosing a college shows its
     // picture straight away instead of a dark frame while it downloads.
     useEffect(() => {
@@ -51,7 +53,15 @@ export function LandingColleges({
                     CAMPUS_PHOTOS[c.short_name],
             )
             .filter((u): u is string => Boolean(u));
-        const load = () => urls.forEach((u) => (new Image().src = u));
+        // Download and decode each picture ahead of time, and keep a reference so the browser does
+        // not drop the decoded copy before the college is chosen.
+        const load = () =>
+            urls.forEach((u) => {
+                const img = new Image();
+                img.src = u;
+                preloaded.current.push(img);
+                img.decode?.().catch(() => undefined);
+            });
         const idle = window as Window & {
             requestIdleCallback?: (
                 cb: () => void,
@@ -192,7 +202,7 @@ export function LandingColleges({
                         >
                             <div
                                 key={activeCollege.short_name}
-                                className="animate-in duration-700 fade-in"
+                                className="animate-in duration-150 fade-in"
                             >
                                 {bannerPhoto ? (
                                     <>
@@ -239,7 +249,7 @@ export function LandingColleges({
 
                                 <div
                                     key={activeCollege.short_name + '-info'}
-                                    className="grid animate-in grid-cols-1 items-end gap-8 duration-500 fade-in slide-in-from-bottom-3 lg:grid-cols-12"
+                                    className="grid animate-in grid-cols-1 items-end gap-8 duration-200 fade-in slide-in-from-bottom-1 lg:grid-cols-12"
                                 >
                                     <div className="lg:col-span-7">
                                         <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-5">
