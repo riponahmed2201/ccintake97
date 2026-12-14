@@ -2,8 +2,9 @@ import React, { useMemo, useRef, useState } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import AdminLayout from '@/layouts/admin-layout';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, ImagePlus, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ImagePlus, Plus, Trash2 } from 'lucide-react';
 import { checkImageSize } from '@/lib/utils';
+import { HOUSE_DOT } from '@/components/landing/house-colors';
 import type { College } from '@/types';
 
 interface Props {
@@ -144,6 +145,7 @@ export default function CollegeForm({ college }: Props) {
     };
 
     const removeLogo = () => {
+        if (isEdit && !window.confirm('Remove the college logo?')) return;
         if (!isEdit) {
             form.setData('logo', null);
             return;
@@ -174,6 +176,7 @@ export default function CollegeForm({ college }: Props) {
 
     const removeCover = () => {
         if (!college) return;
+        if (!window.confirm('Remove the main picture of this college?')) return;
         router.delete(`/admin/colleges/${college.id}/cover`, {
             preserveScroll: true,
         });
@@ -212,6 +215,7 @@ export default function CollegeForm({ college }: Props) {
 
     const removeHousePhoto = (houseId: number) => {
         if (!college) return;
+        if (!window.confirm('Remove this house photo?')) return;
         router.delete(`/admin/colleges/${college.id}/houses/${houseId}/photo`, {
             preserveScroll: true,
             preserveState: true,
@@ -506,7 +510,7 @@ export default function CollegeForm({ college }: Props) {
                         <SectionHead
                             n={4}
                             title="Houses"
-                            desc="Optional. List the college houses and their colours, then add a photo of each house (shown on the colleges page; a house without a photo shows its colour)."
+                            desc="Optional. List the college houses and their colours, then add a photo of each house (JPG, PNG or WebP, max 5 MB, landscape works best). A house without a photo shows a part of the college picture instead."
                         />
                         <input
                             ref={houseInput}
@@ -523,9 +527,9 @@ export default function CollegeForm({ college }: Props) {
                                     key={h.id ?? `new-${i}`}
                                     className="space-y-2 rounded-xl border border-[#F1F1F4] bg-[#FCFCFC] p-3"
                                 >
-                                    <div className="flex gap-2">
+                                    <div className="flex flex-wrap gap-2 sm:flex-nowrap">
                                         <input
-                                            className={fieldClass}
+                                            className={`${fieldClass} min-w-0 basis-full sm:flex-1 sm:basis-0`}
                                             placeholder="House name, e.g. Jinnah House"
                                             value={h.name}
                                             onChange={(e) =>
@@ -536,23 +540,59 @@ export default function CollegeForm({ college }: Props) {
                                                 )
                                             }
                                         />
-                                        <input
-                                            className={fieldClass}
-                                            placeholder="Color, e.g. Blue"
-                                            value={h.color}
-                                            onChange={(e) =>
-                                                setHouse(
-                                                    i,
-                                                    'color',
-                                                    e.target.value,
-                                                )
-                                            }
-                                        />
+                                        <div className="relative min-w-0 flex-1 basis-0">
+                                            <span
+                                                aria-hidden="true"
+                                                className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 rounded-full ring-1 ring-black/15"
+                                                style={{
+                                                    backgroundColor:
+                                                        HOUSE_DOT[h.color] ??
+                                                        '#E5E7EB',
+                                                }}
+                                            />
+                                            <select
+                                                className={`${fieldClass} cursor-pointer appearance-none pr-9 pl-9`}
+                                                aria-label="House colour"
+                                                value={h.color}
+                                                onChange={(e) =>
+                                                    setHouse(
+                                                        i,
+                                                        'color',
+                                                        e.target.value,
+                                                    )
+                                                }
+                                            >
+                                                <option value="">
+                                                    Colour…
+                                                </option>
+                                                {h.color &&
+                                                    !(h.color in HOUSE_DOT) && (
+                                                        <option value={h.color}>
+                                                            {h.color}
+                                                        </option>
+                                                    )}
+                                                {Object.keys(HOUSE_DOT).map(
+                                                    (c) => (
+                                                        <option
+                                                            key={c}
+                                                            value={c}
+                                                        >
+                                                            {c}
+                                                        </option>
+                                                    ),
+                                                )}
+                                            </select>
+                                            <ChevronDown
+                                                aria-hidden="true"
+                                                className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-[#78829D]"
+                                            />
+                                        </div>
                                         <Button
                                             type="button"
                                             variant="outline"
                                             size="icon"
                                             aria-label="Remove house"
+                                            title="Remove this house"
                                             onClick={() =>
                                                 form.setData(
                                                     'houses',
@@ -561,12 +601,13 @@ export default function CollegeForm({ college }: Props) {
                                                     ),
                                                 )
                                             }
+                                            className="size-10 shrink-0 rounded-md border-[#DBDFE9] bg-white text-[#78829D] shadow-none hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
                                         >
                                             <Trash2 className="size-4" />
                                         </Button>
                                     </div>
                                     {isEdit && h.id ? (
-                                        <div className="flex items-center gap-3">
+                                        <div className="flex items-start gap-3 sm:items-center">
                                             <span className="flex h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md border border-[#DBDFE9] bg-white">
                                                 {photo ? (
                                                     <img
