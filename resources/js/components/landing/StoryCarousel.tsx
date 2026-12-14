@@ -137,7 +137,7 @@ export function StoryCarousel({
         >
             {labels.length > 1 && (
                 <div
-                    className="flex flex-wrap gap-2"
+                    className="-mx-5 flex [scrollbar-width:none] gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden"
                     role="group"
                     aria-label="Filter by college"
                 >
@@ -148,7 +148,7 @@ export function StoryCarousel({
                             aria-pressed={filter === label}
                             onClick={() => choose(label)}
                             className={cn(
-                                'cursor-pointer rounded-full border px-3.5 py-1 text-xs font-semibold tracking-wide transition-colors',
+                                'shrink-0 cursor-pointer rounded-full border px-3.5 py-1 text-xs font-semibold tracking-wide transition-colors',
                                 filter === label
                                     ? 'border-[#8B0505] bg-[#8B0505] text-white'
                                     : 'border-[#091324]/15 bg-white text-[#091324]/75 hover:border-[#8B0505]/50 hover:text-[#8B0505]',
