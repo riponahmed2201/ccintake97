@@ -19,7 +19,7 @@ function HouseCard({
     const colour = house.color ? HOUSE_DOT[house.color] : undefined;
 
     return (
-        <article className="group overflow-hidden rounded-xl border border-brand-navy/[0.08] bg-white shadow-[0_6px_20px_-14px_rgba(11,18,32,0.25)] transition-shadow duration-300 hover:shadow-[0_14px_30px_-16px_rgba(11,18,32,0.35)]">
+        <article className="group w-[72%] shrink-0 snap-start overflow-hidden rounded-xl border border-brand-navy/[0.08] bg-white shadow-[0_6px_20px_-14px_rgba(11,18,32,0.25)] transition-shadow duration-300 hover:shadow-[0_14px_30px_-16px_rgba(11,18,32,0.35)] sm:w-auto">
             <div
                 className="relative aspect-[4/3] overflow-hidden"
                 style={{
@@ -115,7 +115,7 @@ export function LandingHouses({
                     </h3>
                 </div>
             </div>
-            <div className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-3 sm:gap-4">
+            <div className="-mx-5 mt-5 flex snap-x snap-mandatory scroll-px-5 [scrollbar-width:none] gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden">
                 {houses.map((h, i) => (
                     <HouseCard
                         index={i}
