@@ -277,7 +277,7 @@ export function LandingColleges({
 
                             <div className="flex min-h-[380px] flex-col justify-between p-5 sm:min-h-[400px] sm:p-10 lg:min-h-[440px] lg:p-12">
                                 <div className="flex items-start justify-between text-xs tracking-[0.2em] uppercase">
-                                    <span className="text-white">
+                                    <span className="rounded-full bg-black/55 px-3.5 py-1 text-white shadow-sm backdrop-blur-sm">
                                         <span className="font-serif text-lg tracking-normal normal-case italic">
                                             {String(
                                                 activeCollege.position,
@@ -288,7 +288,7 @@ export function LandingColleges({
                                             / {CADET_COLLEGES_DATA.length}
                                         </span>
                                     </span>
-                                    <span className="text-[#F7F3EA]/70">
+                                    <span className="rounded-full bg-black/55 px-3.5 py-1.5 font-semibold text-white shadow-sm backdrop-blur-sm">
                                         Est. {activeCollege.established}
                                     </span>
                                 </div>
