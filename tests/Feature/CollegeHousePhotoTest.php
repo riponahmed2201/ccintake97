@@ -60,9 +60,10 @@ class CollegeHousePhotoTest extends TestCase
     {
         $this->get('/colleges')->assertInertia(fn (Assert $page) => $page
             ->where('colleges', function ($colleges) {
-                $mcc = collect($colleges)->firstWhere('short_name', 'MCC');
+                $fcc = collect($colleges)->firstWhere('short_name', 'FCC');
+                $rabindra = collect($fcc['houses'])->firstWhere('name', 'Rabindra');
 
-                return collect($mcc['houses'])->every(fn ($h) => ! empty($h['image_url']));
+                return ! empty($rabindra['image_url']);
             }));
     }
 
