@@ -130,7 +130,8 @@ class Intake97AlumniSystemTest extends TestCase
         $this->assertEquals('approved', $app->status);
         $this->assertEquals('approved', $candidateMember->membership_status);
         $this->assertNotNull($candidateMember->member_code);
-        $this->assertStringStartsWith('M97-', $candidateMember->member_code);
+        // FCC's intake number (44) is seeded, so the new membership ID format is used.
+        $this->assertSame('FCC 97 44 '.$candidateMember->college_cadet_no, $candidateMember->member_code);
         $this->assertTrue($candidateUser->fresh()->hasRole('regular_member'));
     }
 

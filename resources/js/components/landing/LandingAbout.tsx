@@ -6,7 +6,9 @@ import {
 } from '@/components/landing/layout';
 import { Reveal, SectionHeading } from '@/components/landing/primitives';
 import { cn } from '@/lib/utils';
-import { HERO_SLIDES } from '@/components/landing/constants';
+import type { StoryPhotoItem } from '@/components/landing/types';
+import { StoryCarousel } from '@/components/landing/StoryCarousel';
+import { CAMPUS_PHOTOS, HERO_SLIDES } from '@/components/landing/constants';
 import {
     filled,
     paragraphs,
@@ -22,13 +24,17 @@ export type AboutConfig = {
 /** One photo per cadet college, so every college sees its own campus. */
 const MOSAIC_SOURCE = HERO_SLIDES.map((slide) => ({
     code: slide.college,
-    src: slide.src,
+    // The 4:3 card crop fits the small mosaic cells better than the wide hero crop.
+    src: CAMPUS_PHOTOS[slide.college] ?? slide.src,
     position: slide.position,
     name: slide.caption.split(' Cadet')[0],
 }));
 
 /** Photos in the order set in Admin → Cadet Colleges. The 1st and 6th take the wide slots. */
-function orderedMosaic(order?: string[]) {
+function orderedMosaic(
+    order?: string[],
+    covers?: Record<string, string | null>,
+) {
     const rank = (code: string) => {
         const i = order?.indexOf(code) ?? -1;
         return i === -1
@@ -36,6 +42,7 @@ function orderedMosaic(order?: string[]) {
             : i;
     };
     return [...MOSAIC_SOURCE]
+        .map((m) => ({ ...m, src: covers?.[m.code] ?? m.src }))
         .sort((a, b) => rank(a.code) - rank(b.code))
         .map((m, i) => ({ ...m, wide: i === 0 || i === 5 }));
 }
@@ -46,6 +53,8 @@ export function LandingAbout({
     aside,
     config,
     collegeOrder,
+    collegeCovers,
+    storyPhotos,
 }: {
     omitHeading?: boolean;
     className?: string;
@@ -54,8 +63,12 @@ export function LandingAbout({
     config?: AboutConfig;
     /** College codes in display order (from Admin → Cadet Colleges). */
     collegeOrder?: string[];
+    /** Main pictures set in Admin → Cadet Colleges, by college code. */
+    collegeCovers?: Record<string, string | null>;
+    /** Cadet photos from Admin → Our Story Photos. Without any, the college pictures are shown. */
+    storyPhotos?: StoryPhotoItem[];
 }) {
-    const mosaic = orderedMosaic(collegeOrder);
+    const mosaic = orderedMosaic(collegeOrder, collegeCovers);
     const customBody = filled(config?.body);
     const customTitle = filled(config?.title);
 
@@ -168,7 +181,7 @@ export function LandingAbout({
                                             <dd className="font-serif text-2xl font-semibold text-[#091324]">
                                                 {st.v}
                                             </dd>
-                                            <dt className="mt-0.5 text-xs tracking-[0.18em] text-[#091324]/50 uppercase">
+                                            <dt className="mt-0.5 text-xs font-medium tracking-[0.18em] text-[#091324]/70 uppercase">
                                                 {st.l}
                                             </dt>
                                         </div>
@@ -180,35 +193,46 @@ export function LandingAbout({
 
                     <div className="lg:col-span-7">
                         <Reveal delay={100}>
-                            <div className="grid auto-rows-[150px] grid-cols-2 gap-3 sm:auto-rows-[190px] lg:h-[680px] lg:auto-rows-auto lg:grid-cols-4 lg:grid-rows-3">
-                                {mosaic.map((ph) => (
-                                    <figure
-                                        key={ph.code}
-                                        className={cn(
-                                            'group relative overflow-hidden rounded-xl bg-brand-navy ring-1 ring-brand-navy/10',
-                                            ph.wide && 'col-span-2',
-                                        )}
-                                    >
-                                        <img
-                                            src={ph.src}
-                                            alt={`${ph.name} Cadet College`}
-                                            loading="lazy"
-                                            style={{
-                                                objectPosition: ph.position,
-                                            }}
-                                            className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                                        />
-                                        <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 pt-14 pb-3">
-                                            <span className="block text-[11px] font-semibold tracking-[0.2em] text-[#FFC27D] uppercase">
-                                                {ph.code}
-                                            </span>
-                                            <span className="block font-serif text-base leading-tight text-white">
-                                                {ph.name}
-                                            </span>
-                                        </figcaption>
-                                    </figure>
-                                ))}
-                            </div>
+                            {storyPhotos && storyPhotos.length > 0 ? (
+                                <StoryCarousel
+                                    photos={storyPhotos}
+                                    colleges={mosaic.map((m) => ({
+                                        code: m.code,
+                                        name: m.name,
+                                        src: m.src,
+                                    }))}
+                                />
+                            ) : (
+                                <div className="grid auto-rows-[150px] grid-cols-2 gap-3 sm:auto-rows-[190px] lg:h-[680px] lg:auto-rows-auto lg:grid-cols-4 lg:grid-rows-3">
+                                    {mosaic.map((ph) => (
+                                        <figure
+                                            key={ph.code}
+                                            className={cn(
+                                                'group relative overflow-hidden rounded-xl bg-brand-navy ring-1 ring-brand-navy/10',
+                                                ph.wide && 'col-span-2',
+                                            )}
+                                        >
+                                            <img
+                                                src={ph.src}
+                                                alt={`${ph.name} Cadet College`}
+                                                loading="lazy"
+                                                style={{
+                                                    objectPosition: ph.position,
+                                                }}
+                                                className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                                            />
+                                            <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-4 pt-14 pb-3">
+                                                <span className="block text-[11px] font-semibold tracking-[0.2em] text-[#FFC27D] uppercase">
+                                                    {ph.code}
+                                                </span>
+                                                <span className="block font-serif text-base leading-tight text-white">
+                                                    {ph.name}
+                                                </span>
+                                            </figcaption>
+                                        </figure>
+                                    ))}
+                                </div>
+                            )}
                         </Reveal>
                     </div>
                 </div>

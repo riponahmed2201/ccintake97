@@ -204,7 +204,7 @@ export default function NewsShow({
                                                             {r.excerpt}
                                                         </p>
                                                     )}
-                                                    <span className="mt-auto pt-5 text-xs text-brand-navy/45">
+                                                    <span className="mt-auto pt-5 text-xs text-brand-navy/65">
                                                         {formatDate(
                                                             r.published_at,
                                                         )}

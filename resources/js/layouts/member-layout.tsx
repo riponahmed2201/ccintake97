@@ -148,10 +148,9 @@ export default function MemberLayout({
         ].includes(r),
     );
 
-    const currentPath =
-        typeof window !== 'undefined'
-            ? window.location.pathname
-            : '/member/dashboard';
+    // From Inertia's page URL (identical on the server and in the browser) rather than
+    // window.location, so the active menu item never differs between the two renders.
+    const currentPath = page.url.split(/[?#]/)[0] || '/member/dashboard';
 
     return (
         <div className="flex min-h-screen bg-[#F4F5F9] font-ui text-[#071437] antialiased">

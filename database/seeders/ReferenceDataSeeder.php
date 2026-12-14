@@ -10,7 +10,7 @@ use App\Models\EventCategory;
 use App\Models\Industry;
 use App\Models\SystemSetting;
 use App\Models\User;
-use App\Support\CadetProfileOptions;
+use App\Support\CollegeReferenceData;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -286,7 +286,8 @@ class ReferenceDataSeeder extends Seeder
     }
 
     /**
-     * Seed taglines and houses once; admins can edit them afterwards, so existing values are never overwritten.
+     * Seed taglines, intake number, alumni website and houses once; admins can edit them afterwards,
+     * so existing values are never overwritten.
      */
     private function seedCollegeProfile(College $college): void
     {
@@ -296,9 +297,26 @@ class ReferenceDataSeeder extends Seeder
             $college->update(['tagline' => self::COLLEGE_TAGLINES[$short]]);
         }
 
+        if (! $college->cover_image_path && isset(CollegeReferenceData::COVERS[$short])) {
+            $college->update(['cover_image_path' => CollegeReferenceData::COVERS[$short]]);
+        }
+
+        $reference = CollegeReferenceData::DATA[$short] ?? null;
+        if ($reference === null) {
+            return;
+        }
+
+        if ($college->intake_number === null) {
+            $college->update(['intake_number' => $reference['intake_number']]);
+        }
+        if (! $college->ex_cadet_association_url && $reference['association_url']) {
+            $college->update(['ex_cadet_association_url' => $reference['association_url']]);
+        }
+
         if ($college->houses()->doesntExist()) {
-            foreach (CadetProfileOptions::HOUSES[$short] ?? [] as $order => $house) {
-                CollegeHouse::create(['college_id' => $college->id, 'name' => $house, 'display_order' => $order + 1]);
+            $order = 0;
+            foreach ($reference['houses'] as $name => $color) {
+                CollegeHouse::create(['college_id' => $college->id, 'name' => $name, 'color' => $color, 'display_order' => ++$order]);
             }
         }
     }

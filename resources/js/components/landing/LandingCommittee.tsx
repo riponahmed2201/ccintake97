@@ -124,7 +124,7 @@ export function LandingCommittee({
                                             <div className="flex items-center gap-3">
                                                 <Calendar className="h-4 w-4 text-brand-gold" />
                                                 <span>
-                                                    <span className="block text-xs tracking-[0.18em] text-brand-navy/45 uppercase">
+                                                    <span className="block text-xs tracking-[0.18em] text-brand-navy/65 uppercase">
                                                         Current term
                                                     </span>
                                                     <span className="block text-base font-semibold text-brand-navy">

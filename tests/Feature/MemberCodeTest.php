@@ -42,6 +42,7 @@ class MemberCodeTest extends TestCase
 
     public function test_falls_back_to_sequence_when_intake_number_or_cadet_number_missing(): void
     {
+        College::where('short_name', 'CCR')->update(['intake_number' => null]);
         $this->assertStringStartsWith('M97-', MemberCodeService::generate($this->member('CCR', '1092')));
 
         College::where('short_name', 'CCR')->update(['intake_number' => 23]);
@@ -59,6 +60,7 @@ class MemberCodeTest extends TestCase
     public function test_regenerate_command_converts_legacy_codes(): void
     {
         College::where('short_name', 'CCR')->update(['intake_number' => 23]);
+        College::where('short_name', 'FCC')->update(['intake_number' => null]);
         $ready = $this->member('CCR', '1092', 'M97-0001');
         $notReady = $this->member('FCC', '55', 'M97-0002');
 

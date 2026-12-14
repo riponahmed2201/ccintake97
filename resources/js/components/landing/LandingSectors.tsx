@@ -69,7 +69,7 @@ export function LandingSectors({
                                             <div className="font-sans text-2xl font-bold tracking-tight text-brand-navy tabular-nums">
                                                 <CountUp value={s.count} />
                                             </div>
-                                            <div className="text-xs font-semibold tracking-[0.16em] text-brand-navy/50 uppercase">
+                                            <div className="text-xs font-semibold tracking-[0.16em] text-brand-navy/70 uppercase">
                                                 {s.unit}
                                             </div>
                                         </div>

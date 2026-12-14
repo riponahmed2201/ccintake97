@@ -145,6 +145,7 @@ class CollegeController extends Controller
         if ($college->logo_path) {
             Storage::disk('public')->delete($college->logo_path);
         }
+        $this->deleteStoredCover($college->cover_image_path);
         $college->delete();
 
         AuditLog::log('college.deleted', 'colleges', $id, $snapshot, null);
@@ -183,6 +184,53 @@ class CollegeController extends Controller
         AuditLog::log('college.logo_updated', 'colleges', $college->id, ['logo_path' => $previous], ['logo_path' => $path]);
 
         return back()->with('success', "Logo updated for {$college->name}.");
+    }
+
+    public function uploadCover(Request $request, int $id): RedirectResponse
+    {
+        $college = College::findOrFail($id);
+
+        $request->validate([
+            // SVG intentionally excluded: it can carry script when served from our origin.
+            'cover' => 'required|image|mimes:png,jpg,jpeg,webp|max:5120',
+        ], [
+            'cover.max' => 'The picture is larger than 5 MB. Please choose a smaller image.',
+        ]);
+
+        $previous = $college->cover_image_path;
+        $path = $request->file('cover')->store('college-covers', 'public');
+        if ($path === false) {
+            throw new \RuntimeException('The uploaded image could not be stored.');
+        }
+        $college->update(['cover_image_path' => $path]);
+
+        $this->deleteStoredCover($previous);
+
+        AuditLog::log('college.cover_updated', 'colleges', $college->id, ['cover_image_path' => $previous], ['cover_image_path' => $path]);
+
+        return back()->with('success', "Main picture updated for {$college->name}.");
+    }
+
+    public function removeCover(int $id): RedirectResponse
+    {
+        $college = College::findOrFail($id);
+        $previous = $college->cover_image_path;
+
+        if ($previous) {
+            $this->deleteStoredCover($previous);
+            $college->update(['cover_image_path' => null]);
+            AuditLog::log('college.cover_removed', 'colleges', $college->id, ['cover_image_path' => $previous], ['cover_image_path' => null]);
+        }
+
+        return back()->with('success', "Main picture removed for {$college->name}. The site's built-in photo is used instead.");
+    }
+
+    /** Only uploads are deleted; a path starting with "/" is a file bundled with the app. */
+    private function deleteStoredCover(?string $path): void
+    {
+        if ($path && ! str_starts_with($path, '/')) {
+            Storage::disk('public')->delete($path);
+        }
     }
 
     public function removeLogo(int $id): RedirectResponse

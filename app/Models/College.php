@@ -27,7 +27,7 @@ class College extends Model
         'display_order',
     ];
 
-    protected $appends = ['logo_url'];
+    protected $appends = ['logo_url', 'cover_image_url'];
 
     protected $casts = [
         'is_participating' => 'boolean',
@@ -58,6 +58,28 @@ class College extends Model
         }
 
         return null;
+    }
+
+    /**
+     * The college's main picture (shown on the colleges page, home page tiles and "Our story").
+     *
+     * A path starting with "/" is a file bundled with the app (public/…); anything else is an
+     * admin upload on the public disk. When the upload is missing the site falls back to its
+     * built-in photo, so this returns null instead of a broken URL.
+     */
+    public function getCoverImageUrlAttribute(): ?string
+    {
+        $path = $this->cover_image_path;
+
+        if (! $path) {
+            return null;
+        }
+
+        if (str_starts_with($path, '/')) {
+            return is_file(public_path(ltrim($path, '/'))) ? PublicUrl::asset($path) : null;
+        }
+
+        return Storage::disk('public')->exists($path) ? PublicUrl::storage($path) : null;
     }
 
     /** @return HasMany<CollegeHouse, $this> */

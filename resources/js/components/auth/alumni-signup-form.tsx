@@ -194,7 +194,7 @@ export function AlumniSignupForm({
                             />
                         ))}
                     </div>
-                    <span className="w-12 text-right text-[11px] text-[#0B1220]/40">
+                    <span className="w-12 text-right text-[11px] text-[#0B1220]/65">
                         {
                             ['', 'Weak', 'Fair', 'Good', 'Strong'][
                                 passwordStrength
@@ -221,7 +221,7 @@ export function AlumniSignupForm({
 
             {compact && (
                 <div className="space-y-2 pt-1 text-center">
-                    <p className="text-[12px] leading-relaxed text-[#091324]/50">
+                    <p className="text-[12px] leading-relaxed text-[#091324]/70">
                         College and cadet number can be added after you sign in.
                     </p>
                     <p className="text-[13px] text-[#4A4F5C]">

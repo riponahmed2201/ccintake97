@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\College;
 use App\Models\Committee;
 use App\Models\GalleryItem;
+use App\Models\StoryPhoto;
 use Illuminate\Database\Eloquent\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -16,6 +17,8 @@ class MarketingPageController extends Controller
     {
         return Inertia::render('public/marketing', [
             'page' => 'about',
+            'colleges' => $this->collegeList(),
+            'storyPhotos' => StoryPhoto::forSite(),
         ]);
     }
 

@@ -35,7 +35,19 @@ export interface CmsGalleryItem {
     place: string;
 }
 
+/** A photo for the "Our story" section, managed in Admin → Our Story Photos. */
+export interface StoryPhotoItem {
+    id: number;
+    title: string;
+    /** Short label above the title, usually a college code. */
+    place: string;
+    src: string;
+    width: number | null;
+    height: number | null;
+}
+
 export interface CmsData {
+    storyPhotos?: StoryPhotoItem[];
     heroSlides?: CmsSlideItem[];
     heroConfig?: {
         headline?: string | null;
@@ -82,6 +94,8 @@ export type MergedCollege = {
     website: string;
     association_url: string;
     logo_url: string | null;
+    /** Main picture chosen in Admin → Cadet Colleges; null falls back to the built-in photo. */
+    cover_url: string | null;
     /** 1-based place in the order set in Admin → Cadet Colleges. */
     position: number;
 };

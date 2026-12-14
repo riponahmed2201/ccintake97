@@ -29,6 +29,7 @@ import {
     KeyRound,
     Sparkles,
     LayoutTemplate,
+    BookImage,
     Images,
 } from 'lucide-react';
 import {
@@ -123,6 +124,11 @@ const NAV_GROUPS = [
                 icon: LayoutTemplate,
             },
             { label: 'Campus Gallery', href: '/admin/gallery', icon: Images },
+            {
+                label: 'Our Story Photos',
+                href: '/admin/story-photos',
+                icon: BookImage,
+            },
         ],
     },
     {
@@ -162,10 +168,9 @@ export default function AdminLayout({
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [collapsed, setCollapsed] = useState(false);
 
-    const currentPath =
-        typeof window !== 'undefined'
-            ? window.location.pathname
-            : '/admin/dashboard';
+    // From Inertia's page URL (identical on the server and in the browser) rather than
+    // window.location, so the active menu item never differs between the two renders.
+    const currentPath = page.url.split(/[?#]/)[0] || '/admin/dashboard';
 
     return (
         <div className="flex min-h-screen bg-[#F4F5F9] font-ui text-[#071437] antialiased">

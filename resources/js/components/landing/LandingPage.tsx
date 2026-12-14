@@ -63,6 +63,13 @@ export function LandingPage({
                         collegeOrder={landing.mergedColleges.map(
                             (c) => c.short_name,
                         )}
+                        storyPhotos={cms?.storyPhotos}
+                        collegeCovers={Object.fromEntries(
+                            landing.mergedColleges.map((c) => [
+                                c.short_name,
+                                c.cover_url,
+                            ]),
+                        )}
                     />
                     <LandingColleges
                         selectedRegion={landing.selectedRegion}

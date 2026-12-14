@@ -96,6 +96,7 @@ export function useLandingPage(colleges: WelcomeProps['colleges'] = []) {
                 members_count: dbMatch?.members_count ?? 0,
                 website: dbMatch?.website || '',
                 logo_url: dbMatch?.logo_url ?? null,
+                cover_url: dbMatch?.cover_image_url ?? null,
                 position: 0,
                 // The order chosen in Admin → Cadet Colleges; colleges not in the database keep
                 // their built-in place after the ones that are.

@@ -8,6 +8,7 @@ import {
 import {
     CADET_COLLEGES_DATA,
     CAMPUS_PHOTOS,
+    COLLEGE_BANNERS,
     REGIONS,
 } from '@/components/landing/constants';
 import { PrimaryCta } from '@/components/landing/cta';
@@ -54,6 +55,12 @@ export function LandingColleges({
     className?: string;
 }) {
     const { openSignup } = useSignupDialog();
+    // Main picture set in Admin → Cadet Colleges, else the built-in wide photo.
+    const bannerPhoto = activeCollege
+        ? (activeCollege.cover_url ??
+          COLLEGE_BANNERS[activeCollege.short_name] ??
+          CAMPUS_PHOTOS[activeCollege.short_name])
+        : undefined;
 
     const regionTabs = (
         <div className="-mx-5 snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto px-5 sm:mx-0 sm:px-0">
@@ -140,13 +147,9 @@ export function LandingColleges({
                                 key={activeCollege.short_name}
                                 className="animate-in duration-700 fade-in"
                             >
-                                {CAMPUS_PHOTOS[activeCollege.short_name] ? (
+                                {bannerPhoto ? (
                                     <img
-                                        src={
-                                            CAMPUS_PHOTOS[
-                                                activeCollege.short_name
-                                            ]
-                                        }
+                                        src={bannerPhoto}
                                         alt={`${activeCollege.name} campus`}
                                         className="absolute inset-0 -z-10 h-full w-full animate-[heroZoom_9s_ease-out_forwards] object-cover transition-opacity duration-700 motion-reduce:animate-none"
                                     />
@@ -335,7 +338,9 @@ export function LandingColleges({
                             {filteredColleges.map((col) => {
                                 const active =
                                     col.short_name === activeCollege.short_name;
-                                const photo = CAMPUS_PHOTOS[col.short_name];
+                                const photo =
+                                    col.cover_url ??
+                                    CAMPUS_PHOTOS[col.short_name];
                                 return (
                                     <button
                                         key={col.short_name}

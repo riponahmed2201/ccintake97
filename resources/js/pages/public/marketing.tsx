@@ -6,7 +6,7 @@ import { LandingContact } from '@/components/landing/LandingContact';
 import { LandingFooter } from '@/components/landing/LandingFooter';
 import { LandingTimeline } from '@/components/landing/LandingTimeline';
 import { LandingWelfare } from '@/components/landing/LandingWelfare';
-import type { WelcomeProps } from '@/components/landing/types';
+import type { StoryPhotoItem, WelcomeProps } from '@/components/landing/types';
 import {
     ABOUT_FAQ,
     AboutFaq,
@@ -74,12 +74,14 @@ type Props = {
     page: MarketingPage;
     colleges?: WelcomeProps['colleges'];
     committee?: WelcomeProps['committee'];
+    storyPhotos?: StoryPhotoItem[];
 };
 
 export default function Marketing({
     page,
     colleges = [],
     committee = null,
+    storyPhotos,
 }: Props) {
     const meta = PAGE_META[page];
     const landing = useLandingPage(colleges);
@@ -216,6 +218,16 @@ export default function Marketing({
                             <LandingAbout
                                 omitHeading
                                 aside={<AboutStoryAside />}
+                                collegeOrder={landing.mergedColleges.map(
+                                    (c) => c.short_name,
+                                )}
+                                storyPhotos={storyPhotos}
+                                collegeCovers={Object.fromEntries(
+                                    landing.mergedColleges.map((c) => [
+                                        c.short_name,
+                                        c.cover_url,
+                                    ]),
+                                )}
                                 className="relative z-10 -mt-12 !scroll-mt-0 !pt-8 !pb-14 shadow-[0_32px_64px_-40px_rgba(9,19,36,0.22)] ring-1 ring-[#091324]/[0.07] sm:-mt-16 sm:!pt-10 sm:!pb-16 lg:mx-auto lg:max-w-[calc(1440px-5rem)] lg:rounded-[1.75rem] xl:max-w-[calc(1440px-5rem)]"
                             />
                             <AboutWhatWeDo />

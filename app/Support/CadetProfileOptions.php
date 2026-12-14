@@ -51,28 +51,15 @@ class CadetProfileOptions
         'Black',
     ];
 
-    public const HOUSES = [
-        'FCC' => ['Babur', 'Fazlul Huq', 'Rab', 'Qasim'],
-        'JCC' => ['Badr', 'Khaybar', 'Hunain'],
-        'MCC' => ['Fazlul Huq', 'Suhrawardy', 'Nazrul', 'Qudrat-i-Khuda'],
-        'RCC' => ['Qasim', 'Tariq', 'Khalid'],
-        'SCC' => ['Surma', 'Kushiyara', 'Titumir'],
-        'CCR' => ['Bir Sreshtho Mustafa', 'Omar', 'Teesta'],
-        'BCC' => ['Sher-e-Bangla', 'Suhrawardy', 'Kirtankhola'],
-        'PCC' => ['Siraj-ud-Daula', 'Bhashani'],
-        'MGCC' => ['Begum Rokeya', 'Pritilata'],
-        'CCC' => ['Shanti', 'Mukti', 'Bijoy'],
-    ];
-
     /**
      * Houses per college short name, from the database (admin-editable). Colleges without
-     * houses in the database fall back to the built-in list.
+     * houses in the database fall back to the reference data.
      *
      * @return array<string, array<int, string>>
      */
     public static function housesByCollege(): array
     {
-        $result = self::HOUSES;
+        $result = CollegeReferenceData::houseNames();
 
         foreach (College::with('houses')->get() as $college) {
             if ($college->short_name && $college->houses->isNotEmpty()) {

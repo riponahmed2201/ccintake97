@@ -50,8 +50,8 @@ class MemberProfileDetailsTest extends TestCase
             'college_id' => $ccr->id,
             'college_cadet_no' => '441',
             'intake_year' => 1997,
-            'house_name' => 'Teesta',
-            'house_color' => 'Green',
+            'house_name' => 'Titumir',
+            'house_color' => 'Yellow',
             'job_type' => 'Engineering & Technology',
             'organization' => 'Northern Grid',
             'designation' => 'Executive Engineer',
@@ -69,8 +69,8 @@ class MemberProfileDetailsTest extends TestCase
         $this->assertSame($ccr->id, $member->college_id);
         $this->assertSame('441', $member->college_cadet_no);
         $this->assertSame(1997, $member->intake_year);
-        $this->assertSame('Teesta', $member->house_name);
-        $this->assertSame('Green', $member->house_color);
+        $this->assertSame('Titumir', $member->house_name);
+        $this->assertSame('Yellow', $member->house_color);
 
         $profile = $member->profile;
         $this->assertSame('Karim', $profile->cadet_name);
@@ -140,11 +140,11 @@ class MemberProfileDetailsTest extends TestCase
             'intake_year' => 1997,
         ];
 
-        // "Babur" is an FCC house, not a CCR one.
-        $this->actingAs($user)->put('/member/profile', $payload + ['house_name' => 'Babur'])
+        // "Shahidullah" is an FCC house, not a CCR one.
+        $this->actingAs($user)->put('/member/profile', $payload + ['house_name' => 'Shahidullah'])
             ->assertSessionHasErrors('house_name');
 
-        $this->actingAs($user)->put('/member/profile', $payload + ['house_name' => 'Teesta'])
+        $this->actingAs($user)->put('/member/profile', $payload + ['house_name' => 'Titumir'])
             ->assertSessionHasNoErrors();
     }
 }

@@ -3,6 +3,7 @@ import { Head, Link, router, useForm } from '@inertiajs/react';
 import AdminLayout from '@/layouts/admin-layout';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, ImagePlus, Plus, Trash2 } from 'lucide-react';
+import { checkImageSize } from '@/lib/utils';
 import type { College } from '@/types';
 
 interface Props {
@@ -46,6 +47,9 @@ export default function CollegeForm({ college }: Props) {
     const logoInput = useRef<HTMLInputElement>(null);
     const [logoBusy, setLogoBusy] = useState(false);
     const [logoError, setLogoError] = useState<string | null>(null);
+    const coverInput = useRef<HTMLInputElement>(null);
+    const [coverBusy, setCoverBusy] = useState(false);
+    const [coverError, setCoverError] = useState<string | null>(null);
 
     const form = useForm<{
         name: string;
@@ -146,6 +150,32 @@ export default function CollegeForm({ college }: Props) {
         });
     };
 
+    const pickCover = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = checkImageSize(e.target.files?.[0]);
+        e.target.value = '';
+        if (!file || !college) return;
+        setCoverError(null);
+        setCoverBusy(true);
+        router.post(
+            `/admin/colleges/${college.id}/cover`,
+            { cover: file },
+            {
+                forceFormData: true,
+                preserveScroll: true,
+                onError: (errs) =>
+                    setCoverError(errs.cover || 'Upload failed.'),
+                onFinish: () => setCoverBusy(false),
+            },
+        );
+    };
+
+    const removeCover = () => {
+        if (!college) return;
+        router.delete(`/admin/colleges/${college.id}/cover`, {
+            preserveScroll: true,
+        });
+    };
+
     const setHouse = (i: number, key: 'name' | 'color', value: string) =>
         form.setData(
             'houses',
@@ -212,8 +242,8 @@ export default function CollegeForm({ college }: Props) {
                     <section className={`${cardClass} space-y-4`}>
                         <SectionHead
                             n={1}
-                            title="Logo / crest"
-                            desc="Shown beside the college name across the site."
+                            title="Logo & main picture"
+                            desc="The crest shows beside the college name. The main picture (gate or campus) shows on the colleges page, the home page and Our story."
                         />
                         <div className="flex items-center gap-4 rounded-xl border border-dashed border-[#DBDFE9] bg-[#FCFCFC] p-4">
                             <span className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-amber-300/70 bg-white">
@@ -278,6 +308,76 @@ export default function CollegeForm({ college }: Props) {
                                 {(logoError || err.logo) && (
                                     <div className="text-[11.5px] text-rose-600">
                                         {logoError || err.logo}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                        <div className="flex flex-col gap-4 rounded-xl border border-dashed border-[#DBDFE9] bg-[#FCFCFC] p-4 sm:flex-row sm:items-center">
+                            <span className="flex h-24 w-36 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#DBDFE9] bg-white">
+                                {college?.cover_image_url ? (
+                                    <img
+                                        src={college.cover_image_url}
+                                        alt=""
+                                        className="size-full object-cover"
+                                    />
+                                ) : (
+                                    <span className="px-2 text-center text-[11.5px] font-semibold text-[#99A1B7]">
+                                        Built-in photo
+                                    </span>
+                                )}
+                            </span>
+                            <div className="flex-1 space-y-1.5">
+                                <div className="text-[13px] font-semibold text-[#071437]">
+                                    Main picture (gate or campus)
+                                </div>
+                                <div className="text-[11.5px] text-[#78829D]">
+                                    {isEdit
+                                        ? 'PNG, JPG or WebP · max 5 MB · landscape, at least 1400 px wide works best'
+                                        : 'Save the college first, then add its main picture here.'}
+                                </div>
+                                {isEdit && (
+                                    <div className="flex gap-2 pt-0.5">
+                                        <input
+                                            ref={coverInput}
+                                            type="file"
+                                            accept="image/png,image/jpeg,image/webp"
+                                            className="hidden"
+                                            onChange={pickCover}
+                                        />
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="outline"
+                                            disabled={coverBusy}
+                                            onClick={() =>
+                                                coverInput.current?.click()
+                                            }
+                                            className="h-8 rounded-lg border-[#DBDFE9] bg-white px-3 text-[12px] font-semibold text-[#4B5675] hover:bg-[#FCFCFC]"
+                                        >
+                                            <ImagePlus className="mr-1.5 size-3.5" />
+                                            {coverBusy
+                                                ? 'Uploading…'
+                                                : college?.cover_image_url
+                                                  ? 'Replace'
+                                                  : 'Upload'}
+                                        </Button>
+                                        {college?.cover_image_url && (
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="ghost"
+                                                onClick={removeCover}
+                                                className="h-8 rounded-lg px-3 text-[12px] font-semibold text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                                            >
+                                                <Trash2 className="mr-1.5 size-3.5" />
+                                                Remove
+                                            </Button>
+                                        )}
+                                    </div>
+                                )}
+                                {(coverError || err.cover) && (
+                                    <div className="text-[11.5px] text-rose-600">
+                                        {coverError || err.cover}
                                     </div>
                                 )}
                             </div>

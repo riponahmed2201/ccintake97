@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\GalleryItem;
 use App\Models\HeroSlide;
 use App\Models\Initiative;
+use App\Models\StoryPhoto;
 use App\Models\SystemSetting;
 use App\Models\TimelineMilestone;
 
@@ -57,6 +58,7 @@ class WebsiteCmsData
         return [
             'cms' => [
                 'heroSlides' => $heroSlides,
+                'storyPhotos' => StoryPhoto::forSite(),
                 'heroConfig' => [
                     'headline' => $settings['cms_hero_headline'] ?? null,
                     'highlight' => $settings['cms_hero_highlight'] ?? null,

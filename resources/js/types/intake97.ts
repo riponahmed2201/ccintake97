@@ -16,6 +16,7 @@ export interface College {
     logo_path?: string;
     logo_url?: string | null;
     cover_image_path?: string;
+    cover_image_url?: string | null;
     tagline?: string | null;
     intake_number?: number | null;
     cadet_count?: number | null;

@@ -122,6 +122,8 @@ Route::middleware(['auth', 'role_or_permission:super_admin|admin.access'])
         Route::post('/colleges/{id}/toggle', [Admin\CollegeController::class, 'toggleParticipation'])->name('colleges.toggle');
         Route::post('/colleges/{id}/logo', [Admin\CollegeController::class, 'uploadLogo'])->name('colleges.logo');
         Route::delete('/colleges/{id}/logo', [Admin\CollegeController::class, 'removeLogo'])->name('colleges.logo.remove');
+        Route::post('/colleges/{id}/cover', [Admin\CollegeController::class, 'uploadCover'])->name('colleges.cover');
+        Route::delete('/colleges/{id}/cover', [Admin\CollegeController::class, 'removeCover'])->name('colleges.cover.remove');
 
         // Leadership & Committees
         Route::get('/committees', [Admin\CommitteeController::class, 'index'])->name('committees.index');
@@ -204,6 +206,11 @@ Route::middleware(['auth', 'role_or_permission:super_admin|admin.access'])
         Route::post('/gallery', [Admin\GalleryController::class, 'store'])->name('gallery.store');
         Route::post('/gallery/{id}', [Admin\GalleryController::class, 'update'])->name('gallery.update');
         Route::delete('/gallery/{id}', [Admin\GalleryController::class, 'destroy'])->name('gallery.destroy');
+
+        Route::get('/story-photos', [Admin\StoryPhotoController::class, 'index'])->name('story-photos.index');
+        Route::post('/story-photos', [Admin\StoryPhotoController::class, 'store'])->name('story-photos.store');
+        Route::post('/story-photos/{id}', [Admin\StoryPhotoController::class, 'update'])->name('story-photos.update');
+        Route::delete('/story-photos/{id}', [Admin\StoryPhotoController::class, 'destroy'])->name('story-photos.destroy');
     });
 
 require __DIR__.'/settings.php';

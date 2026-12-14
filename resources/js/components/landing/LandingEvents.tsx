@@ -51,7 +51,7 @@ export function LandingEvents({ events }: { events: Event[] }) {
                                         <span className="rounded-full bg-[#5E0A0A]/15 px-2.5 py-0.5 font-semibold text-[#8B0505]">
                                             {ev.category?.name ?? 'Event'}
                                         </span>
-                                        <span className="flex items-center gap-1.5 tracking-normal text-brand-navy/60 normal-case">
+                                        <span className="flex items-center gap-1.5 tracking-normal text-brand-navy/70 normal-case">
                                             <Calendar className="h-3.5 w-3.5 text-[#8B0505]" />
                                             {formatEventDate(
                                                 ev.starts_on,

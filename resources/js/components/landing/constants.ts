@@ -18,7 +18,7 @@ export const CADET_COLLEGES_DATA = [
         established: 1958,
         location: 'Chittagong',
         region: 'Chittagong',
-        houses: 'Babur, Fazlul Huq, Rab, Qasim Houses',
+        houses: 'Shahidullah, Rabindra, Nazrul, Fazlul Haque Houses',
         tagline: 'The First & Pioneer College of Bangladesh',
     },
     {
@@ -27,7 +27,7 @@ export const CADET_COLLEGES_DATA = [
         established: 1963,
         location: 'Khulna / Jhenaidah',
         region: 'Khulna/Barishal',
-        houses: 'Badr, Khaybar, Hunain Houses',
+        houses: 'Hunayn, Badr, Khaybar Houses',
         tagline: 'Vanguard of the South-West Plains',
     },
     {
@@ -36,7 +36,7 @@ export const CADET_COLLEGES_DATA = [
         established: 1965,
         location: 'Tangail / Dhaka',
         region: 'Greater Dhaka',
-        houses: 'Fazlul Huq, Suhrawardy, Nazrul, Qudrat-i-Khuda Houses',
+        houses: 'Fazlul Haque, Suhrawardy, Nazrul Houses',
         tagline: 'Collegiate Bastion of the Central Valley',
     },
     {
@@ -45,7 +45,7 @@ export const CADET_COLLEGES_DATA = [
         established: 1966,
         location: 'Sarda, Rajshahi',
         region: 'Rajshahi/Rangpur',
-        houses: 'Qasim, Tariq, Khalid Houses',
+        houses: 'Khalid, Qasim, Tariq Houses',
         tagline: 'Padma Riverside Fortress of Discipline',
     },
     {
@@ -54,7 +54,7 @@ export const CADET_COLLEGES_DATA = [
         established: 1978,
         location: 'Sylhet',
         region: 'Sylhet',
-        houses: 'Surma, Kushiyara, Titumir Houses',
+        houses: 'Hazrat Shahjalal (R), Titumir, Surma Houses',
         tagline: 'Lush Hills and the Spirit of Surma',
     },
     {
@@ -63,7 +63,7 @@ export const CADET_COLLEGES_DATA = [
         established: 1979,
         location: 'Rangpur',
         region: 'Rajshahi/Rangpur',
-        houses: 'Bir Sreshtho Mustafa, Omar, Teesta Houses',
+        houses: 'Omar Faruque, Titumir, Birshrestho Jahangir Houses',
         tagline: 'Northern Sentinel of Honor & Rectitude',
     },
     {
@@ -72,7 +72,7 @@ export const CADET_COLLEGES_DATA = [
         established: 1981,
         location: 'Barishal',
         region: 'Khulna/Barishal',
-        houses: 'Sher-e-Bangla, Suhrawardy, Kirtankhola Houses',
+        houses: 'Sher-e-Bangla, Suhrawardy, Shariatullah Houses',
         tagline: 'Pride of the Southern Delta Waters',
     },
     {
@@ -81,7 +81,7 @@ export const CADET_COLLEGES_DATA = [
         established: 1981,
         location: 'Pabna',
         region: 'Rajshahi/Rangpur',
-        houses: 'Siraj-ud-Daula, Bhashani Houses',
+        houses: 'Titumir, Bhashani, Siraji Houses',
         tagline: 'Heart of the North-Central Cadre',
     },
     {
@@ -90,7 +90,7 @@ export const CADET_COLLEGES_DATA = [
         established: 1982,
         location: 'Mymensingh',
         region: 'Girls Colleges',
-        houses: 'Begum Rokeya, Pritilata Houses',
+        houses: 'Shanti, Sadachar, Satya Houses',
         tagline: 'Pioneering Women Cadre Vanguard',
     },
     {
@@ -99,21 +99,22 @@ export const CADET_COLLEGES_DATA = [
         established: 1983,
         location: 'Kotbari, Cumilla',
         region: 'Chittagong',
-        houses: 'Shanti, Mukti, Bijoy Houses',
+        houses: 'Meghna, Gomati, Titas Houses',
         tagline: 'Red Hills Fortress of Valour',
     },
 ];
 
 export const CAMPUS_PHOTOS: Record<string, string> = {
     FCC: assetUrl('/images/campus/fcc.jpg'),
-    JCC: assetUrl('/images/campus/jcc.jpg'),
-    MCC: assetUrl('/images/campus/mcc.jpg'),
-    RCC: assetUrl('/images/campus/rcc.jpg'),
+    JCC: assetUrl('/images/colleges/jcc-card.jpg'),
+    MCC: assetUrl('/images/colleges/mcc-card.jpg'),
+    RCC: assetUrl('/images/colleges/rcc-card.jpg'),
     SCC: assetUrl('/images/campus/scc.jpg'),
-    CCR: assetUrl('/images/campus/ccr.jpg'),
-    BCC: assetUrl('/images/campus/bcc.jpg'),
-    MGCC: assetUrl('/images/campus/mgcc.jpg'),
-    CCC: assetUrl('/images/campus/ccc.jpg'),
+    CCR: assetUrl('/images/colleges/ccr-card.jpg'),
+    BCC: assetUrl('/images/colleges/bcc-card.jpg'),
+    MGCC: assetUrl('/images/colleges/mgcc-card.jpg'),
+    CCC: assetUrl('/images/colleges/ccc-card.jpg'),
+    PCC: assetUrl('/images/colleges/pcc-card.jpg'),
 };
 
 // Hero slideshow — only photos sharp enough for a full-screen background.
@@ -127,25 +128,25 @@ export const HERO_SLIDES = [
         dim: 0.35,
     },
     {
-        src: assetUrl('/images/campus/hero-jcc.jpg'),
+        src: assetUrl('/images/colleges/jcc-hero.jpg'),
         college: 'JCC',
         caption: 'Jhenaidah Cadet College',
         position: 'center 50%',
-        dim: 0.45,
+        dim: 0.2,
     },
     {
-        src: assetUrl('/images/campus/hero-mcc.jpg'),
+        src: assetUrl('/images/colleges/mcc-hero.jpg'),
         college: 'MCC',
         caption: 'Mirzapur Cadet College',
-        position: 'center 40%',
+        position: 'center 50%',
         dim: 0.4,
     },
     {
-        src: assetUrl('/images/campus/hero-rcc-sunset.jpg'),
+        src: assetUrl('/images/colleges/rcc-hero.jpg'),
         college: 'RCC',
-        caption: 'Rajshahi Cadet College, at dusk',
-        position: 'center 60%',
-        dim: 0,
+        caption: 'Rajshahi Cadet College',
+        position: 'center 50%',
+        dim: 0.3,
     },
     {
         src: assetUrl('/images/campus/hero-scc.jpg'),
@@ -155,41 +156,46 @@ export const HERO_SLIDES = [
         dim: 0.5,
     },
     {
-        src: assetUrl('/images/campus/hero-ccr.jpg'),
+        src: assetUrl('/images/colleges/ccr-hero.jpg'),
         college: 'CCR',
         caption: 'Rangpur Cadet College',
         position: 'center 50%',
         dim: 0.35,
     },
     {
-        src: assetUrl('/images/campus/hero-bcc.jpg'),
+        src: assetUrl('/images/colleges/bcc-hero.jpg'),
         college: 'BCC',
         caption: 'Barishal Cadet College',
-        position: 'center 45%',
-        dim: 0.45,
+        position: 'center 50%',
+        dim: 0.35,
     },
     {
-        src: assetUrl('/images/campus/hero-pcc.jpg'),
+        src: assetUrl('/images/colleges/pcc-hero.jpg'),
         college: 'PCC',
         caption: 'Pabna Cadet College',
         position: 'center 50%',
-        dim: 0.55,
+        dim: 0.4,
     },
     {
-        src: assetUrl('/images/campus/hero-mgcc.jpg'),
+        src: assetUrl('/images/colleges/mgcc-hero.jpg'),
         college: 'MGCC',
         caption: "Mymensingh Girls' Cadet College",
         position: 'center 50%',
         dim: 0.35,
     },
     {
-        src: assetUrl('/images/campus/hero-ccc.jpg'),
+        src: assetUrl('/images/colleges/ccc-hero.jpg'),
         college: 'CCC',
         caption: 'Cumilla Cadet College',
-        position: 'center 55%',
-        dim: 0.4,
+        position: 'center 50%',
+        dim: 0.35,
     },
 ];
+/** Wide hero photo per college, used for the large panel on the colleges page. */
+export const COLLEGE_BANNERS: Record<string, string> = Object.fromEntries(
+    HERO_SLIDES.map((slide) => [slide.college, slide.src]),
+);
+
 export const HERO_INTERVAL = 6500;
 
 // Daily life across the colleges. The first photo is shown large on desktop.
