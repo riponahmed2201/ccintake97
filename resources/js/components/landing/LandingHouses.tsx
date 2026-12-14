@@ -54,17 +54,17 @@ function HouseCard({
                                 className="absolute inset-0 h-full w-full scale-[1.45] object-cover transition-transform duration-700 ease-out group-hover:scale-[1.55] motion-reduce:transition-none"
                             />
                         )}
-                        <span
-                            aria-hidden="true"
-                            className="absolute top-3 left-4 h-14 w-9 drop-shadow-[0_4px_6px_rgba(0,0,0,0.35)]"
-                            style={{
-                                backgroundColor: colour ?? '#FFFFFF',
-                                clipPath:
-                                    'polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%)',
-                            }}
-                        />
                     </>
                 )}
+                <span
+                    aria-hidden="true"
+                    className="absolute top-3 left-4 h-14 w-9 drop-shadow-[0_4px_6px_rgba(0,0,0,0.35)]"
+                    style={{
+                        backgroundColor: colour ?? '#FFFFFF',
+                        clipPath:
+                            'polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%)',
+                    }}
+                />
                 {colour && (
                     <span
                         aria-hidden="true"
