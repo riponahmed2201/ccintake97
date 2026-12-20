@@ -178,7 +178,7 @@ export default function GalleryIndex({ items, filters }: GalleryIndexProps) {
                 { title: 'Campus Gallery' },
             ]}
         >
-            <Head title="Campus Gallery - CCINTAKE 97 Admin" />
+            <Head title="Campus Gallery - ccIntake97 Admin" />
 
             <div className="w-full space-y-6">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">

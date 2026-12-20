@@ -56,7 +56,7 @@ const STEPS = [
         key: 'career',
         label: 'Job Description',
         title: 'Professional Information',
-        hint: 'Job description, organization, industry, and office contact.',
+        hint: 'Profession, organization and office contact.',
     },
     {
         key: 'more',
@@ -80,8 +80,6 @@ const STEP_FIELDS: Record<string, number> = {
     date_of_birth: 0,
     blood_group: 0,
     spouse_name: 0,
-    spouse_occupation: 0,
-    spouse_job_location: 0,
     children_names: 0,
     college_id: 1,
     college_cadet_no: 1,
@@ -197,7 +195,6 @@ function SectionCard({
 export default function AdminMemberEdit({
     member,
     colleges,
-    industries,
     houses,
     houseColors,
     houseColorMap,
@@ -232,8 +229,6 @@ export default function AdminMemberEdit({
             : '',
         blood_group: member.profile?.blood_group || '',
         spouse_name: member.profile?.spouse_name || '',
-        spouse_occupation: member.profile?.spouse_occupation || '',
-        spouse_job_location: member.profile?.spouse_job_location || '',
         children_names: storedChildren.length > 0 ? storedChildren : [''],
         present_address_line: member.profile?.present_address_line || '',
         present_area: member.profile?.present_area || '',
@@ -320,7 +315,7 @@ export default function AdminMemberEdit({
             ]}
         >
             <Head
-                title={`Edit ${member.user?.name || 'Member'} - CCINTAKE 97 Admin`}
+                title={`Edit ${member.user?.name || 'Member'} - ccIntake97 Admin`}
             />
 
             <div className="w-full space-y-6">
@@ -624,8 +619,9 @@ export default function AdminMemberEdit({
 
                             <div className="mt-5 grid grid-cols-1 gap-4 border-t border-[#F1F1F4] pt-5 sm:grid-cols-2 lg:grid-cols-4">
                                 <div>
-                                    <FieldLabel optional>Cadet Name</FieldLabel>
+                                    <FieldLabel required>Cadet Name</FieldLabel>
                                     <Input
+                                        required
                                         value={form.data.cadet_name}
                                         onChange={(e) =>
                                             form.setData(
@@ -757,44 +753,6 @@ export default function AdminMemberEdit({
                                     />
                                     <ErrorText
                                         message={form.errors.spouse_name}
-                                    />
-                                </div>
-                                <div>
-                                    <FieldLabel optional>
-                                        Spouse Occupation
-                                    </FieldLabel>
-                                    <Input
-                                        value={form.data.spouse_occupation}
-                                        onChange={(e) =>
-                                            form.setData(
-                                                'spouse_occupation',
-                                                e.target.value,
-                                            )
-                                        }
-                                        className={fieldClass}
-                                    />
-                                    <ErrorText
-                                        message={form.errors.spouse_occupation}
-                                    />
-                                </div>
-                                <div>
-                                    <FieldLabel optional>
-                                        Spouse Job Location
-                                    </FieldLabel>
-                                    <Input
-                                        value={form.data.spouse_job_location}
-                                        onChange={(e) =>
-                                            form.setData(
-                                                'spouse_job_location',
-                                                e.target.value,
-                                            )
-                                        }
-                                        className={fieldClass}
-                                    />
-                                    <ErrorText
-                                        message={
-                                            form.errors.spouse_job_location
-                                        }
                                     />
                                 </div>
                             </div>
@@ -1004,7 +962,7 @@ export default function AdminMemberEdit({
                                 </div>
                                 <div>
                                     <FieldLabel optional>
-                                        House Color
+                                        House Colour
                                     </FieldLabel>
                                     <Select
                                         value={form.data.house_color || NONE}
@@ -1018,7 +976,7 @@ export default function AdminMemberEdit({
                                         <SelectTrigger
                                             className={selectTriggerClass}
                                         >
-                                            <SelectValue placeholder="Select color" />
+                                            <SelectValue placeholder="Select colour" />
                                         </SelectTrigger>
                                         <SelectContent
                                             className={selectMenuClass}
@@ -1337,46 +1295,7 @@ export default function AdminMemberEdit({
                                     </Select>
                                     <ErrorText message={form.errors.job_type} />
                                 </div>
-                                <div>
-                                    <FieldLabel optional>Industry</FieldLabel>
-                                    <Select
-                                        value={form.data.industry_id || NONE}
-                                        onValueChange={(v) =>
-                                            form.setData(
-                                                'industry_id',
-                                                v === NONE ? '' : v,
-                                            )
-                                        }
-                                    >
-                                        <SelectTrigger
-                                            className={selectTriggerClass}
-                                        >
-                                            <SelectValue placeholder="Select industry" />
-                                        </SelectTrigger>
-                                        <SelectContent
-                                            className={selectMenuClass}
-                                        >
-                                            <SelectItem
-                                                value={NONE}
-                                                className={selectItemClass}
-                                            >
-                                                None
-                                            </SelectItem>
-                                            {industries.map((ind) => (
-                                                <SelectItem
-                                                    key={ind.id}
-                                                    value={String(ind.id)}
-                                                    className={selectItemClass}
-                                                >
-                                                    {ind.name}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                    <ErrorText
-                                        message={form.errors.industry_id}
-                                    />
-                                </div>
+
                                 <div>
                                     <FieldLabel optional>
                                         Designation

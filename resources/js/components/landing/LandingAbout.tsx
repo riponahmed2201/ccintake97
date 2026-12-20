@@ -161,9 +161,8 @@ export function LandingAbout({
                                     </p>
                                     <p className="mt-4 text-lg leading-[1.75] text-[#4A4F5C]">
                                         It is their association — a verified
-                                        directory, a way to find batchmates, and
-                                        a home for welfare and a reunion in the
-                                        works.
+                                        directory to find batchmates, and a home
+                                        for welfare and a reunion in the works.
                                     </p>
                                 </>
                             )}

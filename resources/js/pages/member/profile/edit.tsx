@@ -156,7 +156,7 @@ const STEPS = [
         key: 'college',
         label: 'College',
         title: 'College information',
-        hint: 'Pick the college. Do not type a passing-out year beside it.',
+        hint: 'Choose your college from the list.',
     },
     {
         key: 'address',
@@ -168,7 +168,7 @@ const STEPS = [
         key: 'career',
         label: 'Job Description',
         title: 'Professional information',
-        hint: 'Profession category is a fixed list. Office address sits with the occupation.',
+        hint: 'Tell us about your current work.',
     },
     {
         key: 'more',
@@ -185,8 +185,6 @@ const STEP_FIELDS: Record<string, number> = {
     phone: 0,
     blood_group: 0,
     spouse_name: 0,
-    spouse_occupation: 0,
-    spouse_job_location: 0,
     children_names: 0,
     college_id: 1,
     college_cadet_no: 1,
@@ -302,8 +300,6 @@ export default function ProfileEdit({
         phone: member.user?.phone || '',
         blood_group: member.profile?.blood_group || '',
         spouse_name: member.profile?.spouse_name || '',
-        spouse_occupation: member.profile?.spouse_occupation || '',
-        spouse_job_location: member.profile?.spouse_job_location || '',
         children_names: storedChildren.length > 0 ? storedChildren : [''],
         address: member.profile?.address || '',
         present_address_line: member.profile?.present_address_line || '',
@@ -366,7 +362,11 @@ export default function ProfileEdit({
     });
 
     const firstIncomplete = () => {
-        if (!form.data.name.trim() || !form.data.phone.trim()) {
+        if (
+            !form.data.name.trim() ||
+            !form.data.cadet_name.trim() ||
+            !form.data.phone.trim()
+        ) {
             return 0;
         }
         if (
@@ -472,7 +472,7 @@ export default function ProfileEdit({
             title="My Alumni Profile"
             breadcrumbs={[{ title: 'My Profile' }]}
         >
-            <Head title="My Profile - CCINTAKE 97 Alumni" />
+            <Head title="My Profile - ccIntake97 Alumni" />
 
             {!editing ? (
                 <div className="w-full space-y-6">
@@ -642,18 +642,6 @@ export default function ProfileEdit({
                                         value={member.profile?.spouse_name}
                                     />
                                     <InfoRow
-                                        label="Spouse occupation"
-                                        value={
-                                            member.profile?.spouse_occupation
-                                        }
-                                    />
-                                    <InfoRow
-                                        label="Spouse job location"
-                                        value={
-                                            member.profile?.spouse_job_location
-                                        }
-                                    />
-                                    <InfoRow
                                         label="Children names"
                                         value={
                                             storedChildren.length > 0
@@ -692,7 +680,7 @@ export default function ProfileEdit({
                                         value={member.house_name}
                                     />
                                     <InfoRow
-                                        label="House color"
+                                        label="House colour"
                                         value={
                                             member.house_color ? (
                                                 <span className="inline-flex items-center gap-2">
@@ -1003,8 +991,8 @@ export default function ProfileEdit({
                                 Edit Alumni Profile
                             </h1>
                             <p className="mt-1 max-w-xl text-[13px] text-[#78829D]">
-                                Move across the steps below. College is a fixed
-                                list, and intake number is the year you entered.
+                                Move across the steps below. Choose your college
+                                from the list.
                             </p>
                         </div>
                         <div className="flex flex-wrap items-center gap-2.5">
@@ -1210,8 +1198,9 @@ export default function ProfileEdit({
                                             />
                                         </div>
                                         <div>
-                                            <Label optional>Cadet name</Label>
+                                            <Label required>Cadet name</Label>
                                             <Input
+                                                required
                                                 value={form.data.cadet_name}
                                                 onChange={(event) =>
                                                     form.setData(
@@ -1292,43 +1281,6 @@ export default function ProfileEdit({
                                                 }
                                                 className={fieldClass}
                                                 placeholder="Enter spouse name"
-                                            />
-                                        </div>
-                                        <div>
-                                            <Label optional>
-                                                Spouse occupation
-                                            </Label>
-                                            <Input
-                                                value={
-                                                    form.data.spouse_occupation
-                                                }
-                                                onChange={(event) =>
-                                                    form.setData(
-                                                        'spouse_occupation',
-                                                        event.target.value,
-                                                    )
-                                                }
-                                                className={fieldClass}
-                                                placeholder="Enter spouse occupation"
-                                            />
-                                        </div>
-                                        <div>
-                                            <Label optional>
-                                                Spouse job location
-                                            </Label>
-                                            <Input
-                                                value={
-                                                    form.data
-                                                        .spouse_job_location
-                                                }
-                                                onChange={(event) =>
-                                                    form.setData(
-                                                        'spouse_job_location',
-                                                        event.target.value,
-                                                    )
-                                                }
-                                                className={fieldClass}
-                                                placeholder="Enter spouse job location"
                                             />
                                         </div>
                                         <div className="sm:col-span-2">
@@ -1543,10 +1495,10 @@ export default function ProfileEdit({
                                             />
                                         </div>
                                         <div>
-                                            <Label optional>House color</Label>
+                                            <Label optional>House colour</Label>
                                             <FieldSelect
                                                 value={form.data.house_color}
-                                                placeholder="Select color"
+                                                placeholder="Select colour"
                                                 clearable
                                                 onChange={(color) =>
                                                     form.setData(

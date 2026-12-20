@@ -7,27 +7,6 @@ use Closure;
 
 class CadetProfileOptions
 {
-    public const JOB_TYPES = [
-        'Government Service',
-        'Private Service',
-        'Business',
-        'Self-Employed',
-        'Banking & Finance',
-        'Education & Research',
-        'Medical & Healthcare',
-        'Engineering & Technology',
-        'Legal Profession',
-        'Armed Forces',
-        'Police & Law Enforcement',
-        'NGO & Development Sector',
-        'Journalism & Media',
-        'Consultancy',
-        'Freelancer',
-        'Entrepreneur',
-        'Homemaker',
-        'Others',
-    ];
-
     public const BLOOD_GROUPS = [
         'A+',
         'A-',

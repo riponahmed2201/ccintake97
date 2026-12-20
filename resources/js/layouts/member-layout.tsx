@@ -181,7 +181,7 @@ export default function MemberLayout({
                         {!collapsed && (
                             <div className="min-w-0">
                                 <div className="truncate text-[16px] leading-tight font-bold tracking-tight text-white">
-                                    ccIntake
+                                    Intake
                                     <span className="text-[#4C9AFF]">97</span>
                                 </div>
                                 <div className="text-[10px] font-medium tracking-[0.08em] text-[#8F93A8] uppercase">

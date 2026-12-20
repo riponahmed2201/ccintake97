@@ -8,6 +8,7 @@ use App\Models\Member;
 use App\Models\MemberPrivacySetting;
 use App\Models\MemberProfile;
 use App\Models\MembershipApplication;
+use App\Models\ProfessionCategory;
 use App\Models\User;
 use App\Services\SequenceService;
 use App\Support\CadetProfileOptions;
@@ -39,7 +40,7 @@ class ProfileController extends Controller
             'houseColorMap' => CadetProfileOptions::houseColorMap(),
             'houseColors' => CadetProfileOptions::HOUSE_COLORS,
             'bloodGroups' => CadetProfileOptions::BLOOD_GROUPS,
-            'jobTypes' => CadetProfileOptions::JOB_TYPES,
+            'jobTypes' => ProfessionCategory::options($member->profile?->job_type),
             'photoUrl' => $user->avatar_path ? PublicUrl::asset('storage/'.ltrim($user->avatar_path, '/')) : null,
             'cadetEditable' => ! $member->college_id && ! $member->applications()->where('status', 'submitted')->exists(),
         ]);
@@ -54,7 +55,7 @@ class ProfileController extends Controller
         }
 
         foreach ([
-            'cadet_name', 'cccl_life_member_no', 'phone', 'blood_group', 'spouse_name', 'spouse_occupation', 'spouse_job_location',
+            'cadet_name', 'cccl_life_member_no', 'phone', 'blood_group', 'spouse_name',
             'address', 'city', 'country_code', 'present_address_line', 'present_area', 'present_postal_code',
             'permanent_address_line', 'permanent_area', 'permanent_city', 'permanent_postal_code', 'permanent_country_code',
             'house_name', 'house_color', 'job_type', 'organization', 'designation',
@@ -67,13 +68,11 @@ class ProfileController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'cadet_name' => 'nullable|string|max:255',
+            'cadet_name' => 'required|string|max:255',
             'cccl_life_member_no' => 'nullable|string|max:100',
             'phone' => 'required|string|max:30',
             'blood_group' => ['nullable', Rule::in(CadetProfileOptions::BLOOD_GROUPS)],
             'spouse_name' => 'nullable|string|max:255',
-            'spouse_occupation' => 'nullable|string|max:255',
-            'spouse_job_location' => 'nullable|string|max:255',
             'children_names' => 'nullable|array|max:10',
             'children_names.*' => 'nullable|string|max:255',
             'address' => 'nullable|string|max:500',
@@ -93,7 +92,7 @@ class ProfileController extends Controller
             'intake_year' => 'required|integer|in:1997',
             'house_name' => ['nullable', 'string', 'max:100', CadetProfileOptions::houseRule($request->integer('college_id') ?: null, $member->house_name)],
             'house_color' => ['nullable', Rule::in(CadetProfileOptions::HOUSE_COLORS)],
-            'job_type' => ['nullable', Rule::in(CadetProfileOptions::JOB_TYPES)],
+            'job_type' => ['nullable', Rule::in(ProfessionCategory::options($member->profile?->job_type))],
             'organization' => 'nullable|string|max:150',
             'designation' => 'nullable|string|max:150',
             'office_address' => 'nullable|string|max:500',
@@ -149,8 +148,6 @@ class ProfileController extends Controller
                 'cccl_life_member_no' => $validated['cccl_life_member_no'] ?? null,
                 'blood_group' => $validated['blood_group'],
                 'spouse_name' => $validated['spouse_name'],
-                'spouse_occupation' => $validated['spouse_occupation'],
-                'spouse_job_location' => $validated['spouse_job_location'],
                 'children_names' => $children === [] ? null : $children,
                 'address' => $formattedPresent,
                 'city' => $validated['city'] ?? null,

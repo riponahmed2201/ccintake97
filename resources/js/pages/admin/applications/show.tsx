@@ -67,7 +67,7 @@ export default function ApplicationShow({ application }: ApplicationShowProps) {
             ]}
         >
             <Head
-                title={`Application ${application.application_no} - CCINTAKE 97 Admin`}
+                title={`Application ${application.application_no} - ccIntake97 Admin`}
             />
 
             <div className="w-full space-y-6">

@@ -1,14 +1,4 @@
-import {
-    Shield,
-    Stethoscope,
-    Cpu,
-    Globe2,
-    Coins,
-    Scale,
-    HeartHandshake,
-    GraduationCap,
-    Percent,
-} from 'lucide-react';
+import { Globe2, HeartHandshake, GraduationCap, Percent } from 'lucide-react';
 import { assetUrl } from '@/lib/utils';
 
 export const CADET_COLLEGES_DATA = [
@@ -16,8 +6,8 @@ export const CADET_COLLEGES_DATA = [
         short_name: 'FCC',
         name: 'Faujdarhat Cadet College',
         established: 1958,
-        location: 'Chittagong',
-        region: 'Chittagong',
+        location: 'Chattogram',
+        region: 'Chattogram',
         houses: 'Shahidullah, Rabindra, Nazrul, Fazlul Haque Houses',
         tagline: 'The First & Pioneer College of Bangladesh',
     },
@@ -64,7 +54,7 @@ export const CADET_COLLEGES_DATA = [
         location: 'Rangpur',
         region: 'Rajshahi/Rangpur',
         houses: 'Omar Faruque, Titumir, Birshrestho Jahangir Houses',
-        tagline: 'Northern Sentinel of Honor & Rectitude',
+        tagline: 'Northern Sentinel of Honour & Rectitude',
     },
     {
         short_name: 'BCC',
@@ -98,7 +88,7 @@ export const CADET_COLLEGES_DATA = [
         name: 'Cumilla Cadet College',
         established: 1983,
         location: 'Kotbari, Cumilla',
-        region: 'Chittagong',
+        region: 'Chattogram',
         houses: 'Meghna, Gomati, Titas Houses',
         tagline: 'Red Hills Fortress of Valour',
     },
@@ -317,63 +307,6 @@ export const PHOTO_CREDITS = [
     },
 ];
 
-export const SECTORS = [
-    {
-        title: 'Armed Forces & Defense',
-        count: '',
-        unit: '',
-        icon: Shield,
-        description:
-            'Batchmates serving in the Army, Navy and Air Force and in the nation’s defence.',
-        highlight: 'Army · Navy · Air Force',
-    },
-    {
-        title: 'Medicine & Healthcare',
-        count: '',
-        unit: '',
-        icon: Stethoscope,
-        description:
-            'Doctors, surgeons, specialists and public-health professionals, at home and abroad.',
-        highlight: 'Hospitals · Research · Public health',
-    },
-    {
-        title: 'Technology & Engineering',
-        count: '',
-        unit: '',
-        icon: Cpu,
-        description:
-            'Engineers, technologists and founders building software, infrastructure and businesses.',
-        highlight: 'Engineering · Software · Startups',
-    },
-    {
-        title: 'Public Service & Diplomacy',
-        count: '',
-        unit: '',
-        icon: Globe2,
-        description:
-            'Civil servants and diplomats serving Bangladesh at home and overseas.',
-        highlight: 'Civil service · Foreign affairs',
-    },
-    {
-        title: 'Banking & Finance',
-        count: '',
-        unit: '',
-        icon: Coins,
-        description:
-            'Bankers, financial professionals and entrepreneurs across banking, capital and trade.',
-        highlight: 'Banking · Finance · Business',
-    },
-    {
-        title: 'Law & Justice',
-        count: '',
-        unit: '',
-        icon: Scale,
-        description:
-            'Advocates, jurists and legal professionals in the courts and in corporate practice.',
-        highlight: 'Courts · Corporate law',
-    },
-];
-
 export const TIMELINE_MILESTONES = [
     {
         year: '1997',
@@ -387,14 +320,14 @@ export const TIMELINE_MILESTONES = [
         title: 'Passing out',
         tagline: 'About six years on',
         description:
-            'Most of the intake complete HSC and leave the colleges around 2003, after the years from Class 7 to Class 12.',
+            'Most of the intake completed HSC and left college around 2003, after six years from Class 7 to Class 12.',
     },
     {
         year: 'Now',
         title: 'The association',
         tagline: 'Directory & verification',
         description:
-            'ccIntake97 keeps a verified roll so batchmates can find one another, and a place for welfare alongside the reunion.',
+            'ccIntake97 keeps a verified roll so batchmates can find one another, and supports welfare alongside the reunion.',
     },
     {
         year: '2027',
@@ -477,7 +410,7 @@ export const FALLBACK_BUSINESSES = [
     {
         tag: 'Infrastructure',
         lead: 'Tanvir Engineering Ltd.',
-        sector: 'Civil & Defense Contracting',
+        sector: 'Civil & Defence Contracting',
         city: 'Dhaka',
     },
     {
@@ -496,7 +429,7 @@ export const FALLBACK_BUSINESSES = [
         tag: 'Logistics',
         lead: 'TransOcean Logistics Ltd.',
         sector: 'Maritime Freight & Air Cargo',
-        city: 'Chittagong · Singapore',
+        city: 'Chattogram · Singapore',
     },
 ];
 

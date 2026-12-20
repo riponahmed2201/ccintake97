@@ -126,7 +126,7 @@ export default function CollegesIndex({
             title="Cadet College Network Management"
             breadcrumbs={[{ title: 'Cadet Colleges' }]}
         >
-            <Head title="Cadet College Network - CCINTAKE 97 Admin" />
+            <Head title="Cadet College Network - ccIntake97 Admin" />
 
             <div className="space-y-6">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

@@ -113,7 +113,7 @@ export default function StoryPhotosIndex({ photos }: { photos: StoryPhoto[] }) {
                 { title: 'Our Story Photos' },
             ]}
         >
-            <Head title="Our Story Photos - CCINTAKE 97 Admin" />
+            <Head title="Our Story Photos - ccIntake97 Admin" />
 
             <div className="w-full space-y-6">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">

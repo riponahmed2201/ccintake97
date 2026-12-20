@@ -56,11 +56,12 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        // 4. Industry-wise Distribution
-        $industryDistribution = DB::table('member_profiles')
-            ->join('industries', 'industries.id', '=', 'member_profiles.industry_id')
-            ->select('industries.name', DB::raw('count(*) as count'))
-            ->groupBy('industries.id', 'industries.name')
+        // 4. Profession-wise Distribution
+        $professionDistribution = DB::table('member_profiles')
+            ->whereNotNull('job_type')
+            ->where('job_type', '!=', '')
+            ->select('job_type as name', DB::raw('count(*) as count'))
+            ->groupBy('job_type')
             ->orderByDesc('count')
             ->limit(5)
             ->get();
@@ -103,7 +104,7 @@ class DashboardController extends Controller
             'stats' => $stats,
             'collegeDistribution' => $collegeDistribution,
             'countryDistribution' => $countryDistribution,
-            'industryDistribution' => $industryDistribution,
+            'professionDistribution' => $professionDistribution,
             'recentApplications' => $recentApplications,
             'recentEvents' => $recentEvents,
             'recentActivities' => $recentActivities,

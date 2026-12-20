@@ -25,8 +25,8 @@ class NewsDispatchSeeder extends Seeder
                 'slug' => 'ccintake97-thirty-year-directory-verification-drive',
                 'category_slug' => 'official-announcements',
                 'title' => 'Global Batch Directory Verification Drive Reaches All Ten Colleges',
-                'excerpt' => 'College representatives across FCC, RCC, MCC, JCC, CCC, SCC, BCC, PCC, MGCC, and FGCC are confirming alumni rolls for the 2027 archive.',
-                'body' => '<p>The Central Coordination Committee has launched a synchronized verification drive across all ten constituent cadet colleges of the 1997 intake. Alumni are encouraged to update their current chapter, profession, and emergency coordinates inside the member portal.</p>',
+                'excerpt' => 'College representatives across FCC, MCC, RCC, JCC, SCC, CCR, BCC, PCC, MGCC, and CCC are confirming alumni rolls for the 2027 archive.',
+                'body' => '<p>The Central Coordination Committee has launched a synchronized verification drive across all ten constituent cadet colleges of the 1997 intake. Alumni are encouraged to update their current chapter, profession, and emergency contact details inside the member portal.</p>',
                 'days_ago' => 2,
             ],
             [
@@ -74,7 +74,7 @@ class NewsDispatchSeeder extends Seeder
                 'category_slug' => 'alumni-achievements',
                 'title' => 'Batchmates Recognized for National Aviation & Maritime Milestones',
                 'excerpt' => 'Several 1997 alumni received commendations for excellence in civil aviation safety, naval engineering, and port logistics.',
-                'body' => '<p>CCINTAKE 97 congratulates our batchmates whose leadership in critical national infrastructure and international operations continues to uphold the highest traditions of our alma maters.</p>',
+                'body' => '<p>ccIntake97 congratulates our batchmates whose leadership in critical national infrastructure and international operations continues to uphold the highest traditions of our alma maters.</p>',
                 'days_ago' => 29,
             ],
             [

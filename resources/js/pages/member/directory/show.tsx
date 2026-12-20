@@ -48,7 +48,7 @@ export default function DirectoryShow({
                 { title: member.user?.name || 'Profile' },
             ]}
         >
-            <Head title={`${member.user?.name} - CCINTAKE 97 Alumni Profile`} />
+            <Head title={`${member.user?.name} - ccIntake97 Alumni Profile`} />
 
             <div className="mx-auto max-w-4xl space-y-6">
                 <Link
@@ -214,9 +214,11 @@ export default function DirectoryShow({
                                 </span>
                             </div>
                             <div className="flex items-center justify-between py-3">
-                                <span className="text-[#78829D]">Industry</span>
+                                <span className="text-[#78829D]">
+                                    Profession
+                                </span>
                                 <span className="font-semibold text-[#071437]">
-                                    {member.profile?.industry?.name || '—'}
+                                    {member.profile?.job_type || '—'}
                                 </span>
                             </div>
                             <div className="flex items-center justify-between py-3">

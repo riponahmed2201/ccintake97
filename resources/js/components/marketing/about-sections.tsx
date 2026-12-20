@@ -50,12 +50,12 @@ const WHAT_WE_DO: Card[] = [
 const VALUES: Card[] = [
     {
         icon: Medal,
-        title: 'Discipline & honor',
+        title: 'Discipline & honour',
         text: 'Forged on the drill square. Reveille, prep and house life are habits we still share.',
     },
     {
         icon: Scale,
-        title: 'Equal parity',
+        title: 'Equal standing',
         text: 'Ten colleges, one voice. Every college holds an equal seat in the Central Secretariat.',
     },
     {

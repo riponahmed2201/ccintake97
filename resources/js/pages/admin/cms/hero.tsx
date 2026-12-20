@@ -253,7 +253,7 @@ export default function CmsHero({ slides, heroConfig, banners }: CmsHeroProps) {
                 { title: 'Hero & Banners' },
             ]}
         >
-            <Head title="Hero & Page Banners - CCINTAKE 97 Admin" />
+            <Head title="Hero & Page Banners - ccIntake97 Admin" />
 
             <div className="w-full space-y-6">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">

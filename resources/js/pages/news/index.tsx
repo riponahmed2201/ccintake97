@@ -84,7 +84,7 @@ export default function NewsIndex({ articles = [] }: { articles?: Article[] }) {
 
     return (
         <SignupDialogProvider>
-            <Head title="News & Dispatches — CCINTAKE 97" />
+            <Head title="News & Dispatches — ccIntake97" />
             <div className="min-h-screen bg-[#FAF5F6] font-sans text-[#091324] antialiased selection:bg-[#5E0A0A] selection:text-white">
                 <PublicSiteHeader active="News" />
 

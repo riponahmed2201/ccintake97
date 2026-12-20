@@ -268,7 +268,7 @@ export default function Marketing({
                                 imageStrength={55}
                                 title={
                                     <span className="lg:whitespace-nowrap">
-                                        Ten Cadet colleges.{' '}
+                                        Ten cadet colleges.{' '}
                                         <em className="font-normal text-[#FFC27D] italic">
                                             Equal voice.
                                         </em>
@@ -380,7 +380,7 @@ export default function Marketing({
                             />
                             <div className="mt-16" />
                             <MarketingCtaBand
-                                title="Support the Intake ’97 Welfare Trust"
+                                title="Support the ccIntake97 Welfare Trust"
                                 description="Contact the Secretariat to contribute to the endowment, nominate a batchmate in urgent need, or extend an alumni enterprise privilege."
                                 links={[
                                     {

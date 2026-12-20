@@ -36,7 +36,7 @@ interface DashboardProps {
     };
     collegeDistribution: { name: string; count: number }[];
     countryDistribution: { country_code: string; count: number }[];
-    industryDistribution: { name: string; count: number }[];
+    professionDistribution: { name: string; count: number }[];
     recentApplications: MembershipApplication[];
     recentEvents: Event[];
     recentActivities: any[];
@@ -46,7 +46,7 @@ export default function AdminDashboard({
     stats,
     collegeDistribution,
     countryDistribution,
-    industryDistribution,
+    professionDistribution,
     recentApplications,
     recentEvents,
     recentActivities,
@@ -147,7 +147,7 @@ export default function AdminDashboard({
                         </h1>
                         <p className="mt-1 text-[13px] text-[#78829D]">
                             Real-time organizational statistics and platform
-                            operations for CCINTAKE 97 Cadet College Network.
+                            operations for ccIntake97 Cadet College Network.
                         </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
@@ -291,19 +291,16 @@ export default function AdminDashboard({
                                 <div className="flex items-center justify-between border-b border-[#F1F1F4] pb-3.5">
                                     <h3 className="flex items-center gap-2 text-[14px] font-semibold text-[#071437]">
                                         <Building2 className="size-4 text-[#17C653]" />
-                                        Top Industries
+                                        Top Professions
                                     </h3>
-                                    <span className="text-[11px] font-medium text-[#99A1B7]">
-                                        Professions
-                                    </span>
                                 </div>
                                 <div className="mt-3.5 space-y-2.5">
-                                    {industryDistribution.length === 0 ? (
+                                    {professionDistribution.length === 0 ? (
                                         <p className="py-4 text-center text-[12.5px] text-[#99A1B7]">
-                                            No industry data yet.
+                                            No profession data yet.
                                         </p>
                                     ) : (
-                                        industryDistribution.map(
+                                        professionDistribution.map(
                                             (item, idx) => (
                                                 <div
                                                     key={idx}

@@ -10,6 +10,7 @@ use App\Models\Member;
 use App\Models\MemberPrivacySetting;
 use App\Models\MemberProfile;
 use App\Models\MembershipVerification;
+use App\Models\ProfessionCategory;
 use App\Models\User;
 use App\Services\MemberCodeService;
 use App\Support\CadetProfileOptions;
@@ -170,7 +171,7 @@ class MemberController extends Controller
             'houseColorMap' => CadetProfileOptions::houseColorMap(),
             'houseColors' => CadetProfileOptions::HOUSE_COLORS,
             'bloodGroups' => CadetProfileOptions::BLOOD_GROUPS,
-            'jobTypes' => CadetProfileOptions::JOB_TYPES,
+            'jobTypes' => ProfessionCategory::options($member->profile?->job_type),
         ]);
     }
 
@@ -182,7 +183,7 @@ class MemberController extends Controller
         foreach ([
             'phone', 'password', 'member_code', 'college_id', 'college_cadet_no', 'house_name', 'house_color',
             'cadet_name', 'cccl_life_member_no', 'gender', 'date_of_birth', 'blood_group',
-            'spouse_name', 'spouse_occupation', 'spouse_job_location',
+            'spouse_name',
             'present_address_line', 'present_area', 'city', 'present_postal_code', 'country_code',
             'permanent_address_line', 'permanent_area', 'permanent_city', 'permanent_postal_code', 'permanent_country_code',
             'job_type', 'designation', 'organization', 'industry_id', 'office_address', 'office_phone',
@@ -207,14 +208,12 @@ class MemberController extends Controller
             'intake_year' => 'nullable|integer|in:1997',
             'house_name' => ['nullable', 'string', 'max:100', CadetProfileOptions::houseRule($request->integer('college_id') ?: null, $member->house_name)],
             'house_color' => ['nullable', Rule::in(CadetProfileOptions::HOUSE_COLORS)],
-            'cadet_name' => 'nullable|string|max:255',
+            'cadet_name' => 'required|string|max:255',
             'cccl_life_member_no' => 'nullable|string|max:100',
             'gender' => 'nullable|in:male,female,other',
             'date_of_birth' => 'nullable|date',
             'blood_group' => ['nullable', Rule::in(CadetProfileOptions::BLOOD_GROUPS)],
             'spouse_name' => 'nullable|string|max:255',
-            'spouse_occupation' => 'nullable|string|max:255',
-            'spouse_job_location' => 'nullable|string|max:255',
             'children_names' => 'nullable|array|max:10',
             'children_names.*' => 'nullable|string|max:255',
             'present_address_line' => 'nullable|string|max:255',
@@ -228,7 +227,7 @@ class MemberController extends Controller
             'permanent_city' => 'nullable|string|max:150',
             'permanent_postal_code' => 'nullable|string|max:30',
             'permanent_country_code' => 'nullable|string|max:5',
-            'job_type' => ['nullable', Rule::in(CadetProfileOptions::JOB_TYPES)],
+            'job_type' => ['nullable', Rule::in(ProfessionCategory::options($member->profile?->job_type))],
             'designation' => 'nullable|string|max:150',
             'organization' => 'nullable|string|max:150',
             'industry_id' => 'nullable|exists:industries,id',
@@ -302,8 +301,6 @@ class MemberController extends Controller
                     'date_of_birth' => $validated['date_of_birth'] ?? null,
                     'blood_group' => $validated['blood_group'] ?? null,
                     'spouse_name' => $validated['spouse_name'] ?? null,
-                    'spouse_occupation' => $validated['spouse_occupation'] ?? null,
-                    'spouse_job_location' => $validated['spouse_job_location'] ?? null,
                     'children_names' => $children === [] ? null : $children,
                     'address' => $presentParts !== [] ? implode(', ', $presentParts) : $member->profile?->address,
                     'present_address_line' => $validated['present_address_line'] ?? null,
@@ -493,7 +490,7 @@ class MemberController extends Controller
                 throw new \RuntimeException('Unable to open the output stream.');
             }
 
-            fputcsv($handle, ['Member ID', 'Name', 'Email', 'Cadet College', 'Cadet Number', 'Membership Status', 'Verification Status', 'Designation', 'Organization']);
+            fputcsv($handle, ['Member ID', 'Name', 'Email', 'Cadet College', 'Cadet Number', 'Membership Status', 'Verification Status', 'Profession', 'Designation', 'Organization']);
 
             foreach ($members as $m) {
                 fputcsv($handle, [
@@ -504,6 +501,7 @@ class MemberController extends Controller
                     $m->college_cadet_no ?? '',
                     $m->membership_status,
                     $m->verification_status,
+                    $m->profile->job_type ?? '',
                     $m->profile->designation ?? '',
                     $m->profile->organization ?? '',
                 ]);

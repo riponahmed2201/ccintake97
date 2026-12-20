@@ -17,7 +17,7 @@ export default function Appearance() {
 
     const content = (
         <>
-            <Head title="Appearance Settings - CCINTAKE 97" />
+            <Head title="Appearance Settings - ccIntake97" />
 
             <div className="w-full space-y-6">
                 <div>

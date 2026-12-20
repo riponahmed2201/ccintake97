@@ -32,7 +32,7 @@ export default function Profile({
 
     const content = (
         <>
-            <Head title="Account Profile - CCINTAKE 97" />
+            <Head title="Account Profile - ccIntake97" />
 
             <div className="w-full space-y-6">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">

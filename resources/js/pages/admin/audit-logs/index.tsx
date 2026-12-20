@@ -81,7 +81,7 @@ export default function AuditLogsIndex({
             title="System Audit Logs & Security Activity"
             breadcrumbs={[{ title: 'Audit Logs' }]}
         >
-            <Head title="Audit Logs - CCINTAKE 97 Admin" />
+            <Head title="Audit Logs - ccIntake97 Admin" />
 
             <div className="space-y-6">
                 <div>

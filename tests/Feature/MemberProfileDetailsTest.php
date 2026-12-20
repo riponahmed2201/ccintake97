@@ -43,8 +43,6 @@ class MemberProfileDetailsTest extends TestCase
             'phone' => '+8801711000197',
             'blood_group' => 'B+',
             'spouse_name' => 'Nabila Karim',
-            'spouse_occupation' => 'Teacher',
-            'spouse_job_location' => 'Rangpur',
             'children_names' => ['Ayaan', '', 'Zara'],
             'address' => 'House 4, Rangpur',
             'college_id' => $ccr->id,
@@ -52,7 +50,7 @@ class MemberProfileDetailsTest extends TestCase
             'intake_year' => 1997,
             'house_name' => 'Titumir',
             'house_color' => 'Yellow',
-            'job_type' => 'Engineering & Technology',
+            'job_type' => 'Technology & Engineering',
             'organization' => 'Northern Grid',
             'designation' => 'Executive Engineer',
             'office_address' => 'Station Road, Rangpur',
@@ -76,10 +74,8 @@ class MemberProfileDetailsTest extends TestCase
         $this->assertSame('Karim', $profile->cadet_name);
         $this->assertSame('B+', $profile->blood_group);
         $this->assertSame('Nabila Karim', $profile->spouse_name);
-        $this->assertSame('Teacher', $profile->spouse_occupation);
-        $this->assertSame('Rangpur', $profile->spouse_job_location);
         $this->assertSame(['Ayaan', 'Zara'], $profile->children_names);
-        $this->assertSame('Engineering & Technology', $profile->job_type);
+        $this->assertSame('Technology & Engineering', $profile->job_type);
         $this->assertSame('Station Road, Rangpur', $profile->office_address);
         $this->assertSame('Prefers evening calls.', $profile->remarks);
 

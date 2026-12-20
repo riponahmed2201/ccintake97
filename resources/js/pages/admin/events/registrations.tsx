@@ -89,7 +89,7 @@ export default function EventRegistrations({
                 { title: 'Attendees & Check-in' },
             ]}
         >
-            <Head title={`Attendees: ${event.title} - CCINTAKE 97 Admin`} />
+            <Head title={`Attendees: ${event.title} - ccIntake97 Admin`} />
 
             <div className="space-y-6">
                 <Link

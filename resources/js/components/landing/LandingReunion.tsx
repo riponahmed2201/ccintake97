@@ -127,7 +127,7 @@ export function LandingReunion({ config }: { config?: ReunionConfig } = {}) {
                                     {
                                         icon: Calendar,
                                         k: 'When',
-                                        v: 'Winter 2027 · Three days · CCINTAKE 97',
+                                        v: 'Winter 2027 · Three days · ccIntake97',
                                     },
                                     {
                                         icon: QrCode,

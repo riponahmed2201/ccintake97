@@ -129,7 +129,7 @@ export default function BusinessesIndex({
             title="Business Directory Management"
             breadcrumbs={[{ title: 'Business Directory' }]}
         >
-            <Head title="Business Directory - CCINTAKE 97 Admin" />
+            <Head title="Business Directory - ccIntake97 Admin" />
 
             <div className="space-y-6">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

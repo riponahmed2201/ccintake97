@@ -65,7 +65,7 @@ export default function ArticleCreate({ categories }: ArticleCreateProps) {
                 { title: 'Compose Article' },
             ]}
         >
-            <Head title="Compose Article - CCINTAKE 97 Admin" />
+            <Head title="Compose Article - ccIntake97 Admin" />
 
             <div className="w-full space-y-5">
                 <Link

@@ -25,7 +25,7 @@ class CmsHeroController extends Controller
         return Inertia::render('admin/cms/hero', [
             'slides' => $slides,
             'heroConfig' => [
-                'headline' => $settings['cms_hero_headline'] ?? 'Different colleges.',
+                'headline' => $settings['cms_hero_headline'] ?? 'Different Cadet Colleges.',
                 'highlight' => $settings['cms_hero_highlight'] ?? 'One intake.',
                 'subtitle' => $settings['cms_hero_subtitle'] ?? 'Ten cadet colleges. The intake of 1997. A permanent home for the batch.',
                 'primary_cta' => $settings['cms_hero_primary_cta'] ?? 'Apply for Membership',
@@ -44,7 +44,7 @@ class CmsHeroController extends Controller
                 ],
                 'committee' => [
                     'title' => $settings['cms_banner_committee_title'] ?? 'Executive Committee',
-                    'subtitle' => $settings['cms_banner_committee_subtitle'] ?? 'Stewardship and coordination for CCINTAKE 97.',
+                    'subtitle' => $settings['cms_banner_committee_subtitle'] ?? 'Stewardship and coordination for ccIntake97.',
                     'image' => $this->resolveBannerUrl($settings['cms_banner_committee_image'] ?? '/images/campus/hero-mcc.jpg'),
                 ],
                 'welfare' => [

@@ -226,7 +226,7 @@ export default function RolesIndex({
             title="Roles & Permissions"
             breadcrumbs={[{ title: 'Roles & Permissions' }]}
         >
-            <Head title="Roles & Permissions - CCINTAKE 97 Admin" />
+            <Head title="Roles & Permissions - ccIntake97 Admin" />
 
             <div className="space-y-6">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">

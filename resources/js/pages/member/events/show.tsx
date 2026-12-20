@@ -84,7 +84,7 @@ export default function MemberEventShow({
                 { title: event.title },
             ]}
         >
-            <Head title={`${event.title} - CCINTAKE 97 Alumni Event`} />
+            <Head title={`${event.title} - ccIntake97 Alumni Event`} />
 
             <div className="w-full space-y-6">
                 <div>

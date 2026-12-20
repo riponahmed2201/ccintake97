@@ -76,7 +76,7 @@ export function SignupDialogProvider({
                             <DialogTitle className="font-serif text-3xl font-medium tracking-[-0.01em] text-white">
                                 Join{' '}
                                 <em className="font-normal text-[#FFC27D] italic">
-                                    CCINTAKE 97
+                                    ccIntake97
                                 </em>
                             </DialogTitle>
                             <DialogDescription

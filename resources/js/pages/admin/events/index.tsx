@@ -118,7 +118,7 @@ export default function EventsIndex({
             title="Events & Reunion Management"
             breadcrumbs={[{ title: 'Events' }]}
         >
-            <Head title="Events Management - CCINTAKE 97 Admin" />
+            <Head title="Events Management - ccIntake97 Admin" />
 
             <div className="space-y-6">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Link, useForm } from '@inertiajs/react';
+import { Link, useForm, useHttp } from '@inertiajs/react';
 import { ArrowRight, Eye, EyeOff } from 'lucide-react';
 
 const inputBase =
@@ -44,16 +44,42 @@ export function AlumniSignupForm({
 }) {
     const [showPassword, setShowPassword] = useState(false);
 
-    const { data, setData, post, processing, errors } = useForm({
+    const { data, setData, post, processing, errors, clearErrors } = useForm({
         name: '',
         email: '',
         password: '',
         password_confirmation: '',
     });
 
+    const emailCheck = useHttp<{ email: string }, { registered: boolean }>({
+        email: '',
+    });
+    const [registeredEmail, setRegisteredEmail] = useState('');
+
+    const checkEmail = (input: HTMLInputElement) => {
+        const email = data.email.trim();
+
+        if (!email || !input.validity.valid) {
+            return;
+        }
+
+        emailCheck.transform(() => ({ email }));
+        emailCheck
+            .post('/register-alumni/check-email', {
+                onSuccess: ({ registered }) =>
+                    setRegisteredEmail(registered ? email : ''),
+            })
+            // A failed check is not a problem: submitting validates again.
+            .catch(() => {});
+    };
+
     const err = errors as Partial<Record<keyof typeof data, string>>;
     const cls = (key: keyof typeof data) =>
         `${inputBase} ${err[key] ? inputErr : inputOk}`;
+
+    const alreadyRegistered =
+        (registeredEmail !== '' && registeredEmail === data.email.trim()) ||
+        !!err.email?.startsWith('Already registered');
 
     const passwordStrength = useMemo(() => {
         const p = data.password;
@@ -113,18 +139,43 @@ export function AlumniSignupForm({
                 />
             </Field>
 
-            <Field label="Email" error={err.email}>
+            <Field
+                label="Email"
+                error={alreadyRegistered ? undefined : err.email}
+            >
                 <input
-                    data-signup-error={!!err.email}
+                    data-signup-error={!!err.email || alreadyRegistered}
                     required
                     type="email"
                     autoComplete="email"
                     placeholder="Enter your email"
                     value={data.email}
-                    onChange={(e) => setData('email', e.target.value)}
-                    className={cls('email')}
+                    onChange={(e) => {
+                        setData('email', e.target.value);
+                        clearErrors('email');
+                    }}
+                    onBlur={(e) => checkEmail(e.target)}
+                    className={`${inputBase} ${err.email || alreadyRegistered ? inputErr : inputOk}`}
                 />
             </Field>
+
+            {alreadyRegistered && (
+                <div
+                    role="alert"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-[#8B0505]/25 bg-[#8B0505]/[0.06] px-3.5 py-3"
+                >
+                    <p className="text-[13.5px] leading-snug text-[#5E0A0A]">
+                        <strong className="block">Already registered</strong>
+                        This email already has an account.
+                    </p>
+                    <Link
+                        href="/login"
+                        className="shrink-0 rounded-full bg-[#5E0A0A] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#8B0505]"
+                    >
+                        Sign in
+                    </Link>
+                </div>
+            )}
 
             <Field label="Password" error={err.password}>
                 <div className="relative">
@@ -206,7 +257,7 @@ export function AlumniSignupForm({
 
             <button
                 type="submit"
-                disabled={processing || passwordsMismatch}
+                disabled={processing || passwordsMismatch || alreadyRegistered}
                 className="group mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#5E0A0A] text-[15px] font-semibold text-white transition-all duration-300 hover:bg-[#8B0505] hover:shadow-[0_12px_28px_-10px_rgba(139,5,5,0.55)] disabled:cursor-not-allowed disabled:opacity-65"
             >
                 {processing ? (

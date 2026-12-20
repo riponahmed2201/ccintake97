@@ -8,11 +8,14 @@ use App\Models\MemberPrivacySetting;
 use App\Models\MemberProfile;
 use App\Models\SystemSetting;
 use App\Models\User;
+use Closure;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -21,6 +24,18 @@ class RegistrationController extends Controller
     public function create(): Response
     {
         return Inertia::render('auth/register-alumni');
+    }
+
+    private const ALREADY_REGISTERED = 'Already registered. Please sign in.';
+
+    /**
+     * Lets the signup form say "Already registered" as soon as an email is entered.
+     */
+    public function checkEmail(Request $request): JsonResponse
+    {
+        $validated = $request->validate(['email' => 'required|email|max:255']);
+
+        return response()->json(['registered' => $this->isRegistered($validated['email'])]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -33,7 +48,11 @@ class RegistrationController extends Controller
         // location and references are completed later from the member profile.
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email',
+            'email' => ['required', 'email', 'max:255', function (string $attribute, mixed $value, Closure $fail) {
+                if ($this->isRegistered((string) $value)) {
+                    $fail(self::ALREADY_REGISTERED);
+                }
+            }],
             'password' => 'required|string|min:8|confirmed',
         ]);
 
@@ -84,5 +103,13 @@ class RegistrationController extends Controller
         Auth::login($user);
 
         return redirect()->route('member.dashboard')->with('success', 'Welcome! Complete your profile—including cadet college and cadet number—to submit your membership application.');
+    }
+
+    /**
+     * Soft-deleted accounts count too: their email is still taken in the database.
+     */
+    private function isRegistered(string $email): bool
+    {
+        return User::withTrashed()->whereRaw('lower(email) = ?', [Str::lower($email)])->exists();
     }
 }

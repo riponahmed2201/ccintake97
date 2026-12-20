@@ -234,7 +234,7 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
             title="Users & Role Assignments"
             breadcrumbs={[{ title: 'Users' }]}
         >
-            <Head title="Users - CCINTAKE 97 Admin" />
+            <Head title="Users - ccIntake97 Admin" />
 
             <div className="space-y-6">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">

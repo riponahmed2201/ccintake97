@@ -18,6 +18,9 @@ Route::get('/news', [Public\ArticleController::class, 'index'])->name('news.inde
 Route::get('/news/{slug}', [Public\ArticleController::class, 'show'])->name('news.show');
 Route::get('/register-alumni', [Public\RegistrationController::class, 'create'])->name('register.alumni');
 Route::post('/register-alumni', [Public\RegistrationController::class, 'store'])->name('register.alumni.store');
+Route::post('/register-alumni/check-email', [Public\RegistrationController::class, 'checkEmail'])
+    ->middleware('throttle:20,1')
+    ->name('register.alumni.check-email');
 Route::post('/contact', [Public\ContactController::class, 'store'])
     ->middleware('throttle:5,1')
     ->name('contact.store');
@@ -126,6 +129,14 @@ Route::middleware(['auth', 'role_or_permission:super_admin|admin.access'])
         Route::delete('/colleges/{id}/cover', [Admin\CollegeController::class, 'removeCover'])->name('colleges.cover.remove');
         Route::post('/colleges/{id}/houses/{houseId}/photo', [Admin\CollegeController::class, 'uploadHousePhoto'])->name('colleges.houses.photo');
         Route::delete('/colleges/{id}/houses/{houseId}/photo', [Admin\CollegeController::class, 'removeHousePhoto'])->name('colleges.houses.photo.remove');
+
+        // Profession categories (master data)
+        Route::get('/professions', [Admin\ProfessionController::class, 'index'])->name('professions.index');
+        Route::get('/professions/create', [Admin\ProfessionController::class, 'create'])->name('professions.create');
+        Route::post('/professions', [Admin\ProfessionController::class, 'store'])->name('professions.store');
+        Route::get('/professions/{id}/edit', [Admin\ProfessionController::class, 'edit'])->name('professions.edit');
+        Route::put('/professions/{id}', [Admin\ProfessionController::class, 'update'])->name('professions.update');
+        Route::delete('/professions/{id}', [Admin\ProfessionController::class, 'destroy'])->name('professions.destroy');
 
         // Leadership & Committees
         Route::get('/committees', [Admin\CommitteeController::class, 'index'])->name('committees.index');

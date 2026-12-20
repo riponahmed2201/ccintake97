@@ -49,7 +49,7 @@ export default function IdCardPage({
             title="Digital Alumni ID"
             breadcrumbs={[{ title: 'Digital Alumni ID' }]}
         >
-            <Head title="Digital Alumni ID - CCINTAKE97.COM" />
+            <Head title="Digital Alumni ID - Intake97" />
 
             <div className="w-full space-y-6">
                 {/* Page Header */}
@@ -59,7 +59,7 @@ export default function IdCardPage({
                             Official Digital Membership Card
                         </h1>
                         <p className="mt-1 text-[13px] text-[#78829D]">
-                            Authorized credentials for CCINTAKE 97 reunions,
+                            Authorized credentials for Intake97 reunions,
                             chapter privileges, and events.
                         </p>
                     </div>
@@ -107,7 +107,7 @@ export default function IdCardPage({
                                         </div>
                                         <div>
                                             <div className="text-[14px] font-bold tracking-[0.08em] text-[#FFC27D] uppercase">
-                                                CCINTAKE 97
+                                                Intake97
                                             </div>
                                             <div className="text-[10px] font-medium tracking-[0.14em] text-slate-300 uppercase">
                                                 Cadet College Alumni Association
@@ -274,8 +274,8 @@ export default function IdCardPage({
                             </div>
                             <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#78829D]">
                                 This digital alumni identity card is issued by
-                                CCINTAKE 97 Central Administration. The embedded
-                                QR code enables authorized event gate staff to
+                                Intake97 Central Administration. The embedded QR
+                                code enables authorized event gate staff to
                                 verify identity and event access without
                                 exposing private contact data.
                             </p>

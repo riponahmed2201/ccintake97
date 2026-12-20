@@ -32,14 +32,9 @@ class CmsLandingContentTest extends TestCase
         return array_fill(0, $n, $row);
     }
 
-    public function test_sectors_welfare_and_visibility_reach_the_landing_page(): void
+    public function test_welfare_and_visibility_reach_the_landing_page(): void
     {
         $admin = $this->admin();
-
-        $this->actingAs($admin)->post('/admin/cms/sections/config', [
-            'section' => 'sectors',
-            'items' => $this->items(6, ['title' => 'Aviation', 'count' => '12', 'unit' => 'Pilots', 'description' => 'Fly.', 'highlight' => 'BAF']),
-        ])->assertSessionHasNoErrors();
 
         $this->actingAs($admin)->post('/admin/cms/sections/config', [
             'section' => 'welfare',
@@ -51,7 +46,7 @@ class CmsLandingContentTest extends TestCase
 
         auth()->logout();
         $this->get('/')->assertOk()->assertInertia(fn (Assert $page) => $page
-            ->where('cms.sectors.0.title', 'Aviation')
+            ->has('cms.sectors', 6)
             ->where('cms.welfare.3.figure', '৳50M+')
             ->where('cms.visibility.reunion', true)
             ->where('cms.visibility.committee', false));
@@ -60,13 +55,13 @@ class CmsLandingContentTest extends TestCase
     public function test_defaults_when_nothing_saved_and_validation_rejects_wrong_counts(): void
     {
         $this->get('/')->assertInertia(fn (Assert $page) => $page
-            ->where('cms.sectors', null)
+            ->where('cms.sectors.0.title', 'Armed Forces & Defence')
             ->where('cms.welfare', null)
             ->where('cms.visibility.reunion', false));
 
         $this->actingAs($this->admin())->post('/admin/cms/sections/config', [
-            'section' => 'sectors',
-            'items' => $this->items(3, ['title' => 'x', 'count' => '1', 'unit' => 'u', 'description' => 'd']),
+            'section' => 'welfare',
+            'items' => $this->items(3, ['label' => 'x', 'title' => 't', 'description' => 'd']),
         ])->assertSessionHasErrors('items');
     }
 

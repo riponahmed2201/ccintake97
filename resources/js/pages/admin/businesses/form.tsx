@@ -247,7 +247,7 @@ export default function BusinessForm({
                 { title },
             ]}
         >
-            <Head title={`${title} - CCINTAKE 97 Admin`} />
+            <Head title={`${title} - ccIntake97 Admin`} />
 
             <form onSubmit={submit} className="w-full space-y-5">
                 {/* Page header */}

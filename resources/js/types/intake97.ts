@@ -64,8 +64,6 @@ export interface MemberProfile {
     date_of_birth?: string;
     blood_group?: string;
     spouse_name?: string;
-    spouse_occupation?: string;
-    spouse_job_location?: string;
     children_names?: string[];
     designation?: string;
     job_type?: string;

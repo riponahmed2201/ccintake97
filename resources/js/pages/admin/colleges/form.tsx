@@ -267,7 +267,7 @@ export default function CollegeForm({ college }: Props) {
                 { title },
             ]}
         >
-            <Head title={`${title} - CCINTAKE 97 Admin`} />
+            <Head title={`${title} - ccIntake97 Admin`} />
 
             <form onSubmit={submit} className="w-full space-y-6">
                 <div className="flex items-center justify-between gap-4">

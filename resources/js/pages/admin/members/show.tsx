@@ -124,7 +124,7 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
             ]}
         >
             <Head
-                title={`${member.user?.name} - Member Profile - CCINTAKE 97 Admin`}
+                title={`${member.user?.name} - Member Profile - ccIntake97 Admin`}
             />
 
             <div className="w-full space-y-6">
@@ -384,11 +384,11 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
                                         </div>
                                         <div className="flex items-center justify-between py-2.5">
                                             <dt className="text-[#78829D]">
-                                                Industry
+                                                Profession
                                             </dt>
                                             <dd className="font-semibold text-[#071437]">
-                                                {member.profile?.industry
-                                                    ?.name || '—'}
+                                                {member.profile?.job_type ||
+                                                    '—'}
                                             </dd>
                                         </div>
                                         <div className="flex items-center justify-between py-2.5">

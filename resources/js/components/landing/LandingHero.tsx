@@ -1,4 +1,4 @@
-import { PrimaryCta } from '@/components/landing/cta';
+import { AuthActions } from '@/components/auth-actions';
 import {
     LANDING_CONTAINER,
     LANDING_HERO_INNER,
@@ -164,7 +164,8 @@ export function LandingHero({
                             Friends Forever
                         </p>
                         <h1 className="max-w-4xl font-serif text-[3rem] leading-[0.98] font-semibold tracking-[-0.02em] drop-shadow-[0_2px_14px_rgba(0,0,0,0.55)] sm:text-6xl lg:text-[6.25rem]">
-                            {heroConfig?.headline || 'Different colleges.'}
+                            {heroConfig?.headline ||
+                                'Different Cadet Colleges.'}
                             <br />
                             <em className="font-normal text-brand-gold-bright italic">
                                 {heroConfig?.highlight || 'One intake.'}
@@ -179,14 +180,15 @@ export function LandingHero({
                     </Reveal>
                     <Reveal delay={300}>
                         <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
-                            <PrimaryCta
-                                as="button"
-                                variant="gold"
-                                onClick={openSignup}
-                            >
-                                {heroConfig?.primary_cta ||
-                                    'Apply for membership'}
-                            </PrimaryCta>
+                            <AuthActions
+                                onApply={openSignup}
+                                onDark
+                                size="lg"
+                                applyLabel={
+                                    heroConfig?.primary_cta ||
+                                    'Apply for membership'
+                                }
+                            />
                             <ExploreLink href="/about" light internal={false}>
                                 {heroConfig?.secondary_cta ||
                                     'Explore our story'}

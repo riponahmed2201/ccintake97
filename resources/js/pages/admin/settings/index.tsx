@@ -106,7 +106,7 @@ export default function SettingsIndex({ settings }: SettingsIndexProps) {
             title="Website & Platform Settings"
             breadcrumbs={[{ title: 'Website Settings' }]}
         >
-            <Head title="Platform Settings - CCINTAKE 97 Admin" />
+            <Head title="Platform Settings - ccIntake97 Admin" />
 
             <div className="w-full space-y-6">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">

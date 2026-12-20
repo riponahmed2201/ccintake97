@@ -8,7 +8,15 @@ import {
     Reveal,
     SectionHeading,
 } from '@/components/landing/primitives';
-import { SECTORS } from '@/components/landing/constants';
+import {
+    Briefcase,
+    Coins,
+    Cpu,
+    Globe2,
+    Scale,
+    Shield,
+    Stethoscope,
+} from 'lucide-react';
 
 export type SectorItem = {
     title: string;
@@ -16,17 +24,26 @@ export type SectorItem = {
     unit: string;
     description: string;
     highlight?: string | null;
+    icon?: string | null;
+};
+
+const ICONS: Record<string, typeof Briefcase> = {
+    shield: Shield,
+    stethoscope: Stethoscope,
+    cpu: Cpu,
+    globe: Globe2,
+    coins: Coins,
+    scale: Scale,
+    briefcase: Briefcase,
 };
 
 export function LandingSectors({
     items,
 }: { items?: SectorItem[] | null } = {}) {
-    // Text is editable in Admin → Landing Sections; icons stay fixed by position.
-    const sectors = SECTORS.map((d, i) => ({
-        ...d,
-        ...items?.[i],
-        highlight: items?.[i]?.highlight ?? d.highlight,
-    }));
+    // Cards are managed in Admin → Professions.
+    if (!items?.length) {
+        return null;
+    }
 
     return (
         <section
@@ -44,13 +61,13 @@ export function LandingSectors({
                             </em>
                         </>
                     }
-                    intro="Batchmates serving in the armed forces, medicine, technology, public service, finance and law, at home and abroad."
+                    intro="Batchmates serving across professions, at home and abroad."
                 />
                 <div
                     className={`grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 ${LANDING_SECTION_BODY}`}
                 >
-                    {sectors.map((s, i) => {
-                        const Icon = s.icon;
+                    {items.map((s, i) => {
+                        const Icon = ICONS[s.icon ?? ''] ?? Briefcase;
                         return (
                             <Reveal
                                 key={s.title}

@@ -28,7 +28,7 @@ class CmsSectionController extends Controller
             'aboutConfig' => [
                 'eyebrow' => $settings['cms_about_eyebrow'] ?? 'The Association',
                 'title' => $settings['cms_about_title'] ?? 'Ten colleges. One shared history.',
-                'body' => $settings['cms_about_body'] ?? 'From Class 7 induction in 1997 to leadership across Bangladesh and the global diaspora, CCINTAKE 97 brings together batchmates from all ten cadet colleges under one verified network.',
+                'body' => $settings['cms_about_body'] ?? 'From Class 7 induction in 1997 to leadership across Bangladesh and the global diaspora, ccIntake97 brings together batchmates from all ten cadet colleges under one verified network.',
             ],
             'reunionConfig' => [
                 'eyebrow' => $settings['cms_reunion_eyebrow'] ?? 'Thirtieth Year · 2027',
@@ -39,7 +39,6 @@ class CmsSectionController extends Controller
                 'cta_label' => $settings['cms_reunion_cta_label'] ?? 'Reserve Your Place',
                 'bg_image' => $this->resolveUrl($settings['cms_reunion_bg_image'] ?? '/images/campus/reunion-parade-rcc.jpg'),
             ],
-            'sectorsConfig' => json_decode($settings['cms_sectors'] ?? 'null', true),
             'welfareConfig' => json_decode($settings['cms_welfare'] ?? 'null', true),
             'visibilityConfig' => [
                 'reunion' => ($settings['cms_show_reunion'] ?? '0') === '1',
@@ -118,21 +117,6 @@ class CmsSectionController extends Controller
             AuditLog::log('cms.footer_updated', 'cms', null, null, $validated);
 
             return back()->with('success', 'Footer & social links updated.');
-        }
-
-        if ($section === 'sectors') {
-            $validated = $request->validate([
-                'items' => 'required|array|size:6',
-                'items.*.title' => 'required|string|max:80',
-                'items.*.count' => 'nullable|string|max:20',
-                'items.*.unit' => 'nullable|string|max:60',
-                'items.*.description' => 'required|string|max:400',
-                'items.*.highlight' => 'nullable|string|max:120',
-            ]);
-            SystemSetting::set('cms_sectors', array_values($validated['items']), 'cms');
-            AuditLog::log('cms.sectors_updated', 'cms', null, null, ['count' => 6]);
-
-            return back()->with('success', '“Where we lead” section updated.');
         }
 
         if ($section === 'welfare') {

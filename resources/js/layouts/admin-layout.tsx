@@ -75,6 +75,11 @@ const NAV_GROUPS = [
                 href: '/admin/colleges',
                 icon: GraduationCap,
             },
+            {
+                label: 'Professions',
+                href: '/admin/professions',
+                icon: Briefcase,
+            },
             { label: 'Committees', href: '/admin/committees', icon: Award },
         ],
     },

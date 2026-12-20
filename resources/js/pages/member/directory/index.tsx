@@ -15,7 +15,7 @@ import {
     List,
     ShieldCheck,
 } from 'lucide-react';
-import type { Member, College, Industry } from '@/types';
+import type { Member, College } from '@/types';
 
 interface DirectoryIndexProps {
     members: {
@@ -26,11 +26,11 @@ interface DirectoryIndexProps {
         links: any[];
     };
     colleges: College[];
-    industries: Industry[];
+    professions: string[];
     filters: {
         search?: string;
         college_id?: string;
-        industry_id?: string;
+        profession?: string;
         country?: string;
     };
 }
@@ -38,15 +38,15 @@ interface DirectoryIndexProps {
 export default function DirectoryIndex({
     members,
     colleges,
-    industries,
+    professions,
     filters,
 }: DirectoryIndexProps) {
     const [search, setSearch] = useState(filters.search || '');
     const [selectedCollege, setSelectedCollege] = useState(
         filters.college_id || '',
     );
-    const [selectedIndustry, setSelectedIndustry] = useState(
-        filters.industry_id || '',
+    const [selectedProfession, setSelectedProfession] = useState(
+        filters.profession || '',
     );
     const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
@@ -54,7 +54,7 @@ export default function DirectoryIndex({
         const query = {
             search,
             college_id: selectedCollege,
-            industry_id: selectedIndustry,
+            profession: selectedProfession,
             [key]: val,
         };
         router.get('/member/directory', query, {
@@ -145,17 +145,17 @@ export default function DirectoryIndex({
                         </select>
 
                         <select
-                            value={selectedIndustry}
+                            value={selectedProfession}
                             onChange={(e) => {
-                                setSelectedIndustry(e.target.value);
-                                applyFilter('industry_id', e.target.value);
+                                setSelectedProfession(e.target.value);
+                                applyFilter('profession', e.target.value);
                             }}
                             className="rounded-md border bg-white p-2 text-xs dark:bg-slate-900"
                         >
-                            <option value="">All Industry Sectors</option>
-                            {industries.map((ind) => (
-                                <option key={ind.id} value={ind.id}>
-                                    {ind.name}
+                            <option value="">All Professions</option>
+                            {professions.map((name) => (
+                                <option key={name} value={name}>
+                                    {name}
                                 </option>
                             ))}
                         </select>

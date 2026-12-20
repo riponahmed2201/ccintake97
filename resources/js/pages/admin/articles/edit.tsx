@@ -62,7 +62,7 @@ export default function ArticleEdit({ article, categories }: ArticleEditProps) {
                 { title: 'Edit Article' },
             ]}
         >
-            <Head title={`Edit ${article.title} - CCINTAKE 97 Admin`} />
+            <Head title={`Edit ${article.title} - ccIntake97 Admin`} />
 
             <div className="w-full space-y-5">
                 <Link

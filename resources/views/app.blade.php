@@ -54,14 +54,14 @@
             $appName = config('app.name');
             $defaultTitle = ($appName && $appName !== 'Laravel')
                 ? $appName.' — Friends Forever · Cadet College Alumni Association · Class of 1997'
-                : 'CCINTAKE 97 — Friends Forever · Cadet College Alumni Association · Class of 1997';
+                : 'ccIntake97 — Friends Forever · Cadet College Alumni Association · Class of 1997';
             $defaultDescription = 'The central alumni association for the 1997 intake across ten cadet colleges — directory, welfare, reunion, and fraternity.';
         @endphp
         <x-inertia::head>
             <title>{{ $defaultTitle }}</title>
             <meta head-key="description" name="description" content="{{ $defaultDescription }}">
             <meta head-key="og:type" property="og:type" content="website">
-            <meta head-key="og:site_name" property="og:site_name" content="CCINTAKE 97">
+            <meta head-key="og:site_name" property="og:site_name" content="ccIntake97">
             <meta head-key="og:title" property="og:title" content="{{ $defaultTitle }}">
             <meta head-key="og:description" property="og:description" content="{{ $defaultDescription }}">
             <meta head-key="og:url" property="og:url" content="{{ url()->current() }}">

@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Member;
 
 use App\Http\Controllers\Controller;
 use App\Models\College;
-use App\Models\Industry;
 use App\Models\Member;
 use App\Models\MemberConnection;
+use App\Models\ProfessionCategory;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -41,8 +41,8 @@ class DirectoryController extends Controller
             $query->where('college_id', $collegeId);
         }
 
-        if ($industryId = $request->input('industry_id')) {
-            $query->whereHas('profile', fn ($q) => $q->where('industry_id', $industryId));
+        if ($profession = $request->input('profession')) {
+            $query->whereHas('profile', fn ($q) => $q->where('job_type', $profession));
         }
 
         if ($country = $request->input('country')) {
@@ -69,13 +69,12 @@ class DirectoryController extends Controller
         });
 
         $colleges = College::where('is_participating', true)->orderBy('name')->get(['id', 'name', 'short_name']);
-        $industries = Industry::orderBy('name')->get(['id', 'name']);
 
         return Inertia::render('member/directory/index', [
             'members' => $members,
             'colleges' => $colleges,
-            'industries' => $industries,
-            'filters' => $request->only(['search', 'college_id', 'industry_id', 'country']),
+            'professions' => ProfessionCategory::options(),
+            'filters' => $request->only(['search', 'college_id', 'profession', 'country']),
         ]);
     }
 

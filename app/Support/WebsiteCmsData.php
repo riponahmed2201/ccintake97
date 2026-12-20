@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\GalleryItem;
 use App\Models\HeroSlide;
 use App\Models\Initiative;
+use App\Models\ProfessionCategory;
 use App\Models\StoryPhoto;
 use App\Models\SystemSetting;
 use App\Models\TimelineMilestone;
@@ -89,7 +90,7 @@ class WebsiteCmsData
                     'youtube_url' => $settings['cms_footer_youtube_url'] ?? null,
                 ],
                 'initiatives' => $initiatives,
-                'sectors' => self::jsonList($settings['cms_sectors'] ?? null),
+                'sectors' => ProfessionCategory::landingCards(),
                 'welfare' => self::jsonList($settings['cms_welfare'] ?? null),
                 'visibility' => [
                     'reunion' => ($settings['cms_show_reunion'] ?? '0') === '1',

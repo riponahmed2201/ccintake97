@@ -10,6 +10,7 @@ import {
     UserRound,
     X,
 } from 'lucide-react';
+import { AuthActions } from '@/components/auth-actions';
 import BrandMark from '@/components/brand-mark';
 import { LANDING_CONTAINER } from '@/components/landing/layout';
 import { NAV_LINKS } from '@/components/landing/nav-links';
@@ -182,23 +183,10 @@ export function SiteHeader({
                                 Reunion 2027
                             </a>
                         )}
-                        {auth?.user ? (
-                            <Link
-                                href="/dashboard"
-                                className="hidden items-center gap-2 rounded-full bg-gradient-to-r from-[#A30B0B] via-[#5E0A0A] to-[#8B0505] px-5 py-2.5 font-nav text-base font-medium text-white shadow-[0_10px_24px_-8px_rgba(139,5,5,0.5)] transition-all duration-300 hover:brightness-110 md:inline-flex"
-                            >
-                                Member Portal{' '}
-                                <ArrowRight className="h-3.5 w-3.5 text-white" />
-                            </Link>
-                        ) : (
-                            <Link
-                                href="/login"
-                                className="hidden items-center gap-2 rounded-full bg-gradient-to-r from-[#A30B0B] via-[#5E0A0A] to-[#8B0505] px-5 py-2.5 font-nav text-base font-medium text-white shadow-[0_10px_24px_-8px_rgba(139,5,5,0.5)] transition-all duration-300 hover:brightness-110 md:inline-flex"
-                            >
-                                <UserRound className="h-4 w-4 text-white" />
-                                <span>Sign in</span>
-                            </Link>
-                        )}
+                        <AuthActions
+                            onApply={openApply}
+                            onDark={!solidHeader}
+                        />
                         <button
                             type="button"
                             aria-label="Toggle menu"
@@ -253,23 +241,6 @@ export function SiteHeader({
                                 <ArrowRight className="h-4 w-4" />
                             </a>
                         )}
-                        <div className="mt-4 grid grid-cols-2 gap-3">
-                            <Link
-                                href="/login"
-                                onClick={closeMobile}
-                                className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#A30B0B] via-[#5E0A0A] to-[#8B0505] py-3 text-center text-sm font-medium text-white shadow-[0_10px_24px_-8px_rgba(139,5,5,0.5)] transition-all hover:brightness-110"
-                            >
-                                <UserRound className="h-4 w-4 text-white" />
-                                Sign in
-                            </Link>
-                            <button
-                                type="button"
-                                onClick={openApply}
-                                className="rounded-full border border-brand-navy/15 py-3 text-center text-sm font-medium text-brand-navy"
-                            >
-                                Apply
-                            </button>
-                        </div>
                     </div>
                 )}
             </header>

@@ -37,7 +37,6 @@ import {
 } from 'lucide-react';
 import { checkImageSize } from '@/lib/utils';
 import {
-    SectorsEditor,
     VisibilityEditor,
     WelfareEditor,
 } from '@/components/admin/cms-landing-editors';
@@ -86,7 +85,6 @@ interface CmsSectionsProps {
         linkedin_url: string;
         youtube_url: string;
     };
-    sectorsConfig?: Record<string, string>[] | null;
     welfareConfig?: Record<string, string>[] | null;
     visibilityConfig?: { reunion: boolean; committee: boolean };
 }
@@ -105,14 +103,12 @@ export default function CmsSections({
     aboutConfig,
     reunionConfig,
     footerConfig,
-    sectorsConfig = null,
     welfareConfig = null,
     visibilityConfig = { reunion: false, committee: false },
 }: CmsSectionsProps) {
     const [tab, setTab] = useState<
         | 'about'
         | 'timeline'
-        | 'sectors'
         | 'welfare'
         | 'reunion'
         | 'footer'
@@ -286,7 +282,7 @@ export default function CmsSections({
                 { title: 'Landing Sections' },
             ]}
         >
-            <Head title="Landing Sections - CCINTAKE 97 Admin" />
+            <Head title="Landing Sections - ccIntake97 Admin" />
 
             <div className="w-full space-y-6">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -319,7 +315,6 @@ export default function CmsSections({
                             key: 'timeline',
                             label: `Timeline (${milestones.length})`,
                         },
-                        { key: 'sectors', label: 'Where We Lead' },
                         { key: 'welfare', label: 'Welfare Figures' },
                         { key: 'reunion', label: 'Reunion Banner' },
                         { key: 'footer', label: 'Footer & Social' },
@@ -724,8 +719,6 @@ export default function CmsSections({
                         </div>
                     </form>
                 )}
-
-                {tab === 'sectors' && <SectorsEditor saved={sectorsConfig} />}
                 {tab === 'welfare' && <WelfareEditor saved={welfareConfig} />}
                 {tab === 'visibility' && (
                     <VisibilityEditor saved={visibilityConfig} />

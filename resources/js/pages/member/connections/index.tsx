@@ -94,7 +94,7 @@ export default function ConnectionsIndex({
 
     const handleRemove = (
         id: number,
-        label = 'Disconnect from this alumnus?',
+        label = 'Disconnect from this batchmate?',
     ) => {
         if (confirm(label)) {
             router.delete(`/member/connections/${id}`, {
