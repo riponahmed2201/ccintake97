@@ -59,18 +59,24 @@ class ProfileController extends Controller
             'address', 'city', 'country_code', 'present_address_line', 'present_area', 'present_postal_code',
             'permanent_address_line', 'permanent_area', 'permanent_city', 'permanent_postal_code', 'permanent_country_code',
             'house_name', 'house_color', 'job_type', 'organization', 'designation',
-            'office_address', 'office_phone', 'facebook_url', 'linkedin_url', 'remarks', 'college_cadet_no',
+            'office_address', 'office_phone', 'facebook_url', 'linkedin_url', 'whatsapp_no', 'remarks', 'college_cadet_no',
         ] as $field) {
             if ($request->input($field) === '') {
                 $request->merge([$field => null]);
             }
         }
 
+        // The form can be saved from any step: only that step's required fields are enforced.
+        // Without a step (the whole form at once) every required field is.
+        $step = $request->filled('step') ? $request->integer('step') : null;
+        $onStep = fn (int $number): string => $step === null || $step === $number ? 'required' : 'nullable';
+        $collegeId = $request->integer('college_id') ?: $member->college_id;
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'cadet_name' => 'required|string|max:255',
+            'cadet_name' => [$onStep(0), 'string', 'max:255'],
             'cccl_life_member_no' => 'nullable|string|max:100',
-            'phone' => 'required|string|max:30',
+            'phone' => [$onStep(0), 'string', 'max:30'],
             'blood_group' => ['nullable', Rule::in(CadetProfileOptions::BLOOD_GROUPS)],
             'spouse_name' => 'nullable|string|max:255',
             'children_names' => 'nullable|array|max:10',
@@ -87,10 +93,10 @@ class ProfileController extends Controller
             'permanent_city' => 'nullable|string|max:150',
             'permanent_postal_code' => 'nullable|string|max:30',
             'permanent_country_code' => 'nullable|string|max:5',
-            'college_id' => 'required|exists:colleges,id',
-            'college_cadet_no' => 'required|string|max:50',
-            'intake_year' => 'required|integer|in:1997',
-            'house_name' => ['nullable', 'string', 'max:100', CadetProfileOptions::houseRule($request->integer('college_id') ?: null, $member->house_name)],
+            'college_id' => [$onStep(1), 'exists:colleges,id'],
+            'college_cadet_no' => [$onStep(1), 'string', 'max:50'],
+            'intake_year' => [$onStep(1), 'integer', 'in:1997'],
+            'house_name' => ['nullable', 'string', 'max:100', CadetProfileOptions::houseRule($collegeId, $member->house_name)],
             'house_color' => ['nullable', Rule::in(CadetProfileOptions::HOUSE_COLORS)],
             'job_type' => ['nullable', Rule::in(ProfessionCategory::options($member->profile?->job_type))],
             'organization' => 'nullable|string|max:150',
@@ -99,11 +105,18 @@ class ProfileController extends Controller
             'office_phone' => 'nullable|string|max:30',
             'facebook_url' => 'nullable|url|max:255',
             'linkedin_url' => 'nullable|url|max:255',
+            'whatsapp_no' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9 ()-]{7,}$/'],
             'remarks' => 'nullable|string|max:2000',
             'photo' => 'nullable|image|max:5120',
         ], [
             'photo.max' => 'The photo is larger than 5 MB. Please choose a smaller image.',
         ]);
+
+        // A request that leaves optional fields out must not fail.
+        $validated += array_fill_keys([
+            'blood_group', 'spouse_name', 'house_name', 'house_color', 'job_type', 'organization', 'designation',
+            'office_address', 'office_phone', 'facebook_url', 'linkedin_url', 'remarks',
+        ], null);
 
         $children = collect($request->array('children_names'))
             ->map(fn ($name) => trim((string) $name))
@@ -121,14 +134,14 @@ class ProfileController extends Controller
 
             $user->fill([
                 'name' => $validated['name'],
-                'phone' => $validated['phone'],
+                'phone' => $validated['phone'] ?? $user->phone,
             ]);
             $user->save();
 
             $member->update([
-                'college_id' => $validated['college_id'],
-                'college_cadet_no' => $validated['college_cadet_no'],
-                'intake_year' => $validated['intake_year'],
+                'college_id' => $validated['college_id'] ?? $member->college_id,
+                'college_cadet_no' => $validated['college_cadet_no'] ?? $member->college_cadet_no,
+                'intake_year' => $validated['intake_year'] ?? $member->intake_year,
                 'house_name' => $validated['house_name'],
                 'house_color' => $validated['house_color'],
             ]);
@@ -144,7 +157,7 @@ class ProfileController extends Controller
             $countryCode = $validated['country_code'] ?? $member->profile?->country_code ?: 'BD';
 
             $profileData = [
-                'cadet_name' => $validated['cadet_name'],
+                'cadet_name' => $validated['cadet_name'] ?? $member->profile?->cadet_name,
                 'cccl_life_member_no' => $validated['cccl_life_member_no'] ?? null,
                 'blood_group' => $validated['blood_group'],
                 'spouse_name' => $validated['spouse_name'],
@@ -168,6 +181,7 @@ class ProfileController extends Controller
                 'office_phone' => $validated['office_phone'],
                 'facebook_url' => $validated['facebook_url'],
                 'linkedin_url' => $validated['linkedin_url'],
+                'whatsapp_no' => $validated['whatsapp_no'] ?? null,
                 'remarks' => $validated['remarks'],
             ];
 
@@ -178,7 +192,10 @@ class ProfileController extends Controller
                 $profileData
             );
 
-            $this->submitApplicationIfMissing($member->refresh());
+            // The application goes to the Secretariat only once the essentials are all there.
+            if ($user->phone && ($profileData['cadet_name'] ?? null)) {
+                $this->submitApplicationIfMissing($member->refresh());
+            }
         });
 
         return back()->with('success', 'Profile updated successfully.');

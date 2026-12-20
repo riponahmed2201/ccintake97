@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
+import { CountryInput } from '@/components/country-input';
 import AdminLayout from '@/layouts/admin-layout';
 import { Button } from '@/components/ui/button';
 import { DatePicker } from '@/components/ui/date-picker';
@@ -108,6 +109,7 @@ const STEP_FIELDS: Record<string, number> = {
     owns_business: 3,
     facebook_url: 4,
     linkedin_url: 4,
+    whatsapp_no: 4,
     website_url: 4,
     remarks: 4,
 };
@@ -125,19 +127,6 @@ const selectMenuClass =
 
 const selectItemClass =
     'cursor-pointer rounded-lg py-2 pr-8 pl-2.5 text-[13px] text-[#071437] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF] dark:text-[#071437]';
-
-const COUNTRIES = [
-    { value: 'BD', label: 'Bangladesh' },
-    { value: 'US', label: 'United States' },
-    { value: 'GB', label: 'United Kingdom' },
-    { value: 'CA', label: 'Canada' },
-    { value: 'AU', label: 'Australia' },
-    { value: 'AE', label: 'United Arab Emirates' },
-    { value: 'SA', label: 'Saudi Arabia' },
-    { value: 'SG', label: 'Singapore' },
-    { value: 'MY', label: 'Malaysia' },
-    { value: 'DE', label: 'Germany' },
-];
 
 function FieldLabel({
     children,
@@ -255,6 +244,7 @@ export default function AdminMemberEdit({
         owns_business: Boolean(member.profile?.owns_business),
         facebook_url: member.profile?.facebook_url || '',
         linkedin_url: member.profile?.linkedin_url || '',
+        whatsapp_no: member.profile?.whatsapp_no || '',
         website_url: member.profile?.website_url || '',
         remarks: member.profile?.remarks || '',
     });
@@ -1095,31 +1085,13 @@ export default function AdminMemberEdit({
                                     <FieldLabel optional>
                                         Present Country
                                     </FieldLabel>
-                                    <Select
+                                    <CountryInput
                                         value={form.data.country_code || 'BD'}
-                                        onValueChange={(v) =>
-                                            form.setData('country_code', v)
+                                        onChange={(code) =>
+                                            form.setData('country_code', code)
                                         }
-                                    >
-                                        <SelectTrigger
-                                            className={selectTriggerClass}
-                                        >
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent
-                                            className={selectMenuClass}
-                                        >
-                                            {COUNTRIES.map((c) => (
-                                                <SelectItem
-                                                    key={c.value}
-                                                    value={c.value}
-                                                    className={selectItemClass}
-                                                >
-                                                    {c.label}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
+                                        className={fieldClass}
+                                    />
                                 </div>
                             </div>
 
@@ -1208,40 +1180,20 @@ export default function AdminMemberEdit({
                                         <FieldLabel optional>
                                             Permanent Country
                                         </FieldLabel>
-                                        <Select
+                                        <CountryInput
                                             value={
                                                 form.data
                                                     .permanent_country_code ||
                                                 'BD'
                                             }
-                                            onValueChange={(v) =>
+                                            onChange={(code) =>
                                                 form.setData(
                                                     'permanent_country_code',
-                                                    v,
+                                                    code,
                                                 )
                                             }
-                                        >
-                                            <SelectTrigger
-                                                className={selectTriggerClass}
-                                            >
-                                                <SelectValue />
-                                            </SelectTrigger>
-                                            <SelectContent
-                                                className={selectMenuClass}
-                                            >
-                                                {COUNTRIES.map((c) => (
-                                                    <SelectItem
-                                                        key={c.value}
-                                                        value={c.value}
-                                                        className={
-                                                            selectItemClass
-                                                        }
-                                                    >
-                                                        {c.label}
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
+                                            className={fieldClass}
+                                        />
                                     </div>
                                 </div>
                             )}
@@ -1408,6 +1360,26 @@ export default function AdminMemberEdit({
                             subtitle={STEPS[4].hint}
                         >
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <div>
+                                    <FieldLabel optional>
+                                        WhatsApp Number
+                                    </FieldLabel>
+                                    <Input
+                                        type="tel"
+                                        value={form.data.whatsapp_no}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'whatsapp_no',
+                                                e.target.value,
+                                            )
+                                        }
+                                        placeholder="+880..."
+                                        className={fieldClass}
+                                    />
+                                    <ErrorText
+                                        message={form.errors.whatsapp_no}
+                                    />
+                                </div>
                                 <div>
                                     <FieldLabel optional>
                                         Facebook URL

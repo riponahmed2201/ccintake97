@@ -1,5 +1,7 @@
 import React from 'react';
 import { Head, Link, router } from '@inertiajs/react';
+import { whatsappUrl } from '@/lib/utils';
+import { countryName } from '@/lib/countries';
 import MemberLayout from '@/layouts/member-layout';
 import { Button } from '@/components/ui/button';
 import {
@@ -228,10 +230,29 @@ export default function DirectoryShow({
                                 <span className="inline-flex items-center gap-1 font-semibold text-[#071437]">
                                     <MapPin className="size-3.5 text-[#78829D]" />
                                     {member.profile?.city
-                                        ? `${member.profile.city}, ${member.profile.country_code}`
-                                        : member.profile?.country_code || '—'}
+                                        ? `${member.profile.city}, ${countryName(member.profile.country_code)}`
+                                        : countryName(
+                                              member.profile?.country_code,
+                                          ) || '—'}
                                 </span>
                             </div>
+                            {member.profile?.whatsapp_no && (
+                                <div className="flex items-center justify-between py-3">
+                                    <span className="text-[#78829D]">
+                                        WhatsApp
+                                    </span>
+                                    <a
+                                        href={whatsappUrl(
+                                            member.profile.whatsapp_no,
+                                        )}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="font-semibold text-[#1B84FF] hover:underline"
+                                    >
+                                        {member.profile.whatsapp_no}
+                                    </a>
+                                </div>
+                            )}
                             {(member.profile?.linkedin_url ||
                                 member.profile?.website_url) && (
                                 <div className="flex items-center justify-between py-3">

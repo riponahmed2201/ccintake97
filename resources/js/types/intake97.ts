@@ -78,6 +78,7 @@ export interface MemberProfile {
     education?: any[];
     employment_history?: any[];
     linkedin_url?: string;
+    whatsapp_no?: string;
     facebook_url?: string;
     website_url?: string;
     owns_business: boolean;

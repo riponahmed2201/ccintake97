@@ -142,5 +142,8 @@ class DirectoryController extends Controller
         if (isset($privacy['linkedin']) && $privacy['linkedin'] === 'connections' && ! $isConnected && $m->profile) {
             $m->profile->linkedin_url = null;
         }
+        if ($hidden('whatsapp') && $m->profile) {
+            $m->profile->whatsapp_no = null;
+        }
     }
 }

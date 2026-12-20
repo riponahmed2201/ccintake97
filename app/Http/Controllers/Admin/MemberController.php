@@ -187,7 +187,7 @@ class MemberController extends Controller
             'present_address_line', 'present_area', 'city', 'present_postal_code', 'country_code',
             'permanent_address_line', 'permanent_area', 'permanent_city', 'permanent_postal_code', 'permanent_country_code',
             'job_type', 'designation', 'organization', 'industry_id', 'office_address', 'office_phone',
-            'professional_bio', 'facebook_url', 'linkedin_url', 'website_url', 'remarks',
+            'professional_bio', 'facebook_url', 'linkedin_url', 'whatsapp_no', 'website_url', 'remarks',
         ] as $field) {
             if ($request->input($field) === '') {
                 $request->merge([$field => null]);
@@ -237,6 +237,7 @@ class MemberController extends Controller
             'owns_business' => 'nullable|boolean',
             'facebook_url' => 'nullable|url|max:255',
             'linkedin_url' => 'nullable|url|max:255',
+            'whatsapp_no' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9 ()-]{7,}$/'],
             'website_url' => 'nullable|url|max:255',
             'remarks' => 'nullable|string|max:2000',
         ]);
@@ -324,6 +325,7 @@ class MemberController extends Controller
                     'owns_business' => (bool) ($validated['owns_business'] ?? false),
                     'facebook_url' => $validated['facebook_url'] ?? null,
                     'linkedin_url' => $validated['linkedin_url'] ?? null,
+                    'whatsapp_no' => $validated['whatsapp_no'] ?? null,
                     'website_url' => $validated['website_url'] ?? null,
                     'remarks' => $validated['remarks'] ?? null,
                 ]

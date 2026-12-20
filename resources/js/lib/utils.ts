@@ -69,3 +69,13 @@ export function checkImageSize(
 
     return file;
 }
+
+/** wa.me needs the country code; a local Bangladeshi number (01…) gets 88 in front. */
+export function whatsappUrl(number: string) {
+    let digits = number.replace(/\D/g, '');
+
+    if (digits.startsWith('00')) digits = digits.slice(2);
+    else if (digits.startsWith('01')) digits = `88${digits}`;
+
+    return `https://wa.me/${digits}`;
+}

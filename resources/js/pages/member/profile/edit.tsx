@@ -1,6 +1,8 @@
 import React, { useRef, useState } from 'react';
 import { checkImageSize } from '@/lib/utils';
 import { Head, Link, router, useForm } from '@inertiajs/react';
+import { CountryInput } from '@/components/country-input';
+import { countryName } from '@/lib/countries';
 import MemberLayout from '@/layouts/member-layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -174,7 +176,7 @@ const STEPS = [
         key: 'more',
         label: 'More',
         title: 'Additional information',
-        hint: 'Links and remarks can be left blank.',
+        hint: 'WhatsApp, links and remarks can be left blank.',
     },
 ] as const;
 
@@ -211,28 +213,9 @@ const STEP_FIELDS: Record<string, number> = {
     office_phone: 3,
     facebook_url: 4,
     linkedin_url: 4,
+    whatsapp_no: 4,
     remarks: 4,
 };
-
-const COUNTRIES = [
-    { value: 'BD', label: 'Bangladesh' },
-    { value: 'US', label: 'United States' },
-    { value: 'GB', label: 'United Kingdom' },
-    { value: 'CA', label: 'Canada' },
-    { value: 'AU', label: 'Australia' },
-    { value: 'AE', label: 'United Arab Emirates' },
-    { value: 'SA', label: 'Saudi Arabia' },
-    { value: 'SG', label: 'Singapore' },
-    { value: 'MY', label: 'Malaysia' },
-    { value: 'DE', label: 'Germany' },
-    { value: 'JP', label: 'Japan' },
-    { value: 'OT', label: 'Other' },
-];
-
-function countryLabel(code?: string) {
-    if (!code) return undefined;
-    return COUNTRIES.find((c) => c.value === code)?.label || code;
-}
 
 function Section({
     title,
@@ -328,6 +311,7 @@ export default function ProfileEdit({
         office_phone: member.profile?.office_phone || '',
         facebook_url: member.profile?.facebook_url || '',
         linkedin_url: member.profile?.linkedin_url || '',
+        whatsapp_no: member.profile?.whatsapp_no || '',
         remarks: member.profile?.remarks || '',
         photo: null as File | null,
     });
@@ -361,35 +345,33 @@ export default function ProfileEdit({
         linkedin: existingPrivacy.linkedin || 'connections',
     });
 
-    const firstIncomplete = () => {
-        if (
-            !form.data.name.trim() ||
-            !form.data.cadet_name.trim() ||
-            !form.data.phone.trim()
-        ) {
-            return 0;
-        }
-        if (
-            !form.data.college_id ||
-            !form.data.college_cadet_no.trim() ||
-            !form.data.intake_year
-        ) {
-            return 1;
+    // Each step can be saved by itself, so only the open step has to be complete.
+    const stepIncomplete = () => {
+        if (step === 0) {
+            return (
+                !form.data.name.trim() ||
+                !form.data.cadet_name.trim() ||
+                !form.data.phone.trim()
+            );
         }
 
-        return null;
+        return (
+            step === 1 &&
+            (!form.data.college_id ||
+                !form.data.college_cadet_no.trim() ||
+                !form.data.intake_year)
+        );
     };
 
     const goTo = (target: number) => {
         setStepNotice(null);
+        setSaved(false);
         setStep(target);
     };
 
     const submit = (event: React.FormEvent) => {
         event.preventDefault();
-        const blocked = firstIncomplete();
-        if (blocked !== null) {
-            setStep(blocked);
+        if (stepIncomplete()) {
             setStepNotice(
                 'Fill the required fields on this step before saving.',
             );
@@ -400,6 +382,7 @@ export default function ProfileEdit({
         form.transform((payload) => {
             const next: Record<string, unknown> = {
                 ...payload,
+                step,
                 _method: 'put',
             };
             if (!(payload.photo instanceof File)) {
@@ -770,7 +753,7 @@ export default function ProfileEdit({
                                             />
                                             <InfoRow
                                                 label="Country"
-                                                value={countryLabel(
+                                                value={countryName(
                                                     member.profile
                                                         ?.country_code,
                                                 )}
@@ -819,7 +802,7 @@ export default function ProfileEdit({
                                                 />
                                                 <InfoRow
                                                     label="Country"
-                                                    value={countryLabel(
+                                                    value={countryName(
                                                         member.profile
                                                             ?.permanent_country_code,
                                                     )}
@@ -833,6 +816,12 @@ export default function ProfileEdit({
                                             Social Links &amp; Remarks
                                         </div>
                                         <dl className="divide-y divide-[#F1F1F4]">
+                                            <InfoRow
+                                                label="WhatsApp number"
+                                                value={
+                                                    member.profile?.whatsapp_no
+                                                }
+                                            />
                                             <InfoRow
                                                 label="Facebook profile"
                                                 value={
@@ -922,6 +911,10 @@ export default function ProfileEdit({
                                             {
                                                 key: 'linkedin',
                                                 label: 'LinkedIn',
+                                            },
+                                            {
+                                                key: 'whatsapp',
+                                                label: 'WhatsApp number',
                                             },
                                         ].map((item) => (
                                             <div
@@ -1671,19 +1664,18 @@ export default function ProfileEdit({
                                                     <Label optional>
                                                         Country
                                                     </Label>
-                                                    <FieldSelect
+                                                    <CountryInput
                                                         value={
                                                             form.data
                                                                 .country_code
                                                         }
-                                                        placeholder="Select country"
                                                         onChange={(code) =>
                                                             form.setData(
                                                                 'country_code',
                                                                 code,
                                                             )
                                                         }
-                                                        options={COUNTRIES}
+                                                        className={fieldClass}
                                                     />
                                                     <ErrorText
                                                         message={
@@ -1844,19 +1836,20 @@ export default function ProfileEdit({
                                                         <Label optional>
                                                             Country
                                                         </Label>
-                                                        <FieldSelect
+                                                        <CountryInput
                                                             value={
                                                                 form.data
                                                                     .permanent_country_code
                                                             }
-                                                            placeholder="Select country"
                                                             onChange={(code) =>
                                                                 form.setData(
                                                                     'permanent_country_code',
                                                                     code,
                                                                 )
                                                             }
-                                                            options={COUNTRIES}
+                                                            className={
+                                                                fieldClass
+                                                            }
                                                         />
                                                         <ErrorText
                                                             message={
@@ -1999,6 +1992,28 @@ export default function ProfileEdit({
                                     hint={STEPS[4].hint}
                                 >
                                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                        <div className="sm:col-span-2">
+                                            <Label optional>
+                                                WhatsApp number
+                                            </Label>
+                                            <Input
+                                                type="tel"
+                                                value={form.data.whatsapp_no}
+                                                onChange={(event) =>
+                                                    form.setData(
+                                                        'whatsapp_no',
+                                                        event.target.value,
+                                                    )
+                                                }
+                                                className={fieldClass}
+                                                placeholder="Enter WhatsApp number (e.g. +880...)"
+                                            />
+                                            <ErrorText
+                                                message={
+                                                    form.errors.whatsapp_no
+                                                }
+                                            />
+                                        </div>
                                         <div>
                                             <Label optional>
                                                 Facebook profile
@@ -2077,25 +2092,34 @@ export default function ProfileEdit({
                                 >
                                     <ChevronLeft className="mr-1 size-4" /> Back
                                 </Button>
-                                {step < STEPS.length - 1 ? (
-                                    <Button
-                                        type="button"
-                                        className="rounded-lg bg-[#1B84FF] px-5 text-[13px] font-semibold text-white hover:bg-[#006AE6]"
-                                        onClick={() => goTo(step + 1)}
-                                    >
-                                        Next{' '}
-                                        <ChevronRight className="ml-1 size-4" />
-                                    </Button>
-                                ) : (
+                                <div className="flex items-center gap-2">
+                                    {saved && (
+                                        <span
+                                            role="status"
+                                            className="text-[12.5px] font-semibold text-emerald-600"
+                                        >
+                                            Saved
+                                        </span>
+                                    )}
                                     <Button
                                         type="submit"
                                         disabled={form.processing}
-                                        className="rounded-lg bg-[#1B84FF] px-5 text-[13px] font-semibold text-white hover:bg-[#006AE6]"
+                                        className="rounded-lg bg-[#1B84FF] px-4 text-[13px] font-semibold text-white hover:bg-[#006AE6]"
                                     >
                                         <Save className="mr-1.5 size-4" /> Save
-                                        profile
                                     </Button>
-                                )}
+                                    {step < STEPS.length - 1 && (
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            className="rounded-lg border-[#DBDFE9] bg-white text-[13px] font-semibold text-[#4B5675] hover:bg-[#F9F9F9] hover:text-[#071437]"
+                                            onClick={() => goTo(step + 1)}
+                                        >
+                                            Next{' '}
+                                            <ChevronRight className="ml-1 size-4" />
+                                        </Button>
+                                    )}
+                                </div>
                             </div>
                         </form>
                     </div>

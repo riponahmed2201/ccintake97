@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
+import { countryName } from '@/lib/countries';
 import AdminLayout from '@/layouts/admin-layout';
 import { Button } from '@/components/ui/button';
 import {
@@ -342,9 +343,11 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
                                             </dt>
                                             <dd className="font-semibold text-[#071437]">
                                                 {member.profile?.city
-                                                    ? `${member.profile.city}, ${member.profile.country_code}`
-                                                    : member.profile
-                                                          ?.country_code || '—'}
+                                                    ? `${member.profile.city}, ${countryName(member.profile.country_code)}`
+                                                    : countryName(
+                                                          member.profile
+                                                              ?.country_code,
+                                                      ) || '—'}
                                             </dd>
                                         </div>
                                         <div className="flex items-center justify-between gap-4 py-2.5">
@@ -388,6 +391,15 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
                                             </dt>
                                             <dd className="font-semibold text-[#071437]">
                                                 {member.profile?.job_type ||
+                                                    '—'}
+                                            </dd>
+                                        </div>
+                                        <div className="flex items-center justify-between py-2.5">
+                                            <dt className="text-[#78829D]">
+                                                WhatsApp
+                                            </dt>
+                                            <dd className="font-semibold text-[#071437]">
+                                                {member.profile?.whatsapp_no ||
                                                     '—'}
                                             </dd>
                                         </div>

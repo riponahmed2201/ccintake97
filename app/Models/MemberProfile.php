@@ -42,6 +42,7 @@ class MemberProfile extends Model
         'education',
         'employment_history',
         'linkedin_url',
+        'whatsapp_no',
         'facebook_url',
         'website_url',
         'owns_business',

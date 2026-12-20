@@ -58,6 +58,7 @@ class MemberProfileDetailsTest extends TestCase
             'facebook_url' => 'https://facebook.com/karim.97',
             'linkedin_url' => 'https://linkedin.com/in/karim97',
             'remarks' => 'Prefers evening calls.',
+            'whatsapp_no' => '+880 1711-000199',
             'photo' => UploadedFile::fake()->image('cadet.jpg')->size(400),
         ]);
 
@@ -78,6 +79,7 @@ class MemberProfileDetailsTest extends TestCase
         $this->assertSame('Technology & Engineering', $profile->job_type);
         $this->assertSame('Station Road, Rangpur', $profile->office_address);
         $this->assertSame('Prefers evening calls.', $profile->remarks);
+        $this->assertSame('+880 1711-000199', $profile->whatsapp_no);
 
         $user->refresh();
         $this->assertNotNull($user->avatar_path);
@@ -111,6 +113,7 @@ class MemberProfileDetailsTest extends TestCase
             'job_type' => 'Software ninja',
             'photo' => UploadedFile::fake()->image('huge.jpg')->size(6000),
         ])->assertSessionHasErrors([
+            'cadet_name',
             'job_type',
             'photo' => 'The photo is larger than 5 MB. Please choose a smaller image.',
         ]);
@@ -130,6 +133,7 @@ class MemberProfileDetailsTest extends TestCase
         $user = User::where('email', 'house.97@example.com')->first();
         $payload = [
             'name' => 'House Tester',
+            'cadet_name' => 'Tester',
             'phone' => '+8801711000555',
             'college_id' => $ccr->id,
             'college_cadet_no' => '12',
@@ -142,5 +146,38 @@ class MemberProfileDetailsTest extends TestCase
 
         $this->actingAs($user)->put('/member/profile', $payload + ['house_name' => 'Titumir'])
             ->assertSessionHasNoErrors();
+    }
+
+    public function test_each_step_can_be_saved_on_its_own(): void
+    {
+        $ccr = College::where('short_name', 'CCR')->first();
+
+        $this->post('/register-alumni', [
+            'name' => 'Step Saver',
+            'email' => 'step.97@example.com',
+            'password' => 'SecurePass97!',
+            'password_confirmation' => 'SecurePass97!',
+        ]);
+
+        $user = User::where('email', 'step.97@example.com')->first();
+        $member = $user->member;
+        $save = fn (array $data) => $this->actingAs($user)->put('/member/profile', $data + ['name' => 'Step Saver']);
+
+        // The first step saves before any college is chosen.
+        $save(['step' => 0, 'cadet_name' => 'Saver', 'phone' => '+8801711000777'])->assertSessionHas('success');
+        $this->assertSame('Saver', $member->profile->fresh()->cadet_name);
+        $this->assertSame(0, MembershipApplication::where('member_id', $member->id)->count());
+
+        // A later step saves too, and blanks elsewhere do not wipe saved values.
+        $save(['step' => 4, 'remarks' => 'Hello', 'cadet_name' => '', 'phone' => ''])->assertSessionHasNoErrors();
+        $this->assertSame('Saver', $member->profile->fresh()->cadet_name);
+        $this->assertSame('+8801711000777', $user->fresh()->phone);
+
+        // The open step's required fields are still enforced.
+        $save(['step' => 1])->assertSessionHasErrors(['college_id', 'college_cadet_no']);
+
+        $save(['step' => 1, 'college_id' => $ccr->id, 'college_cadet_no' => '77', 'intake_year' => 1997,
+            'cadet_name' => 'Saver', 'phone' => '+8801711000777'])->assertSessionHasNoErrors();
+        $this->assertSame(1, MembershipApplication::where('member_id', $member->id)->count());
     }
 }
