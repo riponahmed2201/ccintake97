@@ -108,7 +108,7 @@ export default function CmsHero({ slides, heroConfig, banners }: CmsHeroProps) {
     const [headline, setHeadline] = useState(heroConfig.headline);
     const [highlight, setHighlight] = useState(heroConfig.highlight);
     const [subtitle, setSubtitle] = useState(heroConfig.subtitle);
-    const [primaryCta, setPrimaryCta] = useState(heroConfig.primary_cta);
+    const [primaryCta] = useState(heroConfig.primary_cta);
     const [secondaryCta, setSecondaryCta] = useState(heroConfig.secondary_cta);
     const [savingCopy, setSavingCopy] = useState(false);
 
@@ -493,19 +493,6 @@ export default function CmsHero({ slides, heroConfig, banners }: CmsHeroProps) {
                                     value={subtitle}
                                     onChange={(e) =>
                                         setSubtitle(e.target.value)
-                                    }
-                                    required
-                                />
-                            </div>
-                            <div>
-                                <label className={labelClass}>
-                                    Primary CTA Button
-                                </label>
-                                <Input
-                                    className={fieldClass}
-                                    value={primaryCta}
-                                    onChange={(e) =>
-                                        setPrimaryCta(e.target.value)
                                     }
                                     required
                                 />

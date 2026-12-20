@@ -1,4 +1,3 @@
-import { AuthActions } from '@/components/auth-actions';
 import {
     LANDING_CONTAINER,
     LANDING_HERO_INNER,
@@ -9,7 +8,6 @@ import {
     ExploreLink,
     Reveal,
 } from '@/components/landing/primitives';
-import { useSignupDialog } from '@/contexts/signup-dialog-context';
 import { HERO_INTERVAL, HERO_SLIDES } from '@/components/landing/constants';
 import type {
     CmsData,
@@ -111,7 +109,6 @@ export function LandingHero({
     cmsSlides?: CmsSlideItem[];
     heroConfig?: CmsData['heroConfig'];
 }) {
-    const { openSignup } = useSignupDialog();
     const verifiedLabel =
         metrics.verified_members > 0 ? String(metrics.verified_members) : '—';
     const orderedDefaults = [...HERO_SLIDES].sort(
@@ -180,15 +177,6 @@ export function LandingHero({
                     </Reveal>
                     <Reveal delay={300}>
                         <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
-                            <AuthActions
-                                onApply={openSignup}
-                                onDark
-                                size="lg"
-                                applyLabel={
-                                    heroConfig?.primary_cta ||
-                                    'Apply for membership'
-                                }
-                            />
                             <ExploreLink href="/about" light internal={false}>
                                 {heroConfig?.secondary_cta ||
                                     'Explore our story'}

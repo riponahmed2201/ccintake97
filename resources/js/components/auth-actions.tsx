@@ -3,7 +3,7 @@ import { ArrowRight, UserRound } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /**
- * "Sign in" and "Apply for membership" always shown together in one box.
+ * "Sign in" and "Apply for membership" always shown side by side, as two separate buttons.
  * Signed-in visitors get the portal link instead.
  */
 export function AuthActions({
@@ -23,13 +23,7 @@ export function AuthActions({
     const signedIn = !!(usePage().props as { auth?: { user?: unknown } }).auth
         ?.user;
 
-    const box = cn(
-        'inline-flex items-center gap-1 rounded-full border p-1 backdrop-blur-md',
-        onDark
-            ? 'border-white/30 bg-black/35'
-            : 'border-brand-navy/15 bg-white',
-        className,
-    );
+    const group = cn('inline-flex items-center gap-2 sm:gap-3', className);
     const item = cn(
         'inline-flex items-center justify-center gap-1.5 rounded-full font-nav font-medium whitespace-nowrap transition-all duration-300',
         size === 'lg'
@@ -41,7 +35,7 @@ export function AuthActions({
 
     if (signedIn) {
         return (
-            <div className={box}>
+            <div className={group}>
                 <Link href="/dashboard" className={cn(item, primary)}>
                     Member Portal <ArrowRight className="size-3.5" />
                 </Link>
@@ -50,14 +44,15 @@ export function AuthActions({
     }
 
     return (
-        <div className={box}>
+        <div className={group}>
             <Link
                 href="/login"
                 className={cn(
                     item,
+                    'border backdrop-blur-md',
                     onDark
-                        ? 'text-white hover:bg-white/15'
-                        : 'text-brand-navy hover:bg-brand-navy/5',
+                        ? 'border-white/40 bg-black/25 text-white hover:bg-white/15'
+                        : 'border-brand-navy/20 bg-white text-brand-navy hover:border-brand-navy/40',
                 )}
             >
                 <UserRound className="size-4" />
