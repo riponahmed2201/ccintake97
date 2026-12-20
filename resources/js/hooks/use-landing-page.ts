@@ -104,10 +104,7 @@ export function useLandingPage(colleges: WelcomeProps['colleges'] = []) {
         });
         return merged
             .sort((a, b) => a.sortKey - b.sortKey)
-            .map(({ sortKey, ...college }, i) => {
-                void sortKey;
-                return { ...college, position: i + 1 };
-            });
+            .map((college, i) => ({ ...college, position: i + 1 }));
     }, [colleges]);
 
     // Every college is always listed; the college menu replaced the old region filter.
