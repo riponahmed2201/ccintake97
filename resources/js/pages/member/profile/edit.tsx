@@ -968,7 +968,7 @@ export default function ProfileEdit({
                                             className="h-9.5 rounded-lg bg-[#1B84FF] px-4 text-[12.5px] font-semibold text-white hover:bg-[#006AE6]"
                                         >
                                             <Save className="mr-1.5 size-3.5" />
-                                            Save privacy
+                                            Save
                                         </Button>
                                     </div>
                                 </section>
