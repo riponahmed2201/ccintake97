@@ -2,12 +2,14 @@
 
 namespace Tests\Feature\Auth;
 
-use App\Http\Responses\UniformPasswordResetLinkResponse;
+use App\Http\Responses\PasswordResetLinkFailedResponse;
+use App\Http\Responses\PasswordResetLinkSentResponse;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Laravel\Fortify\Features;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class PasswordResetTest extends TestCase
@@ -39,20 +41,35 @@ class PasswordResetTest extends TestCase
         Notification::assertSentTo($user, ResetPassword::class);
     }
 
-    public function test_unknown_and_known_emails_get_the_same_answer(): void
+    public function test_unknown_email_is_told_no_member_or_admin_was_found(): void
     {
         Notification::fake();
 
-        $user = User::factory()->create();
+        $this->from(route('password.request'))
+            ->post(route('password.email'), ['email' => 'nobody@example.org'])
+            ->assertSessionHasErrors(['email' => PasswordResetLinkFailedResponse::NOT_FOUND]);
 
-        $known = $this->from(route('password.request'))->post(route('password.email'), ['email' => $user->email]);
-        $unknown = $this->from(route('password.request'))->post(route('password.email'), ['email' => 'nobody@example.org']);
+        Notification::assertNothingSent();
+    }
 
-        $known->assertSessionHas('status', UniformPasswordResetLinkResponse::MESSAGE)->assertSessionHasNoErrors();
-        $unknown->assertSessionHas('status', UniformPasswordResetLinkResponse::MESSAGE)->assertSessionHasNoErrors();
+    public function test_message_names_the_member_or_admin_account(): void
+    {
+        Notification::fake();
+        Role::findOrCreate('super_admin', 'web');
 
-        Notification::assertSentTo($user, ResetPassword::class);
-        Notification::assertCount(1);
+        $member = User::factory()->create();
+        $admin = User::factory()->create();
+        $admin->assignRole('super_admin');
+
+        $this->from(route('password.request'))->post(route('password.email'), ['email' => $member->email])
+            ->assertSessionHas('status', PasswordResetLinkSentResponse::messageFor($member));
+        $this->from(route('password.request'))->post(route('password.email'), ['email' => $admin->email])
+            ->assertSessionHas('status', PasswordResetLinkSentResponse::messageFor($admin));
+
+        $this->assertStringContainsString('Member account', PasswordResetLinkSentResponse::messageFor($member));
+        $this->assertStringContainsString('Admin account', PasswordResetLinkSentResponse::messageFor($admin));
+        Notification::assertSentTo($member, ResetPassword::class);
+        Notification::assertSentTo($admin, ResetPassword::class);
     }
 
     public function test_reset_password_screen_can_be_rendered()

@@ -4,7 +4,8 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
-use App\Http\Responses\UniformPasswordResetLinkResponse;
+use App\Http\Responses\PasswordResetLinkFailedResponse;
+use App\Http\Responses\PasswordResetLinkSentResponse;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -24,9 +25,9 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // Same answer for known and unknown emails (no account enumeration).
-        $this->app->singleton(FailedPasswordResetLinkRequestResponse::class, UniformPasswordResetLinkResponse::class);
-        $this->app->singleton(SuccessfulPasswordResetLinkRequestResponse::class, UniformPasswordResetLinkResponse::class);
+        // Plain, role-aware wording for the forgot-password form.
+        $this->app->singleton(FailedPasswordResetLinkRequestResponse::class, PasswordResetLinkFailedResponse::class);
+        $this->app->singleton(SuccessfulPasswordResetLinkRequestResponse::class, PasswordResetLinkSentResponse::class);
     }
 
     /**
