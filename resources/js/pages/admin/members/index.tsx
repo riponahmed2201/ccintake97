@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import AdminLayout from '@/layouts/admin-layout';
 import {
@@ -42,6 +42,7 @@ import {
 import {
     Download,
     Search,
+    X,
     ShieldCheck,
     CheckCircle2,
     Ban,
@@ -169,6 +170,27 @@ export default function MembersIndex({
     const handleSearchSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         applyFilter('search', search);
+    };
+
+    // Search as you type: wait a moment after the last keystroke, then filter. Enter still searches at once.
+    const firstRun = useRef(true);
+    useEffect(() => {
+        if (firstRun.current) {
+            firstRun.current = false;
+            return;
+        }
+        if (search === (filters.search || '')) return;
+        const timer = window.setTimeout(
+            () => applyFilter('search', search),
+            400,
+        );
+        return () => window.clearTimeout(timer);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [search]);
+
+    const clearSearch = () => {
+        setSearch('');
+        applyFilter('search', '');
     };
 
     const handleApprove = (id: number) => {
@@ -488,11 +510,23 @@ export default function MembersIndex({
                         >
                             <Search className="absolute top-3 left-3 size-4 text-[#99A1B7]" />
                             <Input
+                                type="search"
+                                aria-label="Search members"
                                 placeholder="Search by name, email, cadet number or ID..."
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                className={`${fieldClass} pl-9`}
+                                className={`${fieldClass} pr-9 pl-9 [&::-webkit-search-cancel-button]:hidden`}
                             />
+                            {search && (
+                                <button
+                                    type="button"
+                                    onClick={clearSearch}
+                                    aria-label="Clear search"
+                                    className="absolute top-1/2 right-2.5 flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[#99A1B7] transition-colors hover:bg-[#F1F1F4] hover:text-[#071437]"
+                                >
+                                    <X className="size-3.5" />
+                                </button>
+                            )}
                         </form>
 
                         <Select
