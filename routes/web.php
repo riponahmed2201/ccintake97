@@ -104,6 +104,8 @@ Route::middleware(['auth', 'role_or_permission:super_admin|admin.access'])
         Route::get('/members/{id}/edit', [Admin\MemberController::class, 'edit'])->name('members.edit');
         Route::get('/members/{id}', [Admin\MemberController::class, 'show'])->name('members.show');
         Route::put('/members/{id}', [Admin\MemberController::class, 'update'])->name('members.update');
+        Route::post('/members/{id}/photo', [Admin\MemberController::class, 'uploadPhoto'])->name('members.photo.upload');
+        Route::delete('/members/{id}/photo', [Admin\MemberController::class, 'removePhoto'])->name('members.photo.remove');
         Route::post('/members/{id}/approve', [Admin\MemberController::class, 'approve'])->name('members.approve');
         Route::post('/members/{id}/verify', [Admin\MemberController::class, 'verify'])->name('members.verify');
         Route::post('/members/{id}/suspend', [Admin\MemberController::class, 'suspend'])->name('members.suspend');

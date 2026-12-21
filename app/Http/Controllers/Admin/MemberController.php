@@ -18,6 +18,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -173,6 +174,49 @@ class MemberController extends Controller
             'bloodGroups' => CadetProfileOptions::BLOOD_GROUPS,
             'jobTypes' => ProfessionCategory::options($member->profile?->job_type),
         ]);
+    }
+
+    /** Admin sets or replaces a member's profile photo (the same photo the member can change on their own profile). */
+    public function uploadPhoto(Request $request, int $id): RedirectResponse
+    {
+        $member = Member::with('user')->findOrFail($id);
+
+        $request->validate([
+            'photo' => 'required|image|max:5120',
+        ], [
+            'photo.max' => 'The photo is larger than 5 MB. Please choose a smaller image.',
+        ]);
+
+        $user = $member->user;
+        $previous = $user->avatar_path;
+
+        $user->avatar_path = $request->file('photo')->store('avatars', 'public');
+        $user->save();
+
+        if ($previous) {
+            Storage::disk('public')->delete($previous);
+        }
+
+        AuditLog::log('member.photo_updated_by_admin', 'members', $member->id, ['avatar_path' => $previous], ['avatar_path' => $user->avatar_path]);
+
+        return back()->with('success', 'Profile photo updated.');
+    }
+
+    public function removePhoto(int $id): RedirectResponse
+    {
+        $member = Member::with('user')->findOrFail($id);
+        $user = $member->user;
+        $previous = $user->avatar_path;
+
+        if ($previous) {
+            Storage::disk('public')->delete($previous);
+            $user->avatar_path = null;
+            $user->save();
+
+            AuditLog::log('member.photo_removed_by_admin', 'members', $member->id, ['avatar_path' => $previous], ['avatar_path' => null]);
+        }
+
+        return back()->with('success', 'Profile photo removed.');
     }
 
     public function update(Request $request, int $id): RedirectResponse

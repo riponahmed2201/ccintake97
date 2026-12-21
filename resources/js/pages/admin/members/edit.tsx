@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Head, Link, useForm } from '@inertiajs/react';
+import React, { useRef, useState } from 'react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import { CountryInput } from '@/components/country-input';
 import AdminLayout from '@/layouts/admin-layout';
 import { Button } from '@/components/ui/button';
@@ -21,6 +21,8 @@ import {
     Save,
     X,
 } from 'lucide-react';
+import { checkImageSize } from '@/lib/utils';
+import { ImagePlus, Trash2 } from 'lucide-react';
 import type { College, Industry, Member } from '@/types';
 
 interface AdminMemberEditProps {
@@ -194,6 +196,45 @@ export default function AdminMemberEdit({
         ? member.profile.children_names
         : [];
     const [step, setStep] = useState(0);
+    const photoInput = useRef<HTMLInputElement | null>(null);
+    const [photoBusy, setPhotoBusy] = useState(false);
+    const [photoError, setPhotoError] = useState<string | null>(null);
+    const photoSrc = member.user?.avatar_path
+        ? `/storage/${String(member.user.avatar_path).replace(/^\/+/, '')}`
+        : null;
+
+    const uploadPhoto = (file: File | null) => {
+        if (!file) return;
+        setPhotoError(null);
+        setPhotoBusy(true);
+        router.post(
+            `/admin/members/${member.id}/photo`,
+            { photo: file },
+            {
+                forceFormData: true,
+                preserveScroll: true,
+                preserveState: true,
+                onError: (errors) =>
+                    setPhotoError(
+                        errors.photo || 'Could not upload the photo.',
+                    ),
+                onFinish: () => {
+                    setPhotoBusy(false);
+                    if (photoInput.current) photoInput.current.value = '';
+                },
+            },
+        );
+    };
+
+    const removePhoto = () => {
+        if (!window.confirm('Remove this member’s profile photo?')) return;
+        setPhotoBusy(true);
+        router.delete(`/admin/members/${member.id}/photo`, {
+            preserveScroll: true,
+            preserveState: true,
+            onFinish: () => setPhotoBusy(false),
+        });
+    };
     const [stepNotice, setStepNotice] = useState<string | null>(null);
 
     const form = useForm({
@@ -397,6 +438,79 @@ export default function AdminMemberEdit({
                             title={STEPS[0].title}
                             subtitle={STEPS[0].hint}
                         >
+                            <div className="mb-5 flex items-center gap-4 rounded-xl border border-[#F1F1F4] bg-[#FCFCFC] p-4">
+                                <span className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#F1F6FF] text-[24px] font-semibold text-[#1B84FF] ring-2 ring-white">
+                                    {photoSrc ? (
+                                        <img
+                                            src={photoSrc}
+                                            alt={member.user?.name || 'Member'}
+                                            className="size-full object-cover"
+                                        />
+                                    ) : (
+                                        (member.user?.name || 'M').charAt(0)
+                                    )}
+                                </span>
+                                <div className="min-w-0">
+                                    <p className="text-[13px] font-semibold text-[#071437]">
+                                        Profile photo
+                                    </p>
+                                    <p className="mt-0.5 text-[12px] text-[#78829D]">
+                                        JPG, PNG or WebP, max 5 MB. This is the
+                                        photo the member sees on their own
+                                        profile.
+                                    </p>
+                                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                                        <input
+                                            ref={photoInput}
+                                            type="file"
+                                            accept="image/*"
+                                            className="hidden"
+                                            onChange={(e) =>
+                                                uploadPhoto(
+                                                    checkImageSize(
+                                                        e.target.files?.[0],
+                                                    ),
+                                                )
+                                            }
+                                        />
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="outline"
+                                            disabled={photoBusy}
+                                            onClick={() =>
+                                                photoInput.current?.click()
+                                            }
+                                            className="h-8 rounded-lg border-[#DBDFE9] bg-white px-3 text-[12px] font-semibold text-[#4B5675]"
+                                        >
+                                            <ImagePlus className="mr-1.5 size-3.5" />
+                                            {photoBusy
+                                                ? 'Working…'
+                                                : photoSrc
+                                                  ? 'Replace photo'
+                                                  : 'Upload photo'}
+                                        </Button>
+                                        {photoSrc && (
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="ghost"
+                                                disabled={photoBusy}
+                                                onClick={removePhoto}
+                                                className="h-8 rounded-lg px-3 text-[12px] font-semibold text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                                            >
+                                                <Trash2 className="mr-1.5 size-3.5" />
+                                                Remove
+                                            </Button>
+                                        )}
+                                    </div>
+                                    {photoError && (
+                                        <p className="mt-1.5 text-[12px] text-rose-600">
+                                            {photoError}
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                                 <div>
                                     <FieldLabel required>Full Name</FieldLabel>
