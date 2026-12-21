@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Http\Responses\UniformPasswordResetLinkResponse;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -36,6 +37,22 @@ class PasswordResetTest extends TestCase
         $this->post(route('password.email'), ['email' => $user->email]);
 
         Notification::assertSentTo($user, ResetPassword::class);
+    }
+
+    public function test_unknown_and_known_emails_get_the_same_answer(): void
+    {
+        Notification::fake();
+
+        $user = User::factory()->create();
+
+        $known = $this->from(route('password.request'))->post(route('password.email'), ['email' => $user->email]);
+        $unknown = $this->from(route('password.request'))->post(route('password.email'), ['email' => 'nobody@example.org']);
+
+        $known->assertSessionHas('status', UniformPasswordResetLinkResponse::MESSAGE)->assertSessionHasNoErrors();
+        $unknown->assertSessionHas('status', UniformPasswordResetLinkResponse::MESSAGE)->assertSessionHasNoErrors();
+
+        Notification::assertSentTo($user, ResetPassword::class);
+        Notification::assertCount(1);
     }
 
     public function test_reset_password_screen_can_be_rendered()

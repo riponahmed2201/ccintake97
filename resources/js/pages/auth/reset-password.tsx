@@ -33,7 +33,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                                 name="email"
                                 autoComplete="email"
                                 value={email}
-                                className="mt-1 block w-full"
+                                className="mt-1 block h-12 w-full rounded-xl border-[#0B1220]/10 bg-[#0B1220]/[0.03] text-[15px] shadow-none"
                                 readOnly
                             />
                             <InputError
@@ -48,7 +48,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                                 id="password"
                                 name="password"
                                 autoComplete="new-password"
-                                className="mt-1 block w-full"
+                                className="mt-1 block h-12 w-full rounded-xl border-[#0B1220]/10 text-[15px] shadow-none focus-visible:border-[#8B0505] focus-visible:ring-4 focus-visible:ring-[#5E0A0A]/15"
                                 autoFocus
                                 placeholder="Password"
                                 passwordrules={passwordRules}
@@ -64,7 +64,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                                 id="password_confirmation"
                                 name="password_confirmation"
                                 autoComplete="new-password"
-                                className="mt-1 block w-full"
+                                className="mt-1 block h-12 w-full rounded-xl border-[#0B1220]/10 text-[15px] shadow-none focus-visible:border-[#8B0505] focus-visible:ring-4 focus-visible:ring-[#5E0A0A]/15"
                                 placeholder="Confirm password"
                                 passwordrules={passwordRules}
                             />
@@ -76,7 +76,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
 
                         <Button
                             type="submit"
-                            className="mt-4 w-full"
+                            className="mt-4 h-12 w-full rounded-xl bg-[#5E0A0A] text-[15px] font-medium text-white hover:bg-[#8B0505]"
                             disabled={processing}
                             data-test="reset-password-button"
                         >
@@ -91,6 +91,6 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
 }
 
 ResetPassword.layout = {
-    title: 'Reset password',
-    description: 'Please enter your new password below',
+    title: 'Choose a new password',
+    description: 'Enter a new password for your member account.',
 };
