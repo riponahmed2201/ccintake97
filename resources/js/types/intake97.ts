@@ -344,7 +344,11 @@ export interface Initiative {
     title: string;
     slug: string;
     category:
-        'scholarship' | 'welfare' | 'medical' | 'emergency' | 'mentorship';
+        | 'scholarship'
+        | 'welfare'
+        | 'medical'
+        | 'emergency'
+        | 'mentorship';
     description?: string;
     coordinator_member_id?: number;
     coordinator?: Member;

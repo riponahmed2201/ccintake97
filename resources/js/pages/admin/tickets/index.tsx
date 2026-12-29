@@ -238,7 +238,7 @@ export default function TicketsIndex({
                         <Table>
                             <TableHeader className="bg-[#FCFCFC]">
                                 <TableRow className="border-[#F1F1F4] hover:bg-transparent">
-                                    <TableHead className="w-20 whitespace-nowrap px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">
+                                    <TableHead className="w-20 px-5 py-3.5 text-[11.5px] font-semibold tracking-wide whitespace-nowrap text-[#78829D] uppercase">
                                         SL No
                                     </TableHead>
                                     <TableHead className="px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">
@@ -328,7 +328,7 @@ export default function TicketsIndex({
                                             <TableCell className="px-5 py-3.5 text-right">
                                                 <Link
                                                     href={`/admin/tickets/${t.id}`}
-                                                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#DBDFE9] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#071437] transition-colors hover:border-[#1B84FF] hover:bg-[#F1F6FF] hover:text-[#1B84FF]"
+                                                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#DBDFE9] bg-white px-3 py-1.5 text-[12px] font-semibold whitespace-nowrap text-[#071437] transition-colors hover:border-[#1B84FF] hover:bg-[#F1F6FF] hover:text-[#1B84FF]"
                                                 >
                                                     View Ticket{' '}
                                                     <ArrowRight className="size-3.5" />

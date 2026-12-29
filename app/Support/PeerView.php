@@ -66,7 +66,7 @@ class PeerView
             $profile->designation = null;
         }
         if ($hidden('country')) {
-            $profile->country_code = null;
+            $profile->setAttribute('country_code', null);
         }
         if ($hidden('city')) {
             $profile->city = null;

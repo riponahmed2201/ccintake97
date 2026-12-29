@@ -207,7 +207,11 @@ class ArticleController extends Controller
         }
     }
 
-    /** Categories with how many articles (deleted ones too) use each, so only unused ones can go. */
+    /**
+     * Categories with how many articles (deleted ones too) use each, so only unused ones can go.
+     *
+     * @return Collection<int, ArticleCategory>
+     */
     private function editableCategories(): Collection
     {
         return ArticleCategory::withCount(['articles' => fn ($query) => $query->withTrashed()])

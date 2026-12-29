@@ -19,7 +19,7 @@ class NotificationController extends Controller
             ->latest('created_at')
             ->paginate(15)
             // Raw rows carry no timezone; send one so the browser shows the viewer's local time.
-            ->through(function (object $row): object {
+            ->through(function (\stdClass $row): \stdClass {
                 $row->created_at = Carbon::parse($row->created_at)->toIso8601String();
 
                 return $row;
@@ -36,7 +36,7 @@ class NotificationController extends Controller
     {
         $mine = DB::table('notifications')->where('id', $id)->where('notifiable_id', $request->user()->id);
         $notification = $mine->first();
-        abort_unless($notification, 404);
+        abort_if($notification === null, 404);
         $mine->update(['read_at' => $notification->read_at ?? now()]);
 
         $url = json_decode($notification->data, true)['url'] ?? null;
