@@ -31,6 +31,7 @@ class GalleryItem extends Model
 
     protected $appends = ['image_url'];
 
+    /** @return BelongsTo<College, $this> */
     public function college(): BelongsTo
     {
         return $this->belongsTo(College::class);
@@ -39,7 +40,7 @@ class GalleryItem extends Model
     /**
      * The colleges that appear in a list of gallery rows, for the college filter buttons.
      *
-     * @param  Collection<int, array<string, mixed>>  $rows  each with a "college" short name or null
+     * @param  Collection<int, covariant array<string, mixed>>  $rows  each with a "college" short name or null
      * @return EloquentCollection<int, College>
      */
     public static function collegesIn(Collection $rows): EloquentCollection

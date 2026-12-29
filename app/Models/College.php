@@ -46,7 +46,7 @@ class College extends Model
      */
     public static function selectableFor(?int $currentId): Collection
     {
-        return static::query()
+        return self::query()
             ->where('is_participating', true)
             ->when($currentId, fn ($query) => $query->orWhere('id', $currentId))
             ->orderBy('display_order')

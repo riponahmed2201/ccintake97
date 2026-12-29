@@ -39,10 +39,16 @@ class SupportTicketMessage extends Model
      */
     public static function storeImages(array $files, SupportTicket $ticket): ?array
     {
-        return collect($files)
-            ->map(fn (UploadedFile $file) => $file->store("ticket-attachments/{$ticket->id}", 'local'))
-            ->values()
-            ->all() ?: null;
+        $paths = array_map(function (UploadedFile $file) use ($ticket): string {
+            $path = $file->store("ticket-attachments/{$ticket->id}", 'local');
+            if ($path === false) {
+                throw new \RuntimeException('The uploaded image could not be stored.');
+            }
+
+            return $path;
+        }, array_values($files));
+
+        return $paths ?: null;
     }
 
     /** Streams one attached image from the private disk. Callers check who may see the message. */

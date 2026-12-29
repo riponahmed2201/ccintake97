@@ -78,7 +78,7 @@ trait ScopesPhotosToCollege
      * The colleges this user can file photos under, with how many each already has.
      *
      * @param  class-string<Model>  $model
-     * @return Collection<int, array{id: int, name: string, short_name: string, display_order: int, photos: int}>
+     * @return Collection<int, array{id: int, name: string, short_name: string|null, display_order: int, photos: int}>
      */
     private function collegeOptions(string $model, ?int $ownCollegeId): Collection
     {

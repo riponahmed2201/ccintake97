@@ -109,6 +109,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->hasMany(AuditLog::class);
     }
 
+    /** @return BelongsTo<College, $this> */
     public function managedCollege(): BelongsTo
     {
         return $this->belongsTo(College::class, 'managed_college_id');

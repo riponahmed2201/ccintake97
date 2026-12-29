@@ -123,7 +123,8 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
     const address = (parts: (string | null | undefined)[]) =>
         parts.filter(Boolean).join(', ');
 
-    const sections: [string, LucideIcon, [string, unknown][]][] = [
+    type FieldValue = string | number | null | undefined;
+    const sections: [string, LucideIcon, [string, FieldValue][]][] = [
         [
             'Basic Information',
             User,

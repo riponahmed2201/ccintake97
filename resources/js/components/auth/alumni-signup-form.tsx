@@ -100,7 +100,7 @@ export function AlumniSignupForm({
     const passwordChecks = [
         {
             label: '8+ characters',
-            met: [...data.password].length >= 8,
+            met: Array.from(data.password).length >= 8,
             required: true,
         },
         {

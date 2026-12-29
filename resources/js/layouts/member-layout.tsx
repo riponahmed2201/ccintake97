@@ -412,7 +412,7 @@ export default function MemberLayout({
                             href="/"
                             title="Public Website"
                             aria-label="Public Site"
-                            className="hidden h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[#DBDFE9] bg-white px-3 whitespace-nowrap text-[12.5px] font-medium text-[#4B5675] transition-colors hover:bg-[#F9F9F9] hover:text-[#071437] sm:inline-flex"
+                            className="hidden h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[#DBDFE9] bg-white px-3 text-[12.5px] font-medium whitespace-nowrap text-[#4B5675] transition-colors hover:bg-[#F9F9F9] hover:text-[#071437] sm:inline-flex"
                         >
                             <span className="hidden lg:inline">
                                 Public Site

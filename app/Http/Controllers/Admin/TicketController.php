@@ -81,7 +81,7 @@ class TicketController extends Controller
             ...SupportTicketMessage::IMAGE_RULES,
         ], ['member_id.required' => 'Choose a member.'] + SupportTicketMessage::IMAGE_MESSAGES);
 
-        $owner = Member::findOrFail($validated['member_id'])->user_id;
+        $owner = Member::whereKey($validated['member_id'])->firstOrFail()->user_id;
 
         $ticket = DB::transaction(function () use ($request, $validated, $owner) {
             $ticket = SupportTicket::create([

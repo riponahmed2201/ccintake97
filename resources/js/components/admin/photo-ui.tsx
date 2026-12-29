@@ -361,7 +361,7 @@ export function PhotoDropzone({
             onDrop={(e) => {
                 e.preventDefault();
                 setDragging(false);
-                picker.pick(e.dataTransfer.files[0]);
+                void picker.pick(e.dataTransfer.files[0]);
             }}
             className={`flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed p-3 text-[12.5px] font-medium text-[#4B5675] transition-colors hover:border-[#1B84FF] ${dragging ? 'border-[#1B84FF] bg-[#F1F6FF]' : 'border-[#DBDFE9] bg-[#FCFCFC]'}`}
         >

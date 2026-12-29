@@ -53,7 +53,8 @@ export function ProfilePreview({
         !approved &&
         ['submitted', 'under_review'].includes(application?.status ?? '');
 
-    const sections: [string, number, [string, unknown][]][] = [
+    type FieldValue = string | number | null | undefined;
+    const sections: [string, number, [string, FieldValue][]][] = [
         [
             'Basic Information',
             0,
