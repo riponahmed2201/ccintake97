@@ -956,7 +956,7 @@ export default function MembersIndex({
                                 <Input
                                     required
                                     type="password"
-                                    minLength={8}
+                                    minLength={7}
                                     value={registerForm.data.password}
                                     onChange={(e) =>
                                         registerForm.setData(
@@ -964,7 +964,7 @@ export default function MembersIndex({
                                             e.target.value,
                                         )
                                     }
-                                    placeholder="8+ characters with A–Z, a–z and 0–9"
+                                    placeholder="7+ characters with A–Z, a–z and 0–9"
                                     className={fieldClass}
                                 />
                                 {registerForm.errors.password && (

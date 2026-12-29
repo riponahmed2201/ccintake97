@@ -877,7 +877,7 @@ export default function UsersIndex({
                                         onChange={(e) =>
                                             setNewPassword(e.target.value)
                                         }
-                                        placeholder="8+ characters with A–Z, a–z and 0–9"
+                                        placeholder="7+ characters with A–Z, a–z and 0–9"
                                         className={fieldClass}
                                         required
                                     />

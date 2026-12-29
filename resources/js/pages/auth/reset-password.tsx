@@ -50,7 +50,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                                 autoComplete="new-password"
                                 className="mt-1 block h-12 w-full rounded-xl border-[#0B1220]/10 text-[15px] shadow-none focus-visible:border-[#8B0505] focus-visible:ring-4 focus-visible:ring-[#5E0A0A]/15"
                                 autoFocus
-                                placeholder="8+ characters with A–Z, a–z and 0–9"
+                                placeholder="7+ characters with A–Z, a–z and 0–9"
                                 passwordrules={passwordRules}
                             />
                             <InputError message={errors.password} />

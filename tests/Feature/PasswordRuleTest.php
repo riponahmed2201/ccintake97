@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 use Tests\TestCase;
 
-/** Every place a password is set follows the same rule: 8+, a capital, a small letter and a number. */
+/** Every place a password is set follows the same rule: 7+, a capital, a small letter and a number. */
 class PasswordRuleTest extends TestCase
 {
     use RefreshDatabase;

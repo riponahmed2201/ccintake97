@@ -135,7 +135,7 @@ export default function Security(props: Props) {
                                             name="password"
                                             className={fieldClass}
                                             autoComplete="new-password"
-                                            placeholder="8+ characters with A–Z, a–z and 0–9"
+                                            placeholder="7+ characters with A–Z, a–z and 0–9"
                                             passwordrules={props.passwordRules}
                                         />
                                         <InputError

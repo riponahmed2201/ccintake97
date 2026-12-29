@@ -572,7 +572,7 @@ export default function AdminMemberEdit({
                                     <FieldLabel>New Password</FieldLabel>
                                     <Input
                                         type="password"
-                                        minLength={8}
+                                        minLength={7}
                                         value={form.data.password}
                                         onChange={(e) =>
                                             form.setData(
@@ -584,7 +584,7 @@ export default function AdminMemberEdit({
                                         className={fieldClass}
                                     />
                                     <p className="mt-1 text-[12px] text-[#78829D]">
-                                        8+ characters with A–Z, a–z and 0–9
+                                        7+ characters with A–Z, a–z and 0–9
                                     </p>
                                     <ErrorText message={form.errors.password} />
                                 </div>

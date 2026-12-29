@@ -89,7 +89,7 @@ export function AlumniSignupForm({
         const p = data.password;
         if (!p) return 0;
         let s = 0;
-        if (p.length >= 8) s++;
+        if (p.length >= 7) s++;
         if (p.length >= 12) s++;
         if (/[A-Z]/.test(p) && /[a-z]/.test(p)) s++;
         if (/\d/.test(p) || /[^A-Za-z0-9]/.test(p)) s++;
@@ -99,8 +99,8 @@ export function AlumniSignupForm({
     // Mirrors Password::defaults() in AppServiceProvider.
     const passwordChecks = [
         {
-            label: '8+ characters',
-            met: Array.from(data.password).length >= 8,
+            label: '7+ characters',
+            met: Array.from(data.password).length >= 7,
             required: true,
         },
         {
@@ -206,7 +206,7 @@ export function AlumniSignupForm({
                     <input
                         data-signup-error={!!err.password}
                         required
-                        minLength={8}
+                        minLength={7}
                         type={showPassword ? 'text' : 'password'}
                         autoComplete="new-password"
                         placeholder="Create a password"

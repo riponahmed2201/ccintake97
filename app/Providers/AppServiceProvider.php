@@ -41,7 +41,7 @@ class AppServiceProvider extends ServiceProvider
         // passwords. The leaked-password lookup calls an outside API, so it
         // runs in production only.
         Password::defaults(function (): Password {
-            $rule = Password::min(8)->mixedCase()->numbers();
+            $rule = Password::min(7)->mixedCase()->numbers();
 
             return app()->isProduction() ? $rule->uncompromised() : $rule;
         });
