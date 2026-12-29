@@ -1,4 +1,4 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { Info, Lightbulb, Menu, Search, TriangleAlert, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -59,7 +59,6 @@ const blockId = (section: Section, index: number) =>
     `${section.id}-${index + 1}`;
 
 export default function UserManual({ sections }: { sections: Section[] }) {
-    const { auth } = usePage().props as { auth?: { user?: unknown } };
     const [query, setQuery] = useState('');
     const [menuOpen, setMenuOpen] = useState(false);
     const [activeId, setActiveId] = useState(sections[0]?.id ?? '');
@@ -133,10 +132,10 @@ export default function UserManual({ sections }: { sections: Section[] }) {
                     />
                 </label>
                 <Link
-                    href={auth?.user ? '/dashboard' : '/login'}
+                    href="/dashboard"
                     className="shrink-0 rounded-lg bg-[#8B0505] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#5E0A0A]"
                 >
-                    {auth?.user ? 'Portal' : 'Sign in'}
+                    Portal
                 </Link>
             </header>
 
@@ -183,18 +182,6 @@ export default function UserManual({ sections }: { sections: Section[] }) {
                     <h1 className="mt-2 text-[28px] font-bold">
                         How to use ccIntake97
                     </h1>
-                    {!auth?.user && (
-                        <p className="mt-3 text-[13.5px] text-[#4B5675]">
-                            Admin?{' '}
-                            <Link
-                                href="/login"
-                                className="font-semibold text-[#8B0505] underline"
-                            >
-                                Sign in
-                            </Link>{' '}
-                            to read the Admin Panel chapters.
-                        </p>
-                    )}
 
                     {visible.length === 0 && (
                         <p className="mt-10 text-[#4B5675]">

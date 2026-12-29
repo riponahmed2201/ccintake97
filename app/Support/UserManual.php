@@ -12,20 +12,20 @@ use App\Models\User;
  *
  * @phpstan-type Note array{type: 'note'|'warning'|'tip', text: string}
  * @phpstan-type Block array{heading: string, text?: string, steps?: list<string>, items?: list<string>, notes?: list<Note>, shot?: array{file: string, caption: string}}
- * @phpstan-type Section array{id: string, group: string, audience: 'public'|'gallery'|'admin', title: string, intro: string, blocks: list<Block>}
+ * @phpstan-type Section array{id: string, group: string, audience: 'member'|'gallery'|'admin', title: string, intro: string, blocks: list<Block>}
  */
 class UserManual
 {
     /**
      * @return list<Section>
      */
-    public static function sectionsFor(?User $user): array
+    public static function sectionsFor(User $user): array
     {
-        $isAdmin = $user !== null && ($user->hasRole('super_admin') || $user->can('admin.access'));
-        $managesPhotos = $isAdmin || ($user !== null && ($user->isCollegeGalleryAdmin() || $user->can('gallery.manage')));
+        $isAdmin = $user->hasRole('super_admin') || $user->can('admin.access');
+        $managesPhotos = $isAdmin || $user->isCollegeGalleryAdmin() || $user->can('gallery.manage');
 
         return array_values(array_filter(self::sections(), fn (array $section): bool => match ($section['audience']) {
-            'public' => true,
+            'member' => true,
             'gallery' => $managesPhotos,
             'admin' => $isAdmin,
         }));
@@ -50,7 +50,7 @@ class UserManual
             [
                 'id' => 'introduction',
                 'group' => $group,
-                'audience' => 'public',
+                'audience' => 'member',
                 'title' => 'Introduction',
                 'intro' => 'ccIntake97 is the portal for cadet college alumni of the 1997 intake. This manual shows you, step by step, how to open an account, complete your profile and use the portal.',
                 'blocks' => [
@@ -78,7 +78,7 @@ class UserManual
             [
                 'id' => 'registration',
                 'group' => $group,
-                'audience' => 'public',
+                'audience' => 'member',
                 'title' => 'Registration',
                 'intro' => 'You only need a name, an email address and a password to open an account. College details are added later in your profile.',
                 'blocks' => [
@@ -100,7 +100,7 @@ class UserManual
             [
                 'id' => 'sign-in',
                 'group' => $group,
-                'audience' => 'public',
+                'audience' => 'member',
                 'title' => 'Sign in and password',
                 'intro' => 'Use the email address and password you registered with.',
                 'blocks' => [
@@ -140,7 +140,7 @@ class UserManual
             [
                 'id' => 'overview',
                 'group' => $group,
-                'audience' => 'public',
+                'audience' => 'member',
                 'title' => 'Overview (Dashboard)',
                 'intro' => 'This is the first page after you sign in. It shows how complete your profile is, upcoming events and announcements.',
                 'blocks' => [
@@ -158,7 +158,7 @@ class UserManual
             [
                 'id' => 'profile',
                 'group' => $group,
-                'audience' => 'public',
+                'audience' => 'member',
                 'title' => 'My Profile',
                 'intro' => 'Your profile is filled in over six steps. Click **Save** or **Next** after each step.',
                 'blocks' => [
@@ -188,7 +188,7 @@ class UserManual
             [
                 'id' => 'digital-id',
                 'group' => $group,
-                'audience' => 'public',
+                'audience' => 'member',
                 'title' => 'Digital Alumni ID',
                 'intro' => 'Your digital membership card, which you can show at reunions and events.',
                 'blocks' => [
@@ -206,7 +206,7 @@ class UserManual
             [
                 'id' => 'directory',
                 'group' => $group,
-                'audience' => 'public',
+                'audience' => 'member',
                 'title' => 'Directory, My College and connections',
                 'intro' => 'Find your batchmates and connect with them.',
                 'blocks' => [
@@ -233,7 +233,7 @@ class UserManual
             [
                 'id' => 'events',
                 'group' => $group,
-                'audience' => 'public',
+                'audience' => 'member',
                 'title' => 'Reunions & Events',
                 'intro' => 'Register online for upcoming reunions and gatherings.',
                 'blocks' => [
@@ -255,7 +255,7 @@ class UserManual
             [
                 'id' => 'community',
                 'group' => $group,
-                'audience' => 'public',
+                'audience' => 'member',
                 'title' => 'News, Gallery, Business and Mentorship',
                 'intro' => 'Community news, photos, businesses and advice.',
                 'blocks' => [
@@ -289,7 +289,7 @@ class UserManual
             [
                 'id' => 'support',
                 'group' => $group,
-                'audience' => 'public',
+                'audience' => 'member',
                 'title' => 'Help & Support',
                 'intro' => 'If you have a problem or a question, open a ticket. The committee replies there.',
                 'blocks' => [

@@ -13,13 +13,20 @@ class UserManualTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guests_read_the_member_guide_without_the_admin_chapters(): void
+    public function test_guests_are_sent_to_sign_in(): void
     {
-        $this->get('/user-manual')
+        $this->get('/user-manual')->assertRedirect(route('login'));
+        $this->get('/user-manual/shots/dashboard.jpg')->assertRedirect(route('login'));
+    }
+
+    public function test_members_read_the_member_guide_without_the_admin_chapters(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get('/user-manual')
             ->assertOk()
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('user-manual')
-                ->where('sections', fn ($sections) => collect($sections)->pluck('id')->contains('registration')
+                ->where('sections', fn ($sections) => collect($sections)->pluck('id')->contains('profile')
                     && collect($sections)->pluck('group')->doesntContain('Admin Panel')));
 
         $this->get('/user-manual/shots/admin-members.jpg')->assertNotFound();

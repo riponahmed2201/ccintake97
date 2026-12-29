@@ -455,6 +455,18 @@ export default function AdminLayout({
                     {/* Right Toolbar Actions */}
                     <div className="flex items-center gap-2 sm:gap-2.5">
                         <Link
+                            href="/user-manual"
+                            title="User Manual"
+                            aria-label="User Manual"
+                            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[#DBDFE9] bg-white px-2.5 text-[12.5px] font-medium whitespace-nowrap text-[#4B5675] transition-colors hover:bg-[#F9F9F9] hover:text-[#071437] lg:px-3"
+                        >
+                            <BookOpen className="size-3.5 text-[#99A1B7]" />
+                            <span className="hidden lg:inline">
+                                User Manual
+                            </span>
+                        </Link>
+
+                        <Link
                             href="/"
                             title="Public Website"
                             className="hidden items-center gap-1.5 rounded-lg border border-[#DBDFE9] bg-white px-3 py-1.5 text-[12.5px] font-medium text-[#4B5675] transition-colors hover:bg-[#F9F9F9] hover:text-[#071437] sm:inline-flex"
