@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import BrandMark from '@/components/brand-mark';
 import { Link, usePage } from '@inertiajs/react';
 import {
+    BookOpen,
     LayoutDashboard,
     UserCircle,
     QrCode,
@@ -47,7 +48,12 @@ interface MemberLayoutProps {
 }
 
 // Mirrors the routes outside the "profile.complete" group in routes/web.php.
-const ALWAYS_OPEN = ['/member/dashboard', '/member/profile', '/member/tickets'];
+const ALWAYS_OPEN = [
+    '/member/dashboard',
+    '/member/profile',
+    '/member/tickets',
+    '/user-manual',
+];
 
 const NAV_GROUPS = [
     {
@@ -122,6 +128,7 @@ const NAV_GROUPS = [
                 href: '/member/tickets',
                 icon: LifeBuoy,
             },
+            { label: 'User Manual', href: '/user-manual', icon: BookOpen },
         ],
     },
 ];

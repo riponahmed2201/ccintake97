@@ -162,6 +162,14 @@ export function LandingFooter() {
                                     Contact secretariat
                                 </Link>
                             </li>
+                            <li>
+                                <Link
+                                    href="/user-manual"
+                                    className="text-white/75 transition-colors hover:text-white"
+                                >
+                                    User manual
+                                </Link>
+                            </li>
                         </ul>
                         <div className="mt-6 space-y-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4.5 text-sm text-white/80 backdrop-blur-sm">
                             <a

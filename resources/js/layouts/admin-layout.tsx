@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import BrandMark from '@/components/brand-mark';
 import { Link, usePage } from '@inertiajs/react';
 import {
+    BookOpen,
     LayoutDashboard,
     Users,
     FileCheck2,
@@ -185,11 +186,16 @@ const NAV_GROUPS = [
                 top: true,
                 icon: Settings,
             },
+            { label: 'User Manual', href: '/user-manual', icon: BookOpen },
         ],
     },
 ];
 
-const COLLEGE_ADMIN_PAGES = ['/admin/gallery', '/admin/story-photos'];
+const COLLEGE_ADMIN_PAGES = [
+    '/admin/gallery',
+    '/admin/story-photos',
+    '/user-manual',
+];
 
 export default function AdminLayout({
     children,

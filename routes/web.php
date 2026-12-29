@@ -27,6 +27,11 @@ Route::post('/contact', [Public\ContactController::class, 'store'])
     ->middleware('throttle:5,1')
     ->name('contact.store');
 
+Route::get('/user-manual', [Public\UserManualController::class, 'index'])->name('user-manual');
+Route::get('/user-manual/shots/{file}', [Public\UserManualController::class, 'shot'])
+    ->where('file', '[a-z0-9-]+\.jpg')
+    ->name('user-manual.shot');
+
 // The directory is for authenticated members only; guests are sent to login first.
 Route::middleware(['auth'])->group(function () {
     Route::get('/directory', fn (Request $r) => redirect()->route('member.directory.index', $r->query()))->name('directory.public');
