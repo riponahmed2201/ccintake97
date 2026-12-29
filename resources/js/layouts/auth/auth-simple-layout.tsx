@@ -28,9 +28,9 @@ export default function AuthSimpleLayout({
                                 Class of 1997
                             </p>
                             <p className="mb-7 max-w-md text-center font-serif text-[26px] leading-tight text-white sm:text-3xl">
-                                Ten Cadet Colleges.
+                                Ten Cadet Colleges
                                 <span className="block text-[#FFC27D]">
-                                    One verified portal.
+                                    One verified portal
                                 </span>
                             </p>
                             <div className="w-full max-w-[460px] overflow-hidden rounded-3xl bg-white shadow-[0_40px_90px_-30px_rgba(0,0,0,0.6)] ring-1 ring-white/20">

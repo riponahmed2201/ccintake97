@@ -94,7 +94,7 @@ export function LandingReunion({ config }: { config?: ReunionConfig } = {}) {
                                     <>
                                         Grand Reunion{' '}
                                         <em className="font-normal text-brand-gold-bright">
-                                            2027.
+                                            2027
                                         </em>
                                     </>
                                 )

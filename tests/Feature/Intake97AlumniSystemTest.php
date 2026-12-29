@@ -40,7 +40,8 @@ class Intake97AlumniSystemTest extends TestCase
             'password_confirmation' => 'SecurePass97!',
         ]);
 
-        $response->assertRedirect('/member/dashboard');
+        $response->assertRedirect('/login')->assertSessionHas('status');
+        $this->assertGuest();
 
         $this->assertDatabaseHas('users', [
             'email' => 'tariq.97@example.com',
@@ -67,7 +68,8 @@ class Intake97AlumniSystemTest extends TestCase
             'password_confirmation' => 'SecurePass97!',
         ]);
 
-        $response->assertRedirect('/member/dashboard');
+        $response->assertRedirect('/login')->assertSessionHas('status');
+        $this->assertGuest();
 
         $user = User::where('email', 'navid.97@example.com')->first();
 
@@ -208,7 +210,7 @@ class Intake97AlumniSystemTest extends TestCase
         $found = collect($members)->firstWhere('id', $targetMember->id);
 
         $this->assertNotNull($found);
-        $this->assertEquals('[Private]', $found['user']['phone']);
+        $this->assertArrayNotHasKey('phone', $found['user']);
     }
 
     public function test_event_registration_and_qr_attendance_checkin(): void

@@ -110,7 +110,7 @@ export function LandingCommittee({
                                             <h2 className="mt-4 font-serif text-5xl leading-[1.02] font-medium tracking-[-0.015em] text-brand-navy lg:text-[3.75rem]">
                                                 Led by{' '}
                                                 <em className="font-normal text-brand-gold-muted italic">
-                                                    batchmates.
+                                                    batchmates
                                                 </em>
                                             </h2>
                                             <p className="mt-5 max-w-xl text-lg leading-relaxed text-brand-navy/65">
@@ -283,7 +283,7 @@ export function LandingCommittee({
                                 <h3 className="mt-3 font-serif text-3xl font-medium text-[#091324] sm:text-4xl">
                                     The{' '}
                                     <em className="font-normal text-[#8B0505] italic">
-                                        Charter.
+                                        Charter
                                     </em>
                                 </h3>
                             </div>

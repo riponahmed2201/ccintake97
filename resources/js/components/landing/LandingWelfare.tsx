@@ -41,7 +41,7 @@ export function LandingWelfare({
                                 <h2 className="mt-2 font-serif text-3xl font-medium text-[#091324] sm:text-4xl">
                                     Four pillars of{' '}
                                     <em className="font-normal text-[#8B0505] italic">
-                                        brotherhood.
+                                        brotherhood
                                     </em>
                                 </h2>
                                 <p className="mt-3 text-base leading-relaxed text-[#4A4F5C]">
@@ -115,7 +115,7 @@ export function LandingWelfare({
                         <em className="font-normal text-[#FFC27D]">
                             no comrade
                         </em>{' '}
-                        behind.
+                        behind
                     </h2>
                     <p className="mt-6 max-w-lg text-base leading-relaxed text-white/75">
                         Medical lifelines, protected futures for the children of

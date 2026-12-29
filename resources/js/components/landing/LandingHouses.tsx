@@ -4,6 +4,52 @@ import type { MergedCollege } from '@/components/landing/types';
 
 type House = MergedCollege['houseList'][number];
 
+/** House photos are hidden for now. Set to true to bring the photo cards back. */
+const SHOW_HOUSE_PHOTOS: boolean = false;
+
+const FLAG_SHAPE = 'polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%)';
+
+/** Small card without a photo: a soft tint of the house colour, a flag and the name. */
+function CompactHouseCard({ house }: { house: House }) {
+    const colour = (house.color && HOUSE_DOT[house.color]) || '#091324';
+
+    return (
+        <article
+            className="relative isolate flex items-center gap-3 overflow-hidden rounded-xl border bg-white px-3.5 py-4 sm:gap-4 sm:px-5"
+            style={{
+                // Two-digit suffixes are the opacity of the house colour.
+                borderColor: `color-mix(in srgb, ${colour} 35%, #D9DCE3)`,
+                backgroundImage: `linear-gradient(100deg, ${colour}2E, ${colour}12)`,
+            }}
+        >
+            <span
+                aria-hidden="true"
+                className="absolute -top-2 right-5 -z-10 hidden h-[4.75rem] w-12 opacity-[0.14] sm:block"
+                style={{ backgroundColor: colour, clipPath: FLAG_SHAPE }}
+            />
+            <span
+                aria-hidden="true"
+                className="shrink-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]"
+            >
+                <span
+                    className="block h-11 w-7 sm:h-12 sm:w-8"
+                    style={{ backgroundColor: colour, clipPath: FLAG_SHAPE }}
+                />
+            </span>
+            <div className="min-w-0">
+                <h4 className="font-serif text-lg leading-tight font-medium break-words text-brand-navy sm:text-xl">
+                    {house.name}
+                </h4>
+                {house.color && (
+                    <p className="mt-1 text-xs font-medium text-[#4A4F5C]">
+                        {house.color}
+                    </p>
+                )}
+            </div>
+        </article>
+    );
+}
+
 /** A house with no photo yet shows its own colour, so the row never has an empty hole. */
 // Each card without its own photo shows a different part of the college picture.
 const CROP_ORIGINS = ['0% 40%', '100% 40%', '50% 0%', '50% 100%'];
@@ -149,20 +195,28 @@ export function LandingHouses({
                     </h3>
                 </div>
             </div>
-            <div
-                ref={row}
-                className="-mx-5 mt-5 flex snap-x snap-mandatory scroll-px-5 [scrollbar-width:none] gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden"
-            >
-                {houses.map((h, i) => (
-                    <HouseCard
-                        index={i}
-                        key={h.name}
-                        house={h}
-                        fallbackImage={fallbackImage}
-                    />
-                ))}
-            </div>
-            {houses.length > 1 && (
+            {SHOW_HOUSE_PHOTOS ? (
+                <div
+                    ref={row}
+                    className="-mx-5 mt-5 flex snap-x snap-mandatory scroll-px-5 [scrollbar-width:none] gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden"
+                >
+                    {houses.map((h, i) => (
+                        <HouseCard
+                            index={i}
+                            key={h.name}
+                            house={h}
+                            fallbackImage={fallbackImage}
+                        />
+                    ))}
+                </div>
+            ) : (
+                <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] sm:gap-4">
+                    {houses.map((h) => (
+                        <CompactHouseCard key={h.name} house={h} />
+                    ))}
+                </div>
+            )}
+            {SHOW_HOUSE_PHOTOS && houses.length > 1 && (
                 <div
                     className="mt-3 flex items-center justify-center gap-1 sm:hidden"
                     role="group"

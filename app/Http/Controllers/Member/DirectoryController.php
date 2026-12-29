@@ -7,6 +7,7 @@ use App\Models\College;
 use App\Models\Member;
 use App\Models\MemberConnection;
 use App\Models\ProfessionCategory;
+use App\Support\PeerView;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -62,19 +63,76 @@ class DirectoryController extends Controller
         // Apply privacy masking to each member
         $members->getCollection()->transform(function ($m) use ($viewer, $connectedMemberIds) {
             $isConnected = in_array($m->id, $connectedMemberIds);
-            $this->applyPrivacy($m, $viewer, $isConnected);
             $m->setAttribute('is_connected', $isConnected);
+            PeerView::member($m, $viewer, $isConnected, ['is_connected']);
 
             return $m;
         });
 
-        $colleges = College::where('is_participating', true)->orderBy('name')->get(['id', 'name', 'short_name']);
+        $colleges = College::where('is_participating', true)->orderBy('display_order')->get(['id', 'name', 'short_name', 'display_order']);
 
         return Inertia::render('member/directory/index', [
             'members' => $members,
             'colleges' => $colleges,
             'professions' => ProfessionCategory::options(),
             'filters' => $request->only(['search', 'college_id', 'profession', 'country']),
+        ]);
+    }
+
+    /**
+     * The member's own college and the batchmates from it. Like the directory, the list of
+     * members is for verified members only; anyone else sees the college and a notice.
+     */
+    public function myCollege(Request $request): Response
+    {
+        $viewer = $request->user()->member;
+        $college = $viewer?->college;
+        $canSeeMembers = $viewer?->verification_status === 'verified';
+        $search = trim((string) $request->input('search'));
+        $members = null;
+
+        if ($college && $canSeeMembers) {
+            $connectedIds = MemberConnection::where('status', 'accepted')
+                ->where(fn ($q) => $q->where('requester_id', $viewer->id)->orWhere('addressee_id', $viewer->id))
+                ->get()
+                ->map(fn ($c) => $c->requester_id === $viewer->id ? $c->addressee_id : $c->requester_id)
+                ->all();
+
+            $members = Member::with(['user', 'profile', 'privacySettings'])
+                ->where('college_id', $college->id)
+                ->where('verification_status', 'verified')
+                ->where('membership_status', 'approved')
+                ->when($search !== '', fn ($query) => $query->where(fn ($q) => $q
+                    ->whereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%"))
+                    ->orWhereHas('profile', fn ($p) => $p->where('cadet_name', 'like', "%{$search}%"))
+                    ->orWhere('college_cadet_no', 'like', "%{$search}%")))
+                ->orderBy('college_cadet_no')
+                ->orderBy('id')
+                ->paginate(24)
+                ->withQueryString()
+                // Only what the cards show leaves the server.
+                ->through(function (Member $m) use ($viewer, $connectedIds): array {
+                    PeerView::applyPrivacy($m, $viewer, in_array($m->id, $connectedIds));
+
+                    return [
+                        'id' => $m->id,
+                        'is_me' => $m->id === $viewer->id,
+                        'name' => $m->user?->name,
+                        'avatar_path' => $m->user?->avatar_path,
+                        'cadet_name' => $m->profile?->cadet_name,
+                        'cadet_no' => $m->college_cadet_no,
+                        'house_name' => $m->house_name,
+                        'designation' => $m->profile?->designation,
+                        'organization' => $m->profile?->organization,
+                    ];
+                });
+        }
+
+        return Inertia::render('member/my-college', [
+            'college' => $college?->only(['id', 'name', 'short_name', 'location', 'established_year', 'logo_url']),
+            'members' => $members,
+            'canSeeMembers' => $canSeeMembers,
+            'search' => $search,
         ]);
     }
 
@@ -104,46 +162,19 @@ class DirectoryController extends Controller
             $isConnected = $conn->status === 'accepted';
         }
 
-        $this->applyPrivacy($member, $viewer, $isConnected);
+        PeerView::member(
+            $member,
+            $viewer,
+            $isConnected,
+            ['businesses', 'mentorshipProfile'],
+            ['cadet_name', 'blood_group', 'whatsapp_no', 'linkedin_url', 'website_url', 'professional_bio'],
+        );
+        $member->setRelation('businesses', $member->businesses->where('status', 'approved')->values());
 
         return Inertia::render('member/directory/show', [
             'member' => $member,
             'isConnected' => $isConnected,
             'connectionStatus' => $connectionStatus,
         ]);
-    }
-
-    /**
-     * Mask fields the member has not shared with this viewer (private, or connections-only
-     * when the viewer is not connected). Members always see their own full record.
-     */
-    private function applyPrivacy(Member $m, ?Member $viewer, bool $isConnected): void
-    {
-        if ($viewer && $m->id === $viewer->id) {
-            return;
-        }
-
-        $privacy = $m->privacySettings->pluck('visibility', 'field_key')->toArray();
-        $hidden = fn (string $key): bool => isset($privacy[$key])
-            && ($privacy[$key] === 'private' || ($privacy[$key] === 'connections' && ! $isConnected));
-
-        if ($hidden('phone') && $m->user) {
-            $m->user->phone = '[Private]';
-        }
-        if ($hidden('email') && $m->user) {
-            $m->user->email = '[Private]';
-        }
-        if (isset($privacy['organization']) && $privacy['organization'] === 'private' && $m->profile) {
-            $m->profile->organization = 'Confidential';
-        }
-        if (isset($privacy['city']) && $privacy['city'] === 'connections' && ! $isConnected && $m->profile) {
-            $m->profile->city = null;
-        }
-        if (isset($privacy['linkedin']) && $privacy['linkedin'] === 'connections' && ! $isConnected && $m->profile) {
-            $m->profile->linkedin_url = null;
-        }
-        if ($hidden('whatsapp') && $m->profile) {
-            $m->profile->whatsapp_no = null;
-        }
     }
 }

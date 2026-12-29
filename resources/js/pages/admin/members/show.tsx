@@ -25,7 +25,10 @@ import {
     RotateCcw,
     GraduationCap,
     Briefcase,
-    Mail,
+    Info,
+    MapPin,
+    User,
+    type LucideIcon,
     ArrowLeft,
     History,
     Lock,
@@ -115,6 +118,91 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
     };
 
     const avatarPath = member.user?.avatar_path;
+
+    const profile = member.profile;
+    const address = (parts: (string | null | undefined)[]) =>
+        parts.filter(Boolean).join(', ');
+
+    const sections: [string, LucideIcon, [string, unknown][]][] = [
+        [
+            'Basic Information',
+            User,
+            [
+                ['Full name', member.user?.name],
+                ['Mobile number', member.user?.phone],
+                ['Email address', member.user?.email],
+                ['Gender', profile?.gender],
+                ['Date of birth', profile?.date_of_birth?.slice(0, 10)],
+                ['Blood group', profile?.blood_group],
+                ['Spouse name', profile?.spouse_name],
+                ['Children names', profile?.children_names?.join(', ')],
+            ],
+        ],
+        [
+            'College Information',
+            GraduationCap,
+            [
+                ['College name', member.college?.name],
+                ['Cadet name', profile?.cadet_name],
+                ['Cadet number', member.college_cadet_no],
+                ['College batch no', profile?.college_batch_no],
+                ['House name', member.house_name],
+                ['House colour', member.house_color],
+                ['CCCL Life Member No', profile?.cccl_life_member_no],
+            ],
+        ],
+        [
+            'Address Information',
+            MapPin,
+            [
+                [
+                    'Present address',
+                    address([
+                        profile?.present_address_line,
+                        profile?.present_area,
+                        profile?.city,
+                        profile?.present_postal_code,
+                        countryName(profile?.country_code),
+                    ]) || profile?.address,
+                ],
+                [
+                    'Permanent address',
+                    address([
+                        profile?.permanent_address_line,
+                        profile?.permanent_area,
+                        profile?.permanent_city,
+                        profile?.permanent_postal_code,
+                        countryName(profile?.permanent_country_code),
+                    ]),
+                ],
+            ],
+        ],
+        [
+            'Professional Information',
+            Briefcase,
+            [
+                ['Profession category', profile?.job_type],
+                ['Industry', profile?.industry?.name],
+                ['Designation', profile?.designation],
+                ['Organization', profile?.organization],
+                ['Office address', profile?.office_address],
+                ['Office phone', profile?.office_phone],
+                ['Owns business', profile?.owns_business ? 'Yes' : 'No'],
+                ['Professional biography', profile?.professional_bio],
+            ],
+        ],
+        [
+            'Additional Information',
+            Info,
+            [
+                ['WhatsApp number', profile?.whatsapp_no],
+                ['Facebook', profile?.facebook_url],
+                ['LinkedIn', profile?.linkedin_url],
+                ['Website', profile?.website_url],
+                ['Remarks', profile?.remarks],
+            ],
+        ],
+    ];
 
     return (
         <AdminLayout
@@ -312,121 +400,35 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
 
                     {/* Overview Tab */}
                     {activeTab === 'overview' && (
-                        <div className="space-y-6">
-                            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                                <section className="rounded-xl border border-[#F1F1F4] bg-white p-5 shadow-[0_3px_4px_0_rgba(0,0,0,0.03)] sm:p-6">
+                        <div className="space-y-5">
+                            {sections.map(([title, Icon, rows]) => (
+                                <section
+                                    key={title}
+                                    className="rounded-xl border border-[#F1F1F4] bg-white p-5 shadow-[0_3px_4px_0_rgba(0,0,0,0.03)] sm:p-6"
+                                >
                                     <h2 className="flex items-center gap-2 border-b border-[#F1F1F4] pb-3.5 text-[15px] font-semibold text-[#071437]">
-                                        <Mail className="size-4 text-[#1B84FF]" />
-                                        Contact &amp; Location
+                                        <Icon className="size-4 text-[#1B84FF]" />
+                                        {title}
                                     </h2>
-                                    <dl className="mt-2 divide-y divide-[#F1F1F4] text-[13px]">
-                                        <div className="flex items-center justify-between py-2.5">
-                                            <dt className="text-[#78829D]">
-                                                Email Address
-                                            </dt>
-                                            <dd className="font-semibold text-[#071437]">
-                                                {member.user?.email}
-                                            </dd>
-                                        </div>
-                                        <div className="flex items-center justify-between py-2.5">
-                                            <dt className="text-[#78829D]">
-                                                Phone Number
-                                            </dt>
-                                            <dd className="font-semibold text-[#071437]">
-                                                {member.user?.phone ||
-                                                    'Not provided'}
-                                            </dd>
-                                        </div>
-                                        <div className="flex items-center justify-between py-2.5">
-                                            <dt className="text-[#78829D]">
-                                                Location
-                                            </dt>
-                                            <dd className="font-semibold text-[#071437]">
-                                                {member.profile?.city
-                                                    ? `${member.profile.city}, ${countryName(member.profile.country_code)}`
-                                                    : countryName(
-                                                          member.profile
-                                                              ?.country_code,
-                                                      ) || '—'}
-                                            </dd>
-                                        </div>
-                                        <div className="flex items-center justify-between gap-4 py-2.5">
-                                            <dt className="shrink-0 text-[#78829D]">
-                                                Present Address
-                                            </dt>
-                                            <dd className="text-right font-semibold text-[#071437]">
-                                                {member.profile?.address || '—'}
-                                            </dd>
-                                        </div>
+                                    <dl className="grid gap-x-6 gap-y-4 pt-4 sm:grid-cols-2">
+                                        {rows.map(([label, value]) => (
+                                            <div
+                                                key={label}
+                                                className="min-w-0"
+                                            >
+                                                <dt className="text-[13px] font-medium text-[#4B5675]">
+                                                    {label}
+                                                </dt>
+                                                <dd className="text-[15px] font-semibold break-words text-[#071437]">
+                                                    {value
+                                                        ? String(value)
+                                                        : '—'}
+                                                </dd>
+                                            </div>
+                                        ))}
                                     </dl>
                                 </section>
-
-                                <section className="rounded-xl border border-[#F1F1F4] bg-white p-5 shadow-[0_3px_4px_0_rgba(0,0,0,0.03)] sm:p-6">
-                                    <h2 className="flex items-center gap-2 border-b border-[#F1F1F4] pb-3.5 text-[15px] font-semibold text-[#071437]">
-                                        <Briefcase className="size-4 text-[#17C653]" />
-                                        Professional Profile
-                                    </h2>
-                                    <dl className="mt-2 divide-y divide-[#F1F1F4] text-[13px]">
-                                        <div className="flex items-center justify-between py-2.5">
-                                            <dt className="text-[#78829D]">
-                                                Current Designation
-                                            </dt>
-                                            <dd className="font-semibold text-[#071437]">
-                                                {member.profile?.designation ||
-                                                    '—'}
-                                            </dd>
-                                        </div>
-                                        <div className="flex items-center justify-between py-2.5">
-                                            <dt className="text-[#78829D]">
-                                                Current Organization
-                                            </dt>
-                                            <dd className="font-semibold text-[#071437]">
-                                                {member.profile?.organization ||
-                                                    '—'}
-                                            </dd>
-                                        </div>
-                                        <div className="flex items-center justify-between py-2.5">
-                                            <dt className="text-[#78829D]">
-                                                Profession
-                                            </dt>
-                                            <dd className="font-semibold text-[#071437]">
-                                                {member.profile?.job_type ||
-                                                    '—'}
-                                            </dd>
-                                        </div>
-                                        <div className="flex items-center justify-between py-2.5">
-                                            <dt className="text-[#78829D]">
-                                                WhatsApp
-                                            </dt>
-                                            <dd className="font-semibold text-[#071437]">
-                                                {member.profile?.whatsapp_no ||
-                                                    '—'}
-                                            </dd>
-                                        </div>
-                                        <div className="flex items-center justify-between py-2.5">
-                                            <dt className="text-[#78829D]">
-                                                Owns Business
-                                            </dt>
-                                            <dd className="font-semibold text-[#071437]">
-                                                {member.profile?.owns_business
-                                                    ? 'Yes'
-                                                    : 'No'}
-                                            </dd>
-                                        </div>
-                                    </dl>
-                                </section>
-                            </div>
-
-                            {member.profile?.professional_bio && (
-                                <section className="rounded-xl border border-[#F1F1F4] bg-white p-5 shadow-[0_3px_4px_0_rgba(0,0,0,0.03)] sm:p-6">
-                                    <h2 className="border-b border-[#F1F1F4] pb-3 text-[15px] font-semibold text-[#071437]">
-                                        Professional Biography
-                                    </h2>
-                                    <p className="mt-3 text-[13px] leading-relaxed text-[#4B5675]">
-                                        {member.profile.professional_bio}
-                                    </p>
-                                </section>
-                            )}
+                            ))}
                         </div>
                     )}
 

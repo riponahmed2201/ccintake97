@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
 import AdminLayout from '@/layouts/admin-layout';
 import { Button } from '@/components/ui/button';
@@ -10,11 +10,17 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { ArrowLeft, Save } from 'lucide-react';
-import type { Article, ArticleCategory } from '@/types';
+import {
+    ArticleCategoryField,
+    type ManagedCategory,
+} from '@/components/admin/article-category-field';
+import { ArticleCoverField } from '@/components/admin/article-cover-field';
+import { useImagePicker } from '@/components/admin/photo-ui';
+import type { Article } from '@/types';
 
 interface ArticleEditProps {
     article: Article;
-    categories: ArticleCategory[];
+    categories: ManagedCategory[];
 }
 
 const fieldClass =
@@ -49,9 +55,19 @@ export default function ArticleEdit({ article, categories }: ArticleEditProps) {
         seo_description: article.seo_description || '',
     });
 
+    const picker = useImagePicker();
+    const [removeCover, setRemoveCover] = useState(false);
+
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        form.put(`/admin/articles/${article.id}`);
+        // PHP only reads uploaded files from a POST, so the PUT is spoofed.
+        form.transform((data) => ({
+            ...data,
+            _method: 'put',
+            cover_image: picker.image,
+            remove_cover: removeCover,
+        }));
+        form.post(`/admin/articles/${article.id}`, { forceFormData: true });
     };
 
     return (
@@ -65,23 +81,24 @@ export default function ArticleEdit({ article, categories }: ArticleEditProps) {
             <Head title={`Edit ${article.title} - ccIntake97 Admin`} />
 
             <div className="w-full space-y-5">
-                <Link
-                    href="/admin/articles"
-                    className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#78829D] transition-colors hover:text-[#071437]"
-                >
-                    <ArrowLeft className="size-4" />
-                    Back to Articles
-                </Link>
-
                 <div className="overflow-hidden rounded-xl border border-[#F1F1F4] bg-white shadow-[0_3px_4px_0_rgba(0,0,0,0.03)]">
-                    <div className="border-b border-[#F1F1F4] px-6 py-4">
-                        <h2 className="text-[16px] font-bold text-[#071437]">
-                            Edit News / Announcement
-                        </h2>
-                        <p className="mt-0.5 text-[12.5px] text-[#78829D]">
-                            Update article content, category, or publishing
-                            status.
-                        </p>
+                    <div className="flex flex-col gap-3 border-b border-[#F1F1F4] px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h2 className="text-[16px] font-bold text-[#071437]">
+                                Edit News / Announcement
+                            </h2>
+                            <p className="mt-0.5 text-[12.5px] text-[#78829D]">
+                                Update article content, category, or publishing
+                                status.
+                            </p>
+                        </div>
+                        <Link
+                            href="/admin/articles"
+                            className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#1B84FF] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#1B84FF]/90"
+                        >
+                            <ArrowLeft className="size-4" />
+                            Back to Articles
+                        </Link>
                     </div>
 
                     <form onSubmit={handleSubmit} className="space-y-5 p-6">
@@ -106,37 +123,12 @@ export default function ArticleEdit({ article, categories }: ArticleEditProps) {
                                 )}
                             </div>
 
-                            <div>
-                                <label className={labelClass}>Category *</label>
-                                <Select
-                                    value={form.data.category_id}
-                                    onValueChange={(v) =>
-                                        form.setData('category_id', v)
-                                    }
-                                >
-                                    <SelectTrigger
-                                        className={selectTriggerClass}
-                                    >
-                                        <SelectValue placeholder="Select category" />
-                                    </SelectTrigger>
-                                    <SelectContent className={selectMenuClass}>
-                                        {categories.map((c) => (
-                                            <SelectItem
-                                                key={c.id}
-                                                value={String(c.id)}
-                                                className={selectItemClass}
-                                            >
-                                                {c.name}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                                {form.errors.category_id && (
-                                    <p className="mt-1 text-[11.5px] text-[#F8285A]">
-                                        {form.errors.category_id}
-                                    </p>
-                                )}
-                            </div>
+                            <ArticleCategoryField
+                                categories={categories}
+                                value={form.data.category_id}
+                                onChange={(v) => form.setData('category_id', v)}
+                                error={form.errors.category_id}
+                            />
 
                             <div>
                                 <label className={labelClass}>
@@ -216,6 +208,19 @@ export default function ArticleEdit({ article, categories }: ArticleEditProps) {
                             </div>
 
                             <div className="sm:col-span-2">
+                                <ArticleCoverField
+                                    picker={picker}
+                                    savedPath={article.cover_image_path}
+                                    removed={removeCover}
+                                    onRemovedChange={setRemoveCover}
+                                    error={
+                                        (form.errors as Record<string, string>)
+                                            .cover_image
+                                    }
+                                />
+                            </div>
+
+                            <div className="sm:col-span-2">
                                 <label className={labelClass}>
                                     Full Article Body *
                                 </label>
@@ -246,7 +251,7 @@ export default function ArticleEdit({ article, categories }: ArticleEditProps) {
                             </Link>
                             <Button
                                 type="submit"
-                                disabled={form.processing}
+                                disabled={form.processing || picker.preparing}
                                 className="h-10 cursor-pointer rounded-lg bg-[#1B84FF] px-5 text-[13px] font-semibold text-white hover:bg-[#1B84FF]/90"
                             >
                                 <Save className="mr-1.5 size-4" />

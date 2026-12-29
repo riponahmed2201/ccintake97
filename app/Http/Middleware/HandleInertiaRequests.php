@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Support\SiteContact;
 use App\Support\WebsiteCmsData;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -54,8 +55,12 @@ class HandleInertiaRequests extends Middleware
                     'account_status' => $user->account_status,
                     'roles' => $user->getRoleNames(),
                     'permissions' => $user->getAllPermissions()->pluck('name'),
+                    'missing_profile_details' => $user->missingProfileDetails(),
                     'member' => $user->member ? $user->member->load(['college', 'profile', 'privacySettings']) : null,
                 ] : null,
+                'unread_notifications' => fn () => $user
+                    ? DB::table('notifications')->where('notifiable_id', $user->id)->whereNull('read_at')->count()
+                    : 0,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'flash' => [

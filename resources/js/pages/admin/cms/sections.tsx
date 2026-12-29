@@ -37,6 +37,7 @@ import {
 } from 'lucide-react';
 import { checkImageSize } from '@/lib/utils';
 import {
+    FaqEditor,
     VisibilityEditor,
     WelfareEditor,
 } from '@/components/admin/cms-landing-editors';
@@ -65,6 +66,7 @@ interface Inquiry {
 interface CmsSectionsProps {
     milestones: Milestone[];
     inquiries: Inquiry[];
+    faqItems: { q: string; a: string }[];
     aboutConfig: {
         eyebrow: string;
         title: string;
@@ -100,6 +102,7 @@ const labelClass = 'mb-1.5 block text-[12.5px] font-semibold text-[#071437]';
 export default function CmsSections({
     milestones,
     inquiries,
+    faqItems,
     aboutConfig,
     reunionConfig,
     footerConfig,
@@ -113,6 +116,7 @@ export default function CmsSections({
         | 'reunion'
         | 'footer'
         | 'visibility'
+        | 'faq'
         | 'inquiries'
     >('about');
 
@@ -315,6 +319,7 @@ export default function CmsSections({
                             key: 'timeline',
                             label: `Timeline (${milestones.length})`,
                         },
+                        { key: 'faq', label: `FAQ (${faqItems.length})` },
                         { key: 'welfare', label: 'Welfare Figures' },
                         { key: 'reunion', label: 'Reunion Banner' },
                         { key: 'footer', label: 'Footer & Social' },
@@ -338,6 +343,8 @@ export default function CmsSections({
                         </button>
                     ))}
                 </div>
+
+                {tab === 'faq' && <FaqEditor saved={faqItems} />}
 
                 {tab === 'about' && (
                     <form

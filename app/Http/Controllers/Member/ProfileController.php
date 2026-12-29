@@ -31,7 +31,7 @@ class ProfileController extends Controller
         }
 
         $member = $user->member->load(['user', 'college', 'profile', 'privacySettings']);
-        $colleges = College::where('is_participating', true)->orderBy('display_order')->get(['id', 'name', 'short_name']);
+        $colleges = College::selectableFor($member->college_id);
 
         return Inertia::render('member/profile/edit', [
             'member' => $member,
@@ -42,6 +42,7 @@ class ProfileController extends Controller
             'bloodGroups' => CadetProfileOptions::BLOOD_GROUPS,
             'jobTypes' => ProfessionCategory::options($member->profile?->job_type),
             'photoUrl' => $user->avatar_path ? PublicUrl::asset('storage/'.ltrim($user->avatar_path, '/')) : null,
+            'application' => $member->applications()->latest('id')->first(['id', 'application_no', 'status', 'submitted_at']),
             'cadetEditable' => ! $member->college_id && ! $member->applications()->where('status', 'submitted')->exists(),
         ]);
     }
@@ -55,7 +56,7 @@ class ProfileController extends Controller
         }
 
         foreach ([
-            'cadet_name', 'cccl_life_member_no', 'phone', 'blood_group', 'spouse_name',
+            'cadet_name', 'cccl_life_member_no', 'college_batch_no', 'phone', 'blood_group', 'spouse_name',
             'address', 'city', 'country_code', 'present_address_line', 'present_area', 'present_postal_code',
             'permanent_address_line', 'permanent_area', 'permanent_city', 'permanent_postal_code', 'permanent_country_code',
             'house_name', 'house_color', 'job_type', 'organization', 'designation',
@@ -74,8 +75,9 @@ class ProfileController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'cadet_name' => [$onStep(0), 'string', 'max:255'],
+            'cadet_name' => [$onStep(1), 'string', 'max:255'],
             'cccl_life_member_no' => 'nullable|string|max:100',
+            'college_batch_no' => 'nullable|string|max:50',
             'phone' => [$onStep(0), 'string', 'max:30'],
             'blood_group' => ['nullable', Rule::in(CadetProfileOptions::BLOOD_GROUPS)],
             'spouse_name' => 'nullable|string|max:255',
@@ -103,8 +105,8 @@ class ProfileController extends Controller
             'designation' => 'nullable|string|max:150',
             'office_address' => 'nullable|string|max:500',
             'office_phone' => 'nullable|string|max:30',
-            'facebook_url' => 'nullable|url|max:255',
-            'linkedin_url' => 'nullable|url|max:255',
+            'facebook_url' => 'nullable|url:http,https|max:255',
+            'linkedin_url' => 'nullable|url:http,https|max:255',
             'whatsapp_no' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9 ()-]{7,}$/'],
             'remarks' => 'nullable|string|max:2000',
             'photo' => 'nullable|image|max:5120',
@@ -159,6 +161,7 @@ class ProfileController extends Controller
             $profileData = [
                 'cadet_name' => $validated['cadet_name'] ?? $member->profile?->cadet_name,
                 'cccl_life_member_no' => $validated['cccl_life_member_no'] ?? null,
+                'college_batch_no' => $validated['college_batch_no'] ?? null,
                 'blood_group' => $validated['blood_group'],
                 'spouse_name' => $validated['spouse_name'],
                 'children_names' => $children === [] ? null : $children,
@@ -191,14 +194,48 @@ class ProfileController extends Controller
                 ['member_id' => $member->id],
                 $profileData
             );
-
-            // The application goes to the Secretariat only once the essentials are all there.
-            if ($user->phone && ($profileData['cadet_name'] ?? null)) {
-                $this->submitApplicationIfMissing($member->refresh());
-            }
         });
 
         return back()->with('success', 'Profile updated successfully.');
+    }
+
+    /**
+     * The member has checked the preview and sends the profile to the Admin for review.
+     */
+    public function submit(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        $member = $user->member;
+        abort_unless($member !== null, 404);
+
+        $missing = $user->unfilledProfileDetails();
+        if ($missing !== []) {
+            return back()->withErrors(['submit' => 'Still needed before you can submit: '.implode(', ', $missing).'.']);
+        }
+
+        $application = $member->applications()->latest('id')->first();
+        if ($member->membership_status === 'approved'
+            || in_array($application?->status, ['submitted', 'under_review', 'approved'], true)) {
+            return back()->with('info', 'Your profile is already with the Admin.');
+        }
+
+        DB::transaction(function () use ($member, $application) {
+            // An application sent back for more information is re-opened, not duplicated.
+            if ($application?->status === 'info_required') {
+                $application->update([
+                    'declared_college_id' => $member->college_id,
+                    'declared_cadet_no' => $member->college_cadet_no,
+                    'status' => 'submitted',
+                    'submitted_at' => now(),
+                ]);
+            } else {
+                $this->createApplication($member);
+            }
+
+            $member->update(['membership_status' => 'pending']);
+        });
+
+        return back()->with('success', 'Your profile has been sent to the Admin for review.');
     }
 
     public function updatePhoto(Request $request): RedirectResponse
@@ -299,6 +336,11 @@ class ProfileController extends Controller
             return;
         }
 
+        $this->createApplication($member, $referenceName, $referencePhone);
+    }
+
+    private function createApplication(Member $member, ?string $referenceName = null, ?string $referencePhone = null): void
+    {
         MembershipApplication::create([
             'application_no' => SequenceService::next('application_no'),
             'member_id' => $member->id,

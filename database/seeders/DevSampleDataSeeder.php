@@ -789,6 +789,9 @@ class DevSampleDataSeeder extends Seeder
             );
         }
 
+        // Photos shown on the gallery pages (they read gallery_items, not the albums above).
+        $this->call(GallerySampleSeeder::class);
+
         // 15. Support Tickets
         $ticket1 = SupportTicket::updateOrCreate(
             ['ticket_no' => 'TCK97-0001'],

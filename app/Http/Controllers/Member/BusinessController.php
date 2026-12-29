@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Business;
 use App\Models\BusinessCategory;
 use App\Models\Industry;
+use App\Support\PeerView;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -16,10 +17,12 @@ class BusinessController extends Controller
 {
     public function index(Request $request): Response
     {
-        $businesses = Business::with(['owner.user', 'owner.college', 'category', 'industry'])
+        $businesses = Business::with(['owner.user', 'owner.college', 'owner.privacySettings', 'category', 'industry'])
             ->where('status', 'approved')
             ->latest('is_featured')
             ->paginate(12);
+
+        $businesses->getCollection()->each(fn (Business $b) => PeerView::member($b->owner, $request->user()->member));
 
         $myBusiness = $request->user()->member ? Business::where('owner_member_id', $request->user()->member->id)->first() : null;
         $categories = BusinessCategory::orderBy('display_order')->get(['id', 'name']);
@@ -45,7 +48,7 @@ class BusinessController extends Controller
             'industry_id' => 'required|exists:industries,id',
             'name' => 'required|string|max:255',
             'description' => 'required|string|max:2000',
-            'website' => 'nullable|url|max:255',
+            'website' => 'nullable|url:http,https|max:255',
             'email' => 'nullable|email|max:255',
             'phone' => 'nullable|string|max:30',
             'city' => 'nullable|string|max:100',

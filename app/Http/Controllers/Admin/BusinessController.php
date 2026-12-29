@@ -132,7 +132,7 @@ class BusinessController extends Controller
             'category_id' => 'required|exists:business_categories,id',
             'industry_id' => 'required|exists:industries,id',
             'description' => 'nullable|string|max:2000',
-            'website' => 'nullable|url|max:255',
+            'website' => 'nullable|url:http,https|max:255',
             'email' => 'nullable|email|max:255',
             'phone' => 'nullable|string|max:30',
             'city' => 'nullable|string|max:100',

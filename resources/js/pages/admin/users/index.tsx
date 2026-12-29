@@ -57,6 +57,15 @@ interface UserItem {
     account_status: string;
     created_at: string;
     roles: RoleOption[];
+    managed_college_id?: number | null;
+    managed_college?: { id: number; short_name: string } | null;
+}
+
+interface CollegeOption {
+    id: number;
+    name: string;
+    short_name: string;
+    display_order: number;
 }
 
 interface UsersIndexProps {
@@ -71,6 +80,7 @@ interface UsersIndexProps {
         links: any[];
     };
     roles: RoleOption[];
+    colleges: CollegeOption[];
     filters: {
         search?: string;
         scope?: string;
@@ -102,7 +112,49 @@ const statusBadgeClass = (status: string) => {
     return 'border-amber-200 bg-amber-50 text-amber-700';
 };
 
-export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
+function CollegeField({
+    colleges,
+    value,
+    onChange,
+    error,
+}: {
+    colleges: CollegeOption[];
+    value: string;
+    onChange: (value: string) => void;
+    error?: string;
+}) {
+    return (
+        <div>
+            <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
+                College this admin looks after
+            </label>
+            <Select value={value} onValueChange={onChange}>
+                <SelectTrigger className={selectTriggerClass}>
+                    <SelectValue placeholder="Select a college" />
+                </SelectTrigger>
+                <SelectContent className={selectMenuClass}>
+                    {colleges.map((c) => (
+                        <SelectItem
+                            key={c.id}
+                            value={String(c.id)}
+                            className={selectItemClass}
+                        >
+                            {c.display_order}. {c.name} ({c.short_name})
+                        </SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+            {error && <p className="mt-1 text-[12px] text-rose-600">{error}</p>}
+        </div>
+    );
+}
+
+export default function UsersIndex({
+    users,
+    roles,
+    colleges,
+    filters,
+}: UsersIndexProps) {
     const [searchQuery, setSearchQuery] = useState(filters?.search || '');
     const [scope, setScope] = useState(filters?.scope || 'all');
     const [selectedRole, setSelectedRole] = useState(filters?.role || '');
@@ -116,6 +168,9 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
     const [assignRolesList, setAssignRolesList] = useState<string[]>([]);
     const [assignSubmitting, setAssignSubmitting] = useState(false);
 
+    const [assignCollege, setAssignCollege] = useState('');
+    const [assignError, setAssignError] = useState('');
+
     // Create User modal state
     const [createOpen, setCreateOpen] = useState(false);
     const [newName, setNewName] = useState('');
@@ -127,6 +182,7 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
         {},
     );
     const [creating, setCreating] = useState(false);
+    const [newCollege, setNewCollege] = useState('');
 
     const applyFilter = (key: string, val: string) => {
         router.get(
@@ -146,6 +202,10 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
     const openAssignModal = (u: UserItem) => {
         setAssignUser(u);
         setAssignRolesList(u.roles.map((r) => r.name));
+        setAssignCollege(
+            u.managed_college_id ? String(u.managed_college_id) : '',
+        );
+        setAssignError('');
     };
 
     const toggleAssignRole = (roleName: string) => {
@@ -163,12 +223,17 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
 
         router.post(
             `/admin/users/${assignUser.id}/roles`,
-            { roles: assignRolesList },
+            {
+                roles: assignRolesList,
+                managed_college_id: assignCollege || null,
+            },
             {
                 preserveScroll: true,
                 onStart: () => setAssignSubmitting(true),
                 onFinish: () => setAssignSubmitting(false),
                 onSuccess: () => setAssignUser(null),
+                onError: (errors) =>
+                    setAssignError(Object.values(errors)[0] ?? ''),
             },
         );
     };
@@ -179,6 +244,7 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
         setNewPhone('');
         setNewPassword('');
         setNewRoles([]);
+        setNewCollege('');
         setCreateErrors({});
         setCreateOpen(true);
     };
@@ -203,6 +269,7 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                 phone: newPhone,
                 password: newPassword,
                 roles: newRoles,
+                managed_college_id: newCollege || null,
             },
             {
                 preserveScroll: true,
@@ -448,6 +515,11 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                                                                     /_/g,
                                                                     ' ',
                                                                 )}
+                                                                {r.name ===
+                                                                    'college_admin' &&
+                                                                u.managed_college
+                                                                    ? ` · ${u.managed_college.short_name}`
+                                                                    : ''}
                                                             </span>
                                                         ))
                                                     )}
@@ -673,6 +745,16 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                                 })}
                             </div>
                         </div>
+                        {assignRolesList.includes('college_admin') && (
+                            <div className="shrink-0 px-6 pb-4">
+                                <CollegeField
+                                    colleges={colleges}
+                                    value={assignCollege}
+                                    onChange={setAssignCollege}
+                                    error={assignError}
+                                />
+                            </div>
+                        )}
                         {assignRolesList.length === 0 && (
                             <p className="shrink-0 px-6 pb-3 text-[12px] font-medium text-rose-600">
                                 Please select at least one role before saving.
@@ -795,7 +877,7 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                                         onChange={(e) =>
                                             setNewPassword(e.target.value)
                                         }
-                                        placeholder="Minimum 8 characters"
+                                        placeholder="8+ characters with A–Z, a–z and 0–9"
                                         className={fieldClass}
                                         required
                                     />
@@ -844,6 +926,18 @@ export default function UsersIndex({ users, roles, filters }: UsersIndexProps) {
                                         );
                                     })}
                                 </div>
+                                {newRoles.includes('college_admin') && (
+                                    <div className="mt-3">
+                                        <CollegeField
+                                            colleges={colleges}
+                                            value={newCollege}
+                                            onChange={setNewCollege}
+                                            error={
+                                                createErrors.managed_college_id
+                                            }
+                                        />
+                                    </div>
+                                )}
                                 {createErrors.roles && (
                                     <p className="mt-1.5 text-[12px] text-rose-600">
                                         {createErrors.roles}

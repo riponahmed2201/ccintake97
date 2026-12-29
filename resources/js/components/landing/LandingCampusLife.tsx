@@ -31,7 +31,7 @@ export function LandingCampusLife({
                         <>
                             Life on{' '}
                             <em className="font-normal text-[#8B0505]">
-                                campus.
+                                campus
                             </em>
                         </>
                     }

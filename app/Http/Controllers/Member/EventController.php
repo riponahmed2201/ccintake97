@@ -9,6 +9,7 @@ use App\Models\EventRegistration;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -37,7 +38,7 @@ class EventController extends Controller
     public function show(Request $request, string $slug): Response
     {
         $member = $request->user()->member;
-        $event = Event::with('category')->where('slug', $slug)->firstOrFail();
+        $event = Event::with('category')->where('slug', $slug)->where('status', '!=', 'draft')->firstOrFail();
 
         $myRegistration = $member ? EventRegistration::with('guests')
             ->where('event_id', $event->id)
@@ -80,7 +81,7 @@ class EventController extends Controller
         ]);
 
         DB::transaction(function () use ($event, $member, $validated) {
-            $qrToken = sha1("reg-{$event->id}-{$member->id}-".microtime());
+            $qrToken = Str::random(40);
 
             $reg = EventRegistration::create([
                 'event_id' => $event->id,

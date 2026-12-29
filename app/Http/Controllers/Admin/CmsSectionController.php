@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\ContactInquiry;
 use App\Models\SystemSetting;
 use App\Models\TimelineMilestone;
+use App\Support\Faq;
 use App\Support\PublicUrl;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,9 +26,10 @@ class CmsSectionController extends Controller
         return Inertia::render('admin/cms/sections', [
             'milestones' => $milestones,
             'inquiries' => $inquiries,
+            'faqItems' => Faq::items(),
             'aboutConfig' => [
                 'eyebrow' => $settings['cms_about_eyebrow'] ?? 'The Association',
-                'title' => $settings['cms_about_title'] ?? 'Ten colleges. One shared history.',
+                'title' => $settings['cms_about_title'] ?? 'Ten colleges. One shared history',
                 'body' => $settings['cms_about_body'] ?? 'From Class 7 induction in 1997 to leadership across Bangladesh and the global diaspora, ccIntake97 brings together batchmates from all ten cadet colleges under one verified network.',
             ],
             'reunionConfig' => [
@@ -105,9 +107,9 @@ class CmsSectionController extends Controller
         if ($section === 'footer') {
             $validated = $request->validate([
                 'description' => 'required|string|max:400',
-                'facebook_url' => 'nullable|url|max:255',
-                'linkedin_url' => 'nullable|url|max:255',
-                'youtube_url' => 'nullable|url|max:255',
+                'facebook_url' => 'nullable|url:http,https|max:255',
+                'linkedin_url' => 'nullable|url:http,https|max:255',
+                'youtube_url' => 'nullable|url:http,https|max:255',
             ]);
 
             foreach ($validated as $k => $v) {
@@ -131,6 +133,25 @@ class CmsSectionController extends Controller
             AuditLog::log('cms.welfare_updated', 'cms', null, null, ['count' => 4]);
 
             return back()->with('success', 'Welfare section updated.');
+        }
+
+        if ($section === 'faq') {
+            $validated = $request->validate([
+                'items' => 'present|array|max:30',
+                'items.*.q' => 'required|string|max:200',
+                'items.*.a' => 'required|string|max:1000',
+            ], [
+                'items.*.q.required' => 'Write the question.',
+                'items.*.a.required' => 'Write the answer.',
+            ]);
+            $items = array_values(array_map(
+                fn (array $item): array => ['q' => $item['q'], 'a' => $item['a']],
+                $validated['items'],
+            ));
+            SystemSetting::set('cms_faq', $items, 'cms');
+            AuditLog::log('cms.faq_updated', 'cms', null, null, ['count' => count($items)]);
+
+            return back()->with('success', 'FAQ updated.');
         }
 
         if ($section === 'visibility') {

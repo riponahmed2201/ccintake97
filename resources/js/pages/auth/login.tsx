@@ -44,6 +44,12 @@ export default function Login({ status, canResetPassword = true }: Props) {
                                     className="text-[13px] font-medium text-[#0B1220]/80"
                                 >
                                     Email address
+                                    <span
+                                        aria-hidden
+                                        className="ml-1 text-red-600"
+                                    >
+                                        *
+                                    </span>
                                 </Label>
                                 <div className="relative">
                                     <Mail className="pointer-events-none absolute top-1/2 left-3.5 z-10 h-4 w-4 -translate-y-1/2 text-[#0B1220]/35" />
@@ -69,6 +75,12 @@ export default function Login({ status, canResetPassword = true }: Props) {
                                         className="text-[13px] font-medium text-[#0B1220]/70"
                                     >
                                         Password
+                                        <span
+                                            aria-hidden
+                                            className="ml-1 text-red-600"
+                                        >
+                                            *
+                                        </span>
                                     </Label>
                                     {canResetPassword && (
                                         <TextLink

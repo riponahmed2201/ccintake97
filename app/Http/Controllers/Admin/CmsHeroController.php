@@ -25,8 +25,8 @@ class CmsHeroController extends Controller
         return Inertia::render('admin/cms/hero', [
             'slides' => $slides,
             'heroConfig' => [
-                'headline' => $settings['cms_hero_headline'] ?? 'Different Cadet Colleges.',
-                'highlight' => $settings['cms_hero_highlight'] ?? 'One intake.',
+                'headline' => $settings['cms_hero_headline'] ?? 'Different Cadet Colleges',
+                'highlight' => $settings['cms_hero_highlight'] ?? 'One intake',
                 'subtitle' => $settings['cms_hero_subtitle'] ?? 'Ten cadet colleges. The intake of 1997. A permanent home for the batch.',
                 'primary_cta' => $settings['cms_hero_primary_cta'] ?? 'Apply for Membership',
                 'secondary_cta' => $settings['cms_hero_secondary_cta'] ?? 'Explore Directory',

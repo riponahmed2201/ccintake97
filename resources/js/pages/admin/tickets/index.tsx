@@ -19,8 +19,13 @@ import {
 } from '@/components/ui/table';
 import { ArrowRight, LifeBuoy, Search } from 'lucide-react';
 import type { SupportTicket } from '@/types';
+import {
+    CreateTicketDialog,
+    type TicketMember,
+} from '@/components/tickets/create-ticket-dialog';
 
 interface TicketsIndexProps {
+    members?: TicketMember[];
     tickets: {
         data: SupportTicket[];
         current_page: number;
@@ -71,7 +76,11 @@ const priorityPill = (priority: string) => {
     return 'border border-[#E5E7EB] bg-[#FCFCFC] text-[#4B5675]';
 };
 
-export default function TicketsIndex({ tickets, filters }: TicketsIndexProps) {
+export default function TicketsIndex({
+    tickets,
+    filters,
+    members,
+}: TicketsIndexProps) {
     const [search, setSearch] = useState(filters?.search || '');
     const [selectedStatus, setSelectedStatus] = useState(filters?.status || '');
     const [selectedPriority, setSelectedPriority] = useState(
@@ -102,14 +111,17 @@ export default function TicketsIndex({ tickets, filters }: TicketsIndexProps) {
             <Head title="Support Tickets - ccIntake97 Admin" />
 
             <div className="space-y-6">
-                <div>
-                    <h1 className="text-[20px] font-bold tracking-tight text-[#071437]">
-                        Support Tickets & Inquiries
-                    </h1>
-                    <p className="mt-1 text-[13px] text-[#78829D]">
-                        Respond to member questions, technical reports, and
-                        membership assistance requests.
-                    </p>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                        <h1 className="text-[20px] font-bold tracking-tight text-[#071437]">
+                            Support Tickets & Inquiries
+                        </h1>
+                        <p className="mt-1 text-[13px] text-[#78829D]">
+                            Respond to member questions, technical reports, and
+                            membership assistance requests.
+                        </p>
+                    </div>
+                    <CreateTicketDialog members={members} />
                 </div>
 
                 {/* Filter Toolbar */}
@@ -226,8 +238,8 @@ export default function TicketsIndex({ tickets, filters }: TicketsIndexProps) {
                         <Table>
                             <TableHeader className="bg-[#FCFCFC]">
                                 <TableRow className="border-[#F1F1F4] hover:bg-transparent">
-                                    <TableHead className="w-14 px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">
-                                        SL
+                                    <TableHead className="w-20 whitespace-nowrap px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">
+                                        SL No
                                     </TableHead>
                                     <TableHead className="px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">
                                         Ticket #
@@ -316,9 +328,9 @@ export default function TicketsIndex({ tickets, filters }: TicketsIndexProps) {
                                             <TableCell className="px-5 py-3.5 text-right">
                                                 <Link
                                                     href={`/admin/tickets/${t.id}`}
-                                                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#DBDFE9] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#071437] transition-colors hover:border-[#1B84FF] hover:bg-[#F1F6FF] hover:text-[#1B84FF]"
+                                                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#DBDFE9] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#071437] transition-colors hover:border-[#1B84FF] hover:bg-[#F1F6FF] hover:text-[#1B84FF]"
                                                 >
-                                                    Open Thread{' '}
+                                                    View Ticket{' '}
                                                     <ArrowRight className="size-3.5" />
                                                 </Link>
                                             </TableCell>

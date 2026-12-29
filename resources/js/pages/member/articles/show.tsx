@@ -2,6 +2,7 @@ import React from 'react';
 import { Head, Link } from '@inertiajs/react';
 import MemberLayout from '@/layouts/member-layout';
 import { ArrowLeft, Calendar, User } from 'lucide-react';
+import { uploadUrl } from '@/lib/utils';
 import type { Article } from '@/types';
 
 interface ArticleShowProps {
@@ -59,6 +60,14 @@ export default function MemberArticleShow({ article }: ArticleShowProps) {
                             </span>
                         </div>
                     </div>
+
+                    {article.cover_image_path && (
+                        <img
+                            src={uploadUrl(article.cover_image_path)}
+                            alt=""
+                            className="mt-6 max-h-[420px] w-full max-w-4xl rounded-xl object-cover"
+                        />
+                    )}
 
                     <div
                         className="prose prose-headings:text-[#071437] prose-a:text-[#1B84FF] mt-6 max-w-4xl text-[14px] leading-relaxed text-[#4B5675]"

@@ -57,7 +57,7 @@ export function LandingSectors({
                         <>
                             Across{' '}
                             <em className="font-normal text-brand-gold-muted">
-                                every sector.
+                                every sector
                             </em>
                         </>
                     }

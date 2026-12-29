@@ -34,7 +34,7 @@ export function LandingEvents({ events }: { events: Event[] }) {
                         <>
                             Upcoming{' '}
                             <em className="font-normal text-brand-gold-muted">
-                                gatherings.
+                                gatherings
                             </em>
                         </>
                     }

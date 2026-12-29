@@ -8,6 +8,7 @@ use App\Models\Event;
 use App\Models\EventRegistration;
 use App\Models\Member;
 use App\Models\MemberConnection;
+use App\Support\PeerView;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -49,12 +50,13 @@ class DashboardController extends Controller
 
         $featuredScope = $member && $member->college_id ? 'college' : 'batch';
 
-        $featuredBatchmates = $member ? Member::with(['user', 'college', 'profile.industry'])
+        $featuredBatchmates = $member ? Member::with(['user', 'college', 'profile.industry', 'privacySettings'])
             ->where('id', '!=', $member->id)
             ->where('verification_status', 'verified')
             ->when($featuredScope === 'college', fn ($query) => $query->where('college_id', $member->college_id))
             ->limit(4)
-            ->get() : collect();
+            ->get()
+            ->each(fn (Member $m) => PeerView::member($m, $member)) : collect();
 
         $unreadNotificationsCount = DB::table('notifications')
             ->where('notifiable_id', $user->id)

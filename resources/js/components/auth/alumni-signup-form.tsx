@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useForm, useHttp } from '@inertiajs/react';
-import { ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { ArrowRight, Check, Eye, EyeOff } from 'lucide-react';
 
 const inputBase =
     'h-11 w-full rounded-xl border bg-[#F8FAFC] px-3.5 text-[15px] text-[#091324] transition-all duration-200 placeholder:text-[#091324]/35 focus:bg-white focus:outline-none focus:ring-4';
@@ -24,6 +24,10 @@ function Field({
         <label className={`block ${className}`}>
             <span className="mb-1.5 block text-[11px] font-semibold tracking-[0.16em] text-[#091324]/60 uppercase">
                 {label}
+                {/* Every field here is required; the input itself says so to screen readers. */}
+                <span aria-hidden className="ml-1 text-red-600">
+                    *
+                </span>
             </span>
             {children}
             {error && (
@@ -92,6 +96,38 @@ export function AlumniSignupForm({
         return s;
     }, [data.password]);
 
+    // Mirrors Password::defaults() in AppServiceProvider.
+    const passwordChecks = [
+        {
+            label: '8+ characters',
+            met: [...data.password].length >= 8,
+            required: true,
+        },
+        {
+            label: 'Capital (A–Z)',
+            met: /\p{Lu}/u.test(data.password),
+            required: true,
+        },
+        {
+            label: 'Small (a–z)',
+            met: /\p{Ll}/u.test(data.password),
+            required: true,
+        },
+        {
+            label: 'Number (0–9)',
+            met: /\p{N}/u.test(data.password),
+            required: true,
+        },
+        {
+            label: 'Special character (@$!%*?&)',
+            met: /[^\p{L}\p{N}\s]/u.test(data.password),
+            required: false,
+        },
+    ];
+    const passwordTooWeak =
+        data.password.length > 0 &&
+        passwordChecks.some((c) => c.required && !c.met);
+
     const passwordsMismatch =
         data.password_confirmation.length > 0 &&
         data.password !== data.password_confirmation;
@@ -115,18 +151,6 @@ export function AlumniSignupForm({
 
     return (
         <form onSubmit={handleSubmit} className="space-y-4">
-            {!compact && (
-                <p className="text-[14px] text-[#4A4F5C]">
-                    Already a member?{' '}
-                    <Link
-                        href="/login"
-                        className="font-medium text-[#0B1220] underline decoration-[#8B0505]/40 underline-offset-4"
-                    >
-                        Sign in
-                    </Link>
-                </p>
-            )}
-
             <Field label="Full name" error={err.name}>
                 <input
                     data-signup-error={!!err.name}
@@ -185,7 +209,7 @@ export function AlumniSignupForm({
                         minLength={8}
                         type={showPassword ? 'text' : 'password'}
                         autoComplete="new-password"
-                        placeholder="At least 8 characters"
+                        placeholder="Create a password"
                         value={data.password}
                         onChange={(e) => setData('password', e.target.value)}
                         className={`${cls('password')} pr-11`}
@@ -207,28 +231,8 @@ export function AlumniSignupForm({
                 </div>
             </Field>
 
-            <Field
-                label="Confirm password"
-                error={
-                    err.password_confirmation ||
-                    (passwordsMismatch ? 'Passwords don’t match.' : undefined)
-                }
-            >
-                <input
-                    required
-                    type={showPassword ? 'text' : 'password'}
-                    autoComplete="new-password"
-                    placeholder="Confirm your password"
-                    value={data.password_confirmation}
-                    onChange={(e) =>
-                        setData('password_confirmation', e.target.value)
-                    }
-                    className={`${inputBase} ${passwordsMismatch || err.password_confirmation ? inputErr : inputOk}`}
-                />
-            </Field>
-
             {data.password && (
-                <div className="-mt-1 flex items-center gap-3">
+                <div className="-mt-2 flex items-center gap-3">
                     <div className="flex flex-1 gap-1">
                         {[0, 1, 2, 3].map((i) => (
                             <span
@@ -255,9 +259,68 @@ export function AlumniSignupForm({
                 </div>
             )}
 
+            <ul
+                aria-label="Your password must include"
+                className="-mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[12.5px]"
+            >
+                {passwordChecks.map(({ label, met, required }) => (
+                    <li
+                        key={label}
+                        className={`flex items-center gap-1.5 transition-colors ${required ? '' : 'col-span-2'} ${met ? 'text-emerald-700' : 'text-[#091324]/65'}`}
+                    >
+                        <span
+                            aria-hidden
+                            className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full transition-colors ${met ? 'bg-emerald-600 text-white' : 'border border-[#091324]/25'}`}
+                        >
+                            {met && (
+                                <Check
+                                    className="h-2.5 w-2.5"
+                                    strokeWidth={3.5}
+                                />
+                            )}
+                        </span>
+                        <span>
+                            {label}
+                            {!required && (
+                                <span className="text-[#091324]/60">
+                                    {' '}
+                                    – optional
+                                </span>
+                            )}
+                            {met && <span className="sr-only"> (done)</span>}
+                        </span>
+                    </li>
+                ))}
+            </ul>
+
+            <Field
+                label="Confirm password"
+                error={
+                    err.password_confirmation ||
+                    (passwordsMismatch ? 'Passwords don’t match.' : undefined)
+                }
+            >
+                <input
+                    required
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    placeholder="Confirm your password"
+                    value={data.password_confirmation}
+                    onChange={(e) =>
+                        setData('password_confirmation', e.target.value)
+                    }
+                    className={`${inputBase} ${passwordsMismatch || err.password_confirmation ? inputErr : inputOk}`}
+                />
+            </Field>
+
             <button
                 type="submit"
-                disabled={processing || passwordsMismatch || alreadyRegistered}
+                disabled={
+                    processing ||
+                    passwordTooWeak ||
+                    passwordsMismatch ||
+                    alreadyRegistered
+                }
                 className="group mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#5E0A0A] text-[15px] font-semibold text-white transition-all duration-300 hover:bg-[#8B0505] hover:shadow-[0_12px_28px_-10px_rgba(139,5,5,0.55)] disabled:cursor-not-allowed disabled:opacity-65"
             >
                 {processing ? (
@@ -270,22 +333,22 @@ export function AlumniSignupForm({
                 )}
             </button>
 
-            {compact && (
-                <div className="space-y-2 pt-1 text-center">
+            <div className="space-y-2 pt-1 text-center">
+                {compact && (
                     <p className="text-[12px] leading-relaxed text-[#091324]/70">
                         College and cadet number can be added after you sign in.
                     </p>
-                    <p className="text-[13px] text-[#4A4F5C]">
-                        Already a member?{' '}
-                        <Link
-                            href="/login"
-                            className="font-semibold text-[#091324] underline decoration-[#5E0A0A]/60 underline-offset-4 hover:text-[#8B0505]"
-                        >
-                            Sign in
-                        </Link>
-                    </p>
-                </div>
-            )}
+                )}
+                <p className="text-[14px] text-[#4A4F5C]">
+                    Already a member?{' '}
+                    <Link
+                        href="/login"
+                        className="font-semibold text-[#091324] underline decoration-[#5E0A0A]/60 underline-offset-4 hover:text-[#8B0505]"
+                    >
+                        Sign in
+                    </Link>
+                </p>
+            </div>
         </form>
     );
 }

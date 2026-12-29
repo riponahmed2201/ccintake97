@@ -8,8 +8,8 @@ import { LandingTimeline } from '@/components/landing/LandingTimeline';
 import { LandingWelfare } from '@/components/landing/LandingWelfare';
 import type { StoryPhotoItem, WelcomeProps } from '@/components/landing/types';
 import {
-    ABOUT_FAQ,
     AboutFaq,
+    type FaqItem,
     AboutHowToJoin,
     AboutStoryAside,
     AboutWhatWeDo,
@@ -75,6 +75,7 @@ type Props = {
     colleges?: WelcomeProps['colleges'];
     committee?: WelcomeProps['committee'];
     storyPhotos?: StoryPhotoItem[];
+    faq?: FaqItem[];
 };
 
 export default function Marketing({
@@ -82,6 +83,7 @@ export default function Marketing({
     colleges = [],
     committee = null,
     storyPhotos,
+    faq = [],
 }: Props) {
     const meta = PAGE_META[page];
     const landing = useLandingPage(colleges);
@@ -154,14 +156,14 @@ export default function Marketing({
                         })}
                     />
                 )}
-                {page === 'about' && (
+                {page === 'about' && faq.length > 0 && (
                     <script
                         head-key="ld-faq"
                         type="application/ld+json"
                         dangerouslySetInnerHTML={jsonLd({
                             '@context': 'https://schema.org',
                             '@type': 'FAQPage',
-                            mainEntity: ABOUT_FAQ.map((f) => ({
+                            mainEntity: faq.map((f) => ({
                                 '@type': 'Question',
                                 name: f.q,
                                 acceptedAnswer: {
@@ -215,7 +217,7 @@ export default function Marketing({
                                         <em className="font-normal text-[#FFC27D] italic">
                                             shared
                                         </em>{' '}
-                                        beginning.
+                                        beginning
                                     </>
                                 }
                                 intro="One cohort, ten colleges, and the association that keeps them together."
@@ -238,7 +240,7 @@ export default function Marketing({
                             <AboutWhatWeDo />
                             <LandingTimeline className="bg-[#F8FAFC]" />
                             <AboutHowToJoin />
-                            <AboutFaq />
+                            <AboutFaq items={faq} />
                             <MarketingCtaBand
                                 title="Explore the batch"
                                 description="Browse colleges, meet verified batchmates in the directory, or start your membership application."
@@ -268,9 +270,9 @@ export default function Marketing({
                                 imageStrength={55}
                                 title={
                                     <span className="lg:whitespace-nowrap">
-                                        Ten cadet colleges.{' '}
-                                        <em className="font-normal text-[#FFC27D] italic">
-                                            Equal voice.
+                                        Ten Cadet Colleges
+                                        <em className="block font-normal text-[#FFC27D] italic">
+                                            Equal voice
                                         </em>
                                     </span>
                                 }
@@ -312,7 +314,7 @@ export default function Marketing({
                                     <>
                                         Led by{' '}
                                         <em className="font-normal text-[#FFC27D] italic">
-                                            batchmates.
+                                            batchmates
                                         </em>
                                     </>
                                 }
@@ -364,7 +366,7 @@ export default function Marketing({
                                         <em className="font-normal text-[#FFC27D] italic">
                                             no comrade
                                         </em>{' '}
-                                        behind.
+                                        behind
                                     </>
                                 }
                                 intro="Medical lifelines, protected futures for the children of fallen batchmates, and privileges shared among our own."
@@ -410,7 +412,7 @@ export default function Marketing({
                                     <>
                                         Write to the{' '}
                                         <em className="font-normal text-[#FFC27D] italic">
-                                            Secretariat.
+                                            Secretariat
                                         </em>
                                     </>
                                 }

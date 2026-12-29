@@ -155,7 +155,7 @@ export default function NewsShow({
                                     <h2 className="font-serif text-3xl font-medium sm:text-4xl">
                                         More{' '}
                                         <em className="font-normal text-[#8B0505] italic">
-                                            dispatches.
+                                            dispatches
                                         </em>
                                     </h2>
                                     <Link

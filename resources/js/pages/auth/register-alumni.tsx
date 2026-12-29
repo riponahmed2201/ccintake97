@@ -48,7 +48,7 @@ export default function RegisterAlumni() {
                         <h1 className="mb-2 max-w-md text-center font-serif text-[26px] leading-tight text-white sm:text-3xl">
                             Take your place
                             <span className="block text-[#FFC27D]">
-                                on the roll.
+                                on the roll
                             </span>
                         </h1>
                         <p className="mb-7 max-w-md text-center text-[14.5px] text-white/65">

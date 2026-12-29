@@ -7,6 +7,8 @@ use App\Models\College;
 use App\Models\Committee;
 use App\Models\GalleryItem;
 use App\Models\StoryPhoto;
+use App\Support\Faq;
+use App\Support\PeerView;
 use Illuminate\Database\Eloquent\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -19,6 +21,7 @@ class MarketingPageController extends Controller
             'page' => 'about',
             'colleges' => $this->collegeList(),
             'storyPhotos' => StoryPhoto::forSite(),
+            'faq' => Faq::items(),
         ]);
     }
 
@@ -56,6 +59,7 @@ class MarketingPageController extends Controller
     public function gallery(): Response
     {
         $items = GalleryItem::where('is_active', true)
+            ->with('college:id,short_name')
             ->orderBy('display_order')
             ->orderBy('id')
             ->get()
@@ -63,6 +67,7 @@ class MarketingPageController extends Controller
                 'id' => $g->id,
                 'title' => $g->title,
                 'place_label' => $g->place_label,
+                'college' => $g->college?->short_name,
                 'category' => $g->category,
                 'image_url' => $g->image_url,
             ])
@@ -70,6 +75,8 @@ class MarketingPageController extends Controller
 
         return Inertia::render('public/gallery', [
             'items' => $items,
+            // Only colleges with a visible photo get a filter button.
+            'colleges' => GalleryItem::collegesIn($items),
         ]);
     }
 
@@ -84,9 +91,12 @@ class MarketingPageController extends Controller
 
     private function executiveCommittee(): ?Committee
     {
-        return Committee::with(['members.member.user', 'members.member.college'])
+        $committee = Committee::with(['members.member.user', 'members.member.college', 'members.member.privacySettings'])
             ->where('status', 'active')
             ->orderBy('display_order')
             ->first();
+        $committee?->members->each(fn ($cm) => PeerView::member($cm->member));
+
+        return $committee;
     }
 }

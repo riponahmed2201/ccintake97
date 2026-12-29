@@ -244,7 +244,7 @@ export default function ApplicationsIndex({
                                         value={String(c.id)}
                                         className={selectItemClass}
                                     >
-                                        {c.name}
+                                        {c.display_order}. {c.name}
                                     </SelectItem>
                                 ))}
                             </SelectContent>

@@ -32,7 +32,7 @@ export function LandingDirectoryCta() {
                                 <h2 className="mt-5 font-serif text-3xl leading-tight font-medium sm:text-4xl">
                                     Looking for a batchmate?{' '}
                                     <em className="font-normal text-[#FFC27D] italic">
-                                        Find them here.
+                                        Find them here
                                     </em>
                                 </h2>
                                 <p className="mt-3 max-w-xl text-[15.5px] leading-relaxed text-white/70">

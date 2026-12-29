@@ -12,10 +12,10 @@ use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -53,12 +53,10 @@ class RegistrationController extends Controller
                     $fail(self::ALREADY_REGISTERED);
                 }
             }],
-            'password' => 'required|string|min:8|confirmed',
+            'password' => ['required', 'string', Password::defaults(), 'confirmed'],
         ]);
 
-        $user = null;
-
-        DB::transaction(function () use ($validated, &$user) {
+        DB::transaction(function () use ($validated) {
             // 1. User
             $user = User::create([
                 'name' => $validated['name'],
@@ -100,9 +98,8 @@ class RegistrationController extends Controller
 
         });
 
-        Auth::login($user);
-
-        return redirect()->route('member.dashboard')->with('success', 'Welcome! Complete your profile—including cadet college and cadet number—to submit your membership application.');
+        // New members sign in themselves; the login page shows "status".
+        return redirect()->route('login')->with('status', 'Your account is ready. Sign in to complete your profile and submit your membership application.');
     }
 
     /**

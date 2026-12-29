@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\College;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\Permission\Models\Role;
@@ -18,7 +20,7 @@ class UserController extends Controller
     {
         $roles = Role::orderBy('name')->get(['id', 'name']);
 
-        $query = User::with('roles:id,name');
+        $query = User::with(['roles:id,name', 'managedCollege:id,short_name']);
 
         if ($request->filled('search')) {
             $search = $request->input('search');
@@ -60,6 +62,9 @@ class UserController extends Controller
         return Inertia::render('admin/users/index', [
             'users' => $users,
             'roles' => $roles,
+            'colleges' => College::where('is_participating', true)
+                ->orderBy('display_order')
+                ->get(['id', 'name', 'short_name', 'display_order']),
             'filters' => [
                 'search' => $request->input('search', ''),
                 'scope' => $scope,
@@ -76,10 +81,12 @@ class UserController extends Controller
             'name' => 'required|string|max:120',
             'email' => 'required|email|max:190|unique:users,email',
             'phone' => 'nullable|string|max:30',
-            'password' => 'required|string|min:8',
+            'password' => ['required', 'string', Password::defaults()],
             'roles' => 'required|array|min:1',
             'roles.*' => 'exists:roles,name',
-        ]);
+            ...$this->collegeRules(),
+        ], $this->collegeMessages());
+        $this->guardSuperAdminRole($request);
 
         $user = User::create([
             'name' => $request->input('name'),
@@ -87,6 +94,7 @@ class UserController extends Controller
             'phone' => $request->input('phone') ?: null,
             'password' => Hash::make($request->input('password')),
             'account_status' => 'active',
+            'managed_college_id' => $this->managedCollegeId($request),
             'email_verified_at' => now(),
         ]);
 
@@ -106,12 +114,16 @@ class UserController extends Controller
         $request->validate([
             'roles' => 'required|array|min:1',
             'roles.*' => 'exists:roles,name',
-        ]);
+            ...$this->collegeRules(),
+        ], $this->collegeMessages());
 
         $user = User::findOrFail($userId);
+        $this->guardAccount($request, $user);
+        $this->guardSuperAdminRole($request);
         $previousRoles = $user->getRoleNames()->toArray();
 
         $user->syncRoles($request->input('roles'));
+        $user->update(['managed_college_id' => $this->managedCollegeId($request)]);
 
         AuditLog::log('roles.assigned', 'users', $user->id, ['roles' => $previousRoles], ['roles' => $request->input('roles')]);
 
@@ -121,6 +133,7 @@ class UserController extends Controller
     public function toggleStatus(Request $request, int $userId): RedirectResponse
     {
         $user = User::findOrFail($userId);
+        $this->guardAccount($request, $user);
 
         if ($request->user()?->id === $user->id) {
             return back()->with('error', 'You cannot suspend your own account.');
@@ -133,5 +146,40 @@ class UserController extends Controller
         AuditLog::log('user.status_changed', 'users', $user->id, ['account_status' => $previousStatus], ['account_status' => $nextStatus]);
 
         return back()->with('success', "{$user->name} is now {$nextStatus}.");
+    }
+
+    private function guardAccount(Request $request, User $target): void
+    {
+        abort_unless($request->user()->canManageAccount($target), 403, 'Only a higher administrator can change this account.');
+    }
+
+    private function guardSuperAdminRole(Request $request): void
+    {
+        abort_if(
+            in_array('super_admin', (array) $request->input('roles'), true) && ! $request->user()->hasRole('super_admin'),
+            403,
+            'Only a super admin can give the super admin role.',
+        );
+    }
+
+    /** @return array<string, string> */
+    private function collegeRules(): array
+    {
+        $isCollegeAdmin = in_array('college_admin', (array) request()->input('roles'), true);
+
+        return ['managed_college_id' => ($isCollegeAdmin ? 'required' : 'nullable').'|integer|exists:colleges,id'];
+    }
+
+    /** @return array<string, string> */
+    private function collegeMessages(): array
+    {
+        return ['managed_college_id.required' => 'Choose the college this admin looks after.'];
+    }
+
+    private function managedCollegeId(Request $request): ?int
+    {
+        return in_array('college_admin', (array) $request->input('roles'), true)
+            ? $request->integer('managed_college_id')
+            : null;
     }
 }

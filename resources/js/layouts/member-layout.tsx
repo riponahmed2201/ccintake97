@@ -14,19 +14,19 @@ import {
     Bell,
     Bookmark,
     LifeBuoy,
+    Lock,
     LogOut,
     Menu,
     X,
     Shield,
     ChevronRight,
-    ChevronsLeft,
-    ChevronsRight,
     ExternalLink,
     Search,
     ChevronDown,
     KeyRound,
     AlertCircle,
     Images,
+    School,
 } from 'lucide-react';
 import {
     DropdownMenu,
@@ -35,6 +35,8 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { NotificationBell } from '@/components/notifications/notification-bell';
+import { assetUrl } from '@/lib/utils';
 import type { AuthUser } from '@/types';
 
 interface MemberLayoutProps {
@@ -44,10 +46,12 @@ interface MemberLayoutProps {
     fluid?: boolean;
 }
 
+// Mirrors the routes outside the "profile.complete" group in routes/web.php.
+const ALWAYS_OPEN = ['/member/dashboard', '/member/profile', '/member/tickets'];
+
 const NAV_GROUPS = [
     {
         label: null,
-        color: '#4C9AFF',
         items: [
             {
                 label: 'Overview',
@@ -58,7 +62,6 @@ const NAV_GROUPS = [
     },
     {
         label: 'Identity & Network',
-        color: '#A78BFA',
         items: [
             { label: 'My Profile', href: '/member/profile', icon: UserCircle },
             {
@@ -66,6 +69,7 @@ const NAV_GROUPS = [
                 href: '/member/id-card',
                 icon: QrCode,
             },
+            { label: 'My College', href: '/member/my-college', icon: School },
             {
                 label: 'Alumni Directory',
                 href: '/member/directory',
@@ -80,7 +84,6 @@ const NAV_GROUPS = [
     },
     {
         label: 'Community',
-        color: '#34D399',
         items: [
             {
                 label: 'Reunions & Events',
@@ -107,7 +110,6 @@ const NAV_GROUPS = [
     },
     {
         label: 'Account',
-        color: '#FBBF24',
         items: [
             {
                 label: 'Notifications',
@@ -136,6 +138,9 @@ export default function MemberLayout({
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [collapsed, setCollapsed] = useState(false);
 
+    const missingDetails = auth?.missing_profile_details ?? [];
+    const profileLocked = missingDetails.length > 0;
+
     const isStaff = auth?.roles?.some((r) =>
         [
             'super_admin',
@@ -145,6 +150,7 @@ export default function MemberLayout({
             'event_manager',
             'content_editor',
             'content_publisher',
+            'college_admin',
         ].includes(r),
     );
 
@@ -164,12 +170,12 @@ export default function MemberLayout({
 
             {/* Metronic Tailwind Demo 1 Sidebar */}
             <aside
-                className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-white/[0.06] bg-[#1B1B29] transition-all duration-300 ease-in-out ${
+                className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-white/[0.06] bg-[#09090B] transition-all duration-300 ease-in-out ${
                     collapsed ? 'md:w-[76px]' : 'md:w-[270px]'
                 } w-[270px] ${sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
             >
-                {/* Brand Header + Metronic Floating Collapse Toggle */}
-                <div className="relative flex h-[64px] shrink-0 items-center justify-between border-b border-white/[0.06] bg-[#1B1B29] px-5">
+                {/* Brand Header */}
+                <div className="relative flex h-[64px] shrink-0 items-center justify-between border-b border-white/[0.06] bg-[#09090B] px-5">
                     <Link
                         href="/member/dashboard"
                         className="flex min-w-0 items-center gap-3"
@@ -184,7 +190,7 @@ export default function MemberLayout({
                                     Intake
                                     <span className="text-[#4C9AFF]">97</span>
                                 </div>
-                                <div className="text-[10px] font-medium tracking-[0.08em] text-[#8F93A8] uppercase">
+                                <div className="text-[10px] font-medium tracking-[0.08em] text-[#71717A] uppercase">
                                     Alumni Portal
                                 </div>
                             </div>
@@ -199,22 +205,6 @@ export default function MemberLayout({
                     >
                         <X className="size-5" />
                     </button>
-
-                    {/* Metronic Edge Collapse Button */}
-                    <button
-                        type="button"
-                        onClick={() => setCollapsed((c) => !c)}
-                        aria-label={
-                            collapsed ? 'Expand sidebar' : 'Collapse sidebar'
-                        }
-                        className="absolute top-1/2 -right-3.5 hidden size-7 -translate-y-1/2 items-center justify-center rounded-md border border-white/10 bg-[#1B1B29] text-[#A1A5B7] shadow-[0_2px_6px_rgba(0,0,0,0.3)] transition-colors hover:border-[#4C9AFF]/50 hover:text-[#4C9AFF] md:flex"
-                    >
-                        {collapsed ? (
-                            <ChevronsRight className="size-3.5" />
-                        ) : (
-                            <ChevronsLeft className="size-3.5" />
-                        )}
-                    </button>
                 </div>
 
                 {/* Metronic Demo 1 Categorized Navigation */}
@@ -222,7 +212,7 @@ export default function MemberLayout({
                     {NAV_GROUPS.map((group, gi) => (
                         <div key={gi}>
                             {group.label && !collapsed && (
-                                <div className="mb-1.5 px-3 text-[11px] font-semibold tracking-[0.06em] text-[#8F93A8] uppercase">
+                                <div className="mb-1.5 px-3 text-[12px] font-medium text-[#71717A] uppercase">
                                     {group.label}
                                 </div>
                             )}
@@ -236,37 +226,56 @@ export default function MemberLayout({
                                         currentPath === item.href ||
                                         (item.href !== '/member/dashboard' &&
                                             currentPath.startsWith(item.href));
+                                    const locked =
+                                        profileLocked &&
+                                        !ALWAYS_OPEN.includes(item.href);
                                     return (
                                         <Link
                                             key={item.href}
-                                            href={item.href}
-                                            title={
-                                                collapsed
-                                                    ? item.label
-                                                    : undefined
+                                            href={
+                                                locked
+                                                    ? '/member/profile'
+                                                    : item.href
                                             }
-                                            className={`group flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] leading-[1.35] transition-colors duration-150 ${
+                                            title={
+                                                locked
+                                                    ? `${item.label}: complete your profile to unlock`
+                                                    : collapsed
+                                                      ? item.label
+                                                      : undefined
+                                            }
+                                            className={`group flex items-center gap-2.5 rounded-lg px-3 py-2 text-[14px] leading-5 transition-colors duration-150 ${
                                                 collapsed
                                                     ? 'justify-center px-0'
                                                     : ''
                                             } ${
                                                 isActive
-                                                    ? 'bg-white/[0.08] font-semibold text-white'
-                                                    : 'font-medium text-[#B5B7C8] hover:bg-white/[0.05] hover:text-white'
+                                                    ? 'bg-[#18181B] font-semibold text-[#155DFC]'
+                                                    : locked
+                                                      ? 'font-medium text-[#71717A] hover:bg-white/[0.04]'
+                                                      : 'font-medium text-[#D4D4D8] hover:bg-white/[0.04] hover:text-white'
                                             }`}
                                         >
                                             <Icon
-                                                className="size-[18px] shrink-0 transition-opacity"
-                                                style={{
-                                                    color: group.color,
-                                                    opacity: isActive ? 1 : 0.8,
-                                                }}
+                                                className={`size-[18px] shrink-0 transition-colors ${
+                                                    isActive
+                                                        ? 'text-[#155DFC]'
+                                                        : locked
+                                                          ? 'text-[#71717A]/50'
+                                                          : 'text-[#71717A] group-hover:text-[#D4D4D8]'
+                                                }`}
                                                 strokeWidth={1.75}
                                             />
                                             {!collapsed && (
                                                 <span className="truncate">
                                                     {item.label}
                                                 </span>
+                                            )}
+                                            {locked && !collapsed && (
+                                                <Lock
+                                                    aria-label="Locked"
+                                                    className="ml-auto size-3.5 shrink-0 text-[#F6B73C]"
+                                                />
                                             )}
                                         </Link>
                                     );
@@ -282,7 +291,7 @@ export default function MemberLayout({
                         <Link
                             href="/admin/dashboard"
                             title={collapsed ? 'Admin Panel' : undefined}
-                            className={`flex items-center rounded-lg bg-[#34D399]/15 px-3 py-2 text-[12.5px] font-semibold text-[#34D399] transition-colors hover:bg-[#34D399]/25 ${
+                            className={`flex items-center rounded-lg px-3 py-2 text-[14px] font-medium text-[#D4D4D8] transition-colors hover:bg-white/[0.04] hover:text-white ${
                                 collapsed
                                     ? 'justify-center px-0'
                                     : 'justify-between'
@@ -290,13 +299,13 @@ export default function MemberLayout({
                         >
                             <span className="flex items-center gap-2.5">
                                 <Shield
-                                    className="size-[17px] shrink-0 text-[#34D399]"
+                                    className="size-[18px] shrink-0 text-[#71717A]"
                                     strokeWidth={1.75}
                                 />
                                 {!collapsed && <span>Admin Panel</span>}
                             </span>
                             {!collapsed && (
-                                <ChevronRight className="size-3.5 text-[#34D399]" />
+                                <ChevronRight className="size-3.5 text-[#71717A]" />
                             )}
                         </Link>
                     )}
@@ -305,12 +314,12 @@ export default function MemberLayout({
                         method="post"
                         as="button"
                         title={collapsed ? 'Sign out' : undefined}
-                        className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-[#B5B7C8] transition-colors hover:bg-[#F8285A]/15 hover:text-[#FF6B8B] ${
+                        className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[14px] font-medium text-[#D4D4D8] transition-colors hover:bg-[#F8285A]/15 hover:text-[#FF6B8B] ${
                             collapsed ? 'justify-center px-0' : ''
                         }`}
                     >
                         <LogOut
-                            className="size-[18px] shrink-0"
+                            className="size-[18px] shrink-0 text-[#71717A]"
                             strokeWidth={1.75}
                         />
                         {!collapsed && <span>Sign out</span>}
@@ -331,7 +340,26 @@ export default function MemberLayout({
                             type="button"
                             onClick={() => setSidebarOpen(true)}
                             aria-label="Open menu"
-                            className="rounded-lg bg-[#1B1B29] p-2 text-white transition-colors hover:bg-[#2B2B40] md:hidden"
+                            className="rounded-lg bg-[#09090B] p-2 text-white transition-colors hover:bg-[#27272A] md:hidden"
+                        >
+                            <Menu className="size-5" />
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => setCollapsed((c) => !c)}
+                            aria-label={
+                                collapsed
+                                    ? 'Expand sidebar'
+                                    : 'Collapse sidebar'
+                            }
+                            title={
+                                collapsed
+                                    ? 'Expand sidebar'
+                                    : 'Collapse sidebar'
+                            }
+                            aria-expanded={!collapsed}
+                            className="-ml-2 hidden size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#4B5675] transition-colors outline-none hover:bg-[#F1F6FF] hover:text-[#1B84FF] focus-visible:ring-2 focus-visible:ring-[#1B84FF]/30 md:flex"
                         >
                             <Menu className="size-5" />
                         </button>
@@ -383,19 +411,16 @@ export default function MemberLayout({
                         <Link
                             href="/"
                             title="Public Website"
-                            className="hidden items-center gap-1.5 rounded-lg border border-[#DBDFE9] bg-white px-3 py-1.5 text-[12.5px] font-medium text-[#4B5675] transition-colors hover:bg-[#F9F9F9] hover:text-[#071437] sm:inline-flex"
+                            aria-label="Public Site"
+                            className="hidden h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[#DBDFE9] bg-white px-3 whitespace-nowrap text-[12.5px] font-medium text-[#4B5675] transition-colors hover:bg-[#F9F9F9] hover:text-[#071437] sm:inline-flex"
                         >
-                            <span>Public Site</span>
+                            <span className="hidden lg:inline">
+                                Public Site
+                            </span>
                             <ExternalLink className="size-3.5 text-[#99A1B7]" />
                         </Link>
 
-                        <Link
-                            href="/member/notifications"
-                            aria-label="Notifications"
-                            className="relative flex size-9 items-center justify-center rounded-lg border border-[#F1F1F4] bg-white text-[#78829D] transition-colors hover:bg-[#F9F9F9] hover:text-[#1B84FF]"
-                        >
-                            <Bell className="size-[17px]" strokeWidth={1.75} />
-                        </Link>
+                        <NotificationBell href="/member/notifications" />
 
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
@@ -404,14 +429,24 @@ export default function MemberLayout({
                                     className="flex cursor-pointer items-center gap-2.5 rounded-lg py-1 pr-2 pl-1 transition-colors outline-none hover:bg-[#F9F9F9] focus-visible:ring-2 focus-visible:ring-[#1B84FF]/20"
                                 >
                                     <div className="flex size-8 items-center justify-center rounded-full bg-[#F1F6FF] text-[13px] font-semibold text-[#1B84FF] ring-1 ring-[#1B84FF]/20">
-                                        {auth?.name?.charAt(0) || 'M'}
+                                        {auth?.avatar_path ? (
+                                            <img
+                                                src={assetUrl(
+                                                    `/storage/${auth.avatar_path}`,
+                                                )}
+                                                alt=""
+                                                className="size-full rounded-full object-cover"
+                                            />
+                                        ) : (
+                                            auth?.name?.charAt(0) || 'M'
+                                        )}
                                     </div>
-                                    <div className="hidden text-left sm:block">
+                                    <div className="hidden text-left lg:block">
                                         <div className="max-w-[130px] truncate text-[12.5px] font-semibold text-[#071437]">
                                             {auth?.name}
                                         </div>
                                     </div>
-                                    <ChevronDown className="hidden size-3.5 text-[#99A1B7] sm:block" />
+                                    <ChevronDown className="hidden size-3.5 text-[#99A1B7] lg:block" />
                                 </button>
                             </DropdownMenuTrigger>
 
@@ -422,7 +457,17 @@ export default function MemberLayout({
                             >
                                 <div className="flex items-center gap-2.5 border-b border-[#F1F1F4] px-2.5 py-2.5">
                                     <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#F1F6FF] text-[13px] font-semibold text-[#1B84FF] ring-1 ring-[#1B84FF]/20">
-                                        {auth?.name?.charAt(0) || 'M'}
+                                        {auth?.avatar_path ? (
+                                            <img
+                                                src={assetUrl(
+                                                    `/storage/${auth.avatar_path}`,
+                                                )}
+                                                alt=""
+                                                className="size-full rounded-full object-cover"
+                                            />
+                                        ) : (
+                                            auth?.name?.charAt(0) || 'M'
+                                        )}
                                     </div>
                                     <div className="min-w-0">
                                         <div className="truncate text-[13px] font-semibold text-[#071437]">
@@ -496,28 +541,45 @@ export default function MemberLayout({
                     </div>
                 </header>
 
-                {/* Incomplete College Profile Alert */}
-                {auth?.member &&
-                    !auth.member.college_id &&
-                    currentPath !== '/member/profile' && (
-                        <div className="flex flex-col justify-between gap-2 border-b border-[#F1F1F4] bg-[#FFFBEB] px-4 py-2.5 sm:flex-row sm:items-center sm:px-7">
-                            <div className="flex items-center gap-2 text-[12.5px] font-medium text-[#92400E]">
-                                <AlertCircle className="size-4 shrink-0 text-[#D97706]" />
-                                <span>
-                                    Complete your college profile to unlock
-                                    alumni directory access and membership
-                                    verification.
-                                </span>
+                {/* Incomplete profile: says why the menu is locked and what is left */}
+                {profileLocked && (
+                    <div
+                        role="status"
+                        className="flex flex-col gap-4 border-b border-l-[5px] border-[#F0C36A] border-l-[#D97706] bg-[#FFEFC7] px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between"
+                    >
+                        <div className="flex items-start gap-3.5">
+                            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#D97706] text-white">
+                                <AlertCircle className="size-5" />
+                            </span>
+                            <div>
+                                <p className="text-[15.5px] leading-snug font-bold text-[#6B2F06]">
+                                    Complete your profile to unlock the member
+                                    portal
+                                </p>
+                                <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[12.5px] text-[#7C3A0A]">
+                                    <span>Still needed:</span>
+                                    {missingDetails.map((detail) => (
+                                        <span
+                                            key={detail}
+                                            className="rounded-full border border-[#D97706]/40 bg-white px-2.5 py-0.5 font-semibold"
+                                        >
+                                            {detail}
+                                        </span>
+                                    ))}
+                                </div>
                             </div>
+                        </div>
+                        {currentPath !== '/member/profile' && (
                             <Link
                                 href="/member/profile"
-                                className="inline-flex shrink-0 items-center gap-1 self-start rounded-md bg-[#1B84FF] px-3 py-1 text-[12px] font-semibold text-white transition-colors hover:bg-[#006AE6] sm:self-auto"
+                                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#8B0505] px-5 py-2.5 text-[13.5px] font-semibold text-white shadow-sm transition-colors hover:bg-[#5E0A0A]"
                             >
-                                Complete Profile
-                                <ChevronRight className="size-3.5" />
+                                Complete profile
+                                <ChevronRight className="size-4" />
                             </Link>
-                        </div>
-                    )}
+                        )}
+                    </div>
+                )}
 
                 {/* Page Content (Fluid Full-Width White Container) */}
                 <main

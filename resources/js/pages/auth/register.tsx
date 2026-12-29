@@ -66,7 +66,7 @@ export default function Register({ passwordRules }: Props) {
                                     tabIndex={3}
                                     autoComplete="new-password"
                                     name="password"
-                                    placeholder="Password"
+                                    placeholder="8+ characters with A–Z, a–z and 0–9"
                                     passwordrules={passwordRules}
                                 />
                                 <InputError message={errors.password} />

@@ -39,32 +39,32 @@ interface AdminMemberEditProps {
 const STEPS = [
     {
         key: 'basic',
-        label: 'Basic & Account',
+        label: 'Basic Information',
         title: 'Account & Personal Information',
         hint: 'Manage credentials, registry status, personal and family details.',
     },
     {
         key: 'college',
-        label: 'College',
-        title: 'College & Cadet Affiliation',
-        hint: 'Cadet college, house, intake year, and CCCL life membership.',
+        label: 'College Information',
+        title: 'College Information',
+        hint: 'Cadet college, cadet name, house and CCCL life membership.',
     },
     {
         key: 'address',
-        label: 'Address',
-        title: 'Present & Permanent Address',
+        label: 'Address Information',
+        title: 'Address Information',
         hint: 'Residential contact details.',
     },
     {
         key: 'career',
-        label: 'Job Description',
+        label: 'Professional Information',
         title: 'Professional Information',
         hint: 'Profession, organization and office contact.',
     },
     {
         key: 'more',
-        label: 'More',
-        title: 'Social Links & Remarks',
+        label: 'Additional Information',
+        title: 'Additional Information',
         hint: 'External links and additional notes.',
     },
 ] as const;
@@ -78,7 +78,6 @@ const STEP_FIELDS: Record<string, number> = {
     member_code: 0,
     membership_status: 0,
     verification_status: 0,
-    cadet_name: 0,
     gender: 0,
     date_of_birth: 0,
     blood_group: 0,
@@ -86,6 +85,8 @@ const STEP_FIELDS: Record<string, number> = {
     children_names: 0,
     college_id: 1,
     college_cadet_no: 1,
+    cadet_name: 1,
+    college_batch_no: 1,
     intake_year: 1,
     house_name: 1,
     house_color: 1,
@@ -133,21 +134,14 @@ const selectItemClass =
 function FieldLabel({
     children,
     required = false,
-    optional = false,
 }: {
     children: React.ReactNode;
     required?: boolean;
-    optional?: boolean;
 }) {
     return (
         <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
             {children}
             {required && <span className="ml-1 text-[#F8285A]">*</span>}
-            {optional && (
-                <span className="ml-1.5 font-normal text-[#99A1B7]">
-                    (Optional)
-                </span>
-            )}
         </label>
     );
 }
@@ -253,6 +247,7 @@ export default function AdminMemberEdit({
         house_color: member.house_color || '',
         cadet_name: member.profile?.cadet_name || '',
         cccl_life_member_no: member.profile?.cccl_life_member_no || '',
+        college_batch_no: member.profile?.college_batch_no || '',
         gender: member.profile?.gender || '',
         date_of_birth: member.profile?.date_of_birth
             ? String(member.profile.date_of_birth).slice(0, 10)
@@ -376,54 +371,72 @@ export default function AdminMemberEdit({
                     </div>
                 </div>
 
-                {/* Stepper */}
-                <ol className="grid grid-cols-2 gap-2 rounded-xl border border-[#F1F1F4] bg-white p-3 shadow-[0_3px_4px_0_rgba(0,0,0,0.03)] sm:grid-cols-5">
-                    {STEPS.map((item, index) => {
-                        const active = index === step;
-                        const done = index < step;
+                {/* Phones and tablets: a row of numbers, with the open step named below. */}
+                <div className="rounded-xl border border-[#F1F1F4] bg-white p-3 shadow-[0_3px_4px_0_rgba(0,0,0,0.03)] lg:p-3.5">
+                    <ol className="grid grid-cols-5 lg:gap-2">
+                        {STEPS.map((item, index) => {
+                            const active = index === step;
+                            const done = index < step;
 
-                        return (
-                            <li key={item.key} className="relative">
-                                <button
-                                    type="button"
-                                    onClick={() => goTo(index)}
-                                    className={`flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2.5 text-left transition-colors ${
-                                        active
-                                            ? 'bg-[#F1F6FF] ring-1 ring-[#1B84FF]/20'
-                                            : 'hover:bg-[#FCFCFC]'
-                                    }`}
-                                    aria-current={active ? 'step' : undefined}
+                            return (
+                                <li
+                                    key={item.key}
+                                    className="relative before:absolute before:top-1/2 before:right-[calc(50%+22px)] before:left-[calc(-50%+22px)] before:h-0.5 before:rounded-full before:bg-[#F1F1F4] first:before:hidden lg:before:hidden"
                                 >
-                                    <span
-                                        className={`flex size-7 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold ${
+                                    <button
+                                        type="button"
+                                        onClick={() => goTo(index)}
+                                        className={`flex h-11 w-full items-center justify-center gap-2.5 rounded-lg text-left transition-colors lg:h-auto lg:justify-start lg:px-3 lg:py-2.5 ${
                                             active
-                                                ? 'bg-[#1B84FF] text-white'
-                                                : done
-                                                  ? 'bg-[#EAFFF1] text-[#17C653]'
-                                                  : 'bg-[#F9F9F9] text-[#99A1B7]'
+                                                ? 'lg:bg-[#F1F6FF] lg:ring-1 lg:ring-[#1B84FF]/20'
+                                                : 'lg:hover:bg-[#FCFCFC]'
                                         }`}
+                                        aria-current={
+                                            active ? 'step' : undefined
+                                        }
                                     >
-                                        {done ? (
-                                            <Check className="size-3.5" />
-                                        ) : (
-                                            index + 1
-                                        )}
-                                    </span>
-                                    <div className="min-w-0">
-                                        <span className="block text-[10px] font-medium tracking-wide text-[#99A1B7] uppercase">
-                                            Step {index + 1}
-                                        </span>
                                         <span
-                                            className={`block truncate text-[13px] font-semibold ${active ? 'text-[#1B84FF]' : done ? 'text-[#071437]' : 'text-[#78829D]'}`}
+                                            className={`flex size-9 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold lg:size-7 lg:text-[12px] ${
+                                                active
+                                                    ? 'bg-[#1B84FF] text-white ring-4 ring-[#1B84FF]/15 lg:ring-0'
+                                                    : done
+                                                      ? 'bg-[#EAFFF1] text-[#17C653]'
+                                                      : 'bg-[#F9F9F9] text-[#99A1B7]'
+                                            }`}
                                         >
-                                            {item.label}
+                                            {done ? (
+                                                <Check className="size-3.5" />
+                                            ) : (
+                                                index + 1
+                                            )}
                                         </span>
-                                    </div>
-                                </button>
-                            </li>
-                        );
-                    })}
-                </ol>
+                                        <div className="sr-only lg:not-sr-only lg:min-w-0">
+                                            <span className="block text-[10px] font-medium tracking-wide text-[#99A1B7] uppercase">
+                                                Step {index + 1}
+                                            </span>
+                                            <span
+                                                className={`block text-[13px] leading-snug font-semibold ${active ? 'text-[#1B84FF]' : done ? 'text-[#071437]' : 'text-[#78829D]'}`}
+                                            >
+                                                {item.label}
+                                            </span>
+                                        </div>
+                                    </button>
+                                </li>
+                            );
+                        })}
+                    </ol>
+                    <div
+                        aria-hidden
+                        className="mt-2 border-t border-[#F1F1F4] pt-2.5 text-center lg:hidden"
+                    >
+                        <span className="block text-[11px] font-medium tracking-wide text-[#99A1B7] uppercase">
+                            Step {step + 1} of {STEPS.length}
+                        </span>
+                        <span className="block text-[15px] font-semibold text-[#1B84FF]">
+                            {STEPS[step].label}
+                        </span>
+                    </div>
+                </div>
 
                 {stepNotice && (
                     <div className="rounded-lg border border-[#F8285A]/20 bg-[#FFEEF3] px-4 py-2.5 text-[13px] font-medium text-[#F8285A]">
@@ -543,9 +556,7 @@ export default function AdminMemberEdit({
                                     <ErrorText message={form.errors.email} />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>
-                                        Phone Number
-                                    </FieldLabel>
+                                    <FieldLabel>Phone Number</FieldLabel>
                                     <Input
                                         type="tel"
                                         value={form.data.phone}
@@ -560,9 +571,7 @@ export default function AdminMemberEdit({
                                     <ErrorText message={form.errors.phone} />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>
-                                        New Password
-                                    </FieldLabel>
+                                    <FieldLabel>New Password</FieldLabel>
                                     <Input
                                         type="password"
                                         minLength={8}
@@ -576,12 +585,13 @@ export default function AdminMemberEdit({
                                         placeholder="Leave blank to keep current"
                                         className={fieldClass}
                                     />
+                                    <p className="mt-1 text-[12px] text-[#78829D]">
+                                        8+ characters with A–Z, a–z and 0–9
+                                    </p>
                                     <ErrorText message={form.errors.password} />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>
-                                        Member ID / Code
-                                    </FieldLabel>
+                                    <FieldLabel>Member ID / Code</FieldLabel>
                                     <Input
                                         value={form.data.member_code}
                                         onChange={(e) =>
@@ -723,24 +733,7 @@ export default function AdminMemberEdit({
 
                             <div className="mt-5 grid grid-cols-1 gap-4 border-t border-[#F1F1F4] pt-5 sm:grid-cols-2 lg:grid-cols-4">
                                 <div>
-                                    <FieldLabel required>Cadet Name</FieldLabel>
-                                    <Input
-                                        required
-                                        value={form.data.cadet_name}
-                                        onChange={(e) =>
-                                            form.setData(
-                                                'cadet_name',
-                                                e.target.value,
-                                            )
-                                        }
-                                        className={fieldClass}
-                                    />
-                                    <ErrorText
-                                        message={form.errors.cadet_name}
-                                    />
-                                </div>
-                                <div>
-                                    <FieldLabel optional>Gender</FieldLabel>
+                                    <FieldLabel>Gender</FieldLabel>
                                     <Select
                                         value={form.data.gender || NONE}
                                         onValueChange={(v) =>
@@ -780,9 +773,7 @@ export default function AdminMemberEdit({
                                     <ErrorText message={form.errors.gender} />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>
-                                        Date of Birth
-                                    </FieldLabel>
+                                    <FieldLabel>Date of Birth</FieldLabel>
                                     <DatePicker
                                         value={form.data.date_of_birth}
                                         onChange={(val) =>
@@ -797,9 +788,7 @@ export default function AdminMemberEdit({
                                     />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>
-                                        Blood Group
-                                    </FieldLabel>
+                                    <FieldLabel>Blood Group</FieldLabel>
                                     <Select
                                         value={form.data.blood_group || NONE}
                                         onValueChange={(v) =>
@@ -838,13 +827,8 @@ export default function AdminMemberEdit({
                                         message={form.errors.blood_group}
                                     />
                                 </div>
-                            </div>
-
-                            <div className="mt-5 grid grid-cols-1 gap-4 border-t border-[#F1F1F4] pt-5 sm:grid-cols-3">
                                 <div>
-                                    <FieldLabel optional>
-                                        Spouse Name
-                                    </FieldLabel>
+                                    <FieldLabel>Spouse Name</FieldLabel>
                                     <Input
                                         value={form.data.spouse_name}
                                         onChange={(e) =>
@@ -863,9 +847,7 @@ export default function AdminMemberEdit({
 
                             <div className="mt-5 border-t border-[#F1F1F4] pt-5">
                                 <div className="mb-2 flex items-center justify-between">
-                                    <FieldLabel optional>
-                                        Children Names
-                                    </FieldLabel>
+                                    <FieldLabel>Children Names</FieldLabel>
                                     <Button
                                         type="button"
                                         variant="outline"
@@ -919,10 +901,8 @@ export default function AdminMemberEdit({
                             subtitle={STEPS[1].hint}
                         >
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                <div className="sm:col-span-2">
-                                    <FieldLabel optional>
-                                        Cadet College
-                                    </FieldLabel>
+                                <div>
+                                    <FieldLabel>Cadet College</FieldLabel>
                                     <Select
                                         value={form.data.college_id || NONE}
                                         onValueChange={(v) =>
@@ -953,6 +933,7 @@ export default function AdminMemberEdit({
                                                     value={String(c.id)}
                                                     className={selectItemClass}
                                                 >
+                                                    {c.display_order}.{' '}
                                                     {c.short_name
                                                         ? `${c.short_name} — ${c.name}`
                                                         : c.name}
@@ -965,9 +946,24 @@ export default function AdminMemberEdit({
                                     />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>
-                                        Cadet Number
-                                    </FieldLabel>
+                                    <FieldLabel required>Cadet Name</FieldLabel>
+                                    <Input
+                                        required
+                                        value={form.data.cadet_name}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'cadet_name',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className={fieldClass}
+                                    />
+                                    <ErrorText
+                                        message={form.errors.cadet_name}
+                                    />
+                                </div>
+                                <div>
+                                    <FieldLabel>Cadet Number</FieldLabel>
                                     <Input
                                         value={form.data.college_cadet_no}
                                         onChange={(e) =>
@@ -983,22 +979,23 @@ export default function AdminMemberEdit({
                                     />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>
-                                        Intake Year
-                                    </FieldLabel>
+                                    <FieldLabel>College Batch No</FieldLabel>
                                     <Input
-                                        type="number"
-                                        value="1997"
-                                        readOnly
-                                        disabled
+                                        value={form.data.college_batch_no}
+                                        onChange={(e) =>
+                                            form.setData(
+                                                'college_batch_no',
+                                                e.target.value,
+                                            )
+                                        }
                                         className={fieldClass}
                                     />
                                     <ErrorText
-                                        message={form.errors.intake_year}
+                                        message={form.errors.college_batch_no}
                                     />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>House Name</FieldLabel>
+                                    <FieldLabel>House Name</FieldLabel>
                                     {houseChoices.length > 0 ? (
                                         <Select
                                             value={form.data.house_name || NONE}
@@ -1065,9 +1062,7 @@ export default function AdminMemberEdit({
                                     />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>
-                                        House Colour
-                                    </FieldLabel>
+                                    <FieldLabel>House Colour</FieldLabel>
                                     <Select
                                         value={form.data.house_color || NONE}
                                         onValueChange={(v) =>
@@ -1107,7 +1102,7 @@ export default function AdminMemberEdit({
                                     />
                                 </div>
                                 <div className="sm:col-span-2">
-                                    <FieldLabel optional>
+                                    <FieldLabel>
                                         CCCL Life Member No (if any)
                                     </FieldLabel>
                                     <Input
@@ -1139,7 +1134,7 @@ export default function AdminMemberEdit({
                         >
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div className="sm:col-span-2">
-                                    <FieldLabel optional>
+                                    <FieldLabel>
                                         Present House / Road / Street
                                     </FieldLabel>
                                     <Input
@@ -1154,7 +1149,7 @@ export default function AdminMemberEdit({
                                     />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>
+                                    <FieldLabel>
                                         Present Area / Thana
                                     </FieldLabel>
                                     <Input
@@ -1169,7 +1164,7 @@ export default function AdminMemberEdit({
                                     />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>
+                                    <FieldLabel>
                                         Present City / District
                                     </FieldLabel>
                                     <Input
@@ -1181,9 +1176,7 @@ export default function AdminMemberEdit({
                                     />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>
-                                        Present Postal Code
-                                    </FieldLabel>
+                                    <FieldLabel>Present Postal Code</FieldLabel>
                                     <Input
                                         value={form.data.present_postal_code}
                                         onChange={(e) =>
@@ -1196,9 +1189,7 @@ export default function AdminMemberEdit({
                                     />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>
-                                        Present Country
-                                    </FieldLabel>
+                                    <FieldLabel>Present Country</FieldLabel>
                                     <CountryInput
                                         value={form.data.country_code || 'BD'}
                                         onChange={(code) =>
@@ -1227,7 +1218,7 @@ export default function AdminMemberEdit({
                             {!form.data.same_as_present_address && (
                                 <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                                     <div className="sm:col-span-2">
-                                        <FieldLabel optional>
+                                        <FieldLabel>
                                             Permanent House / Road / Street
                                         </FieldLabel>
                                         <Input
@@ -1244,7 +1235,7 @@ export default function AdminMemberEdit({
                                         />
                                     </div>
                                     <div>
-                                        <FieldLabel optional>
+                                        <FieldLabel>
                                             Permanent Area / Thana
                                         </FieldLabel>
                                         <Input
@@ -1259,7 +1250,7 @@ export default function AdminMemberEdit({
                                         />
                                     </div>
                                     <div>
-                                        <FieldLabel optional>
+                                        <FieldLabel>
                                             Permanent City / District
                                         </FieldLabel>
                                         <Input
@@ -1274,7 +1265,7 @@ export default function AdminMemberEdit({
                                         />
                                     </div>
                                     <div>
-                                        <FieldLabel optional>
+                                        <FieldLabel>
                                             Permanent Postal Code
                                         </FieldLabel>
                                         <Input
@@ -1291,7 +1282,7 @@ export default function AdminMemberEdit({
                                         />
                                     </div>
                                     <div>
-                                        <FieldLabel optional>
+                                        <FieldLabel>
                                             Permanent Country
                                         </FieldLabel>
                                         <CountryInput
@@ -1322,9 +1313,7 @@ export default function AdminMemberEdit({
                         >
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div>
-                                    <FieldLabel optional>
-                                        Profession Category
-                                    </FieldLabel>
+                                    <FieldLabel>Profession Category</FieldLabel>
                                     <Select
                                         value={form.data.job_type || NONE}
                                         onValueChange={(v) =>
@@ -1363,9 +1352,7 @@ export default function AdminMemberEdit({
                                 </div>
 
                                 <div>
-                                    <FieldLabel optional>
-                                        Designation
-                                    </FieldLabel>
+                                    <FieldLabel>Designation</FieldLabel>
                                     <Input
                                         value={form.data.designation}
                                         onChange={(e) =>
@@ -1381,9 +1368,7 @@ export default function AdminMemberEdit({
                                     />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>
-                                        Office Phone
-                                    </FieldLabel>
+                                    <FieldLabel>Office Phone</FieldLabel>
                                     <Input
                                         type="tel"
                                         value={form.data.office_phone}
@@ -1400,7 +1385,7 @@ export default function AdminMemberEdit({
                                     />
                                 </div>
                                 <div className="sm:col-span-2">
-                                    <FieldLabel optional>
+                                    <FieldLabel>
                                         Organization / Institution
                                     </FieldLabel>
                                     <Input
@@ -1418,9 +1403,7 @@ export default function AdminMemberEdit({
                                     />
                                 </div>
                                 <div className="sm:col-span-2">
-                                    <FieldLabel optional>
-                                        Office Address
-                                    </FieldLabel>
+                                    <FieldLabel>Office Address</FieldLabel>
                                     <textarea
                                         rows={2}
                                         value={form.data.office_address}
@@ -1434,9 +1417,7 @@ export default function AdminMemberEdit({
                                     />
                                 </div>
                                 <div className="sm:col-span-2">
-                                    <FieldLabel optional>
-                                        Professional Bio
-                                    </FieldLabel>
+                                    <FieldLabel>Professional Bio</FieldLabel>
                                     <textarea
                                         rows={3}
                                         value={form.data.professional_bio}
@@ -1475,9 +1456,7 @@ export default function AdminMemberEdit({
                         >
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div>
-                                    <FieldLabel optional>
-                                        WhatsApp Number
-                                    </FieldLabel>
+                                    <FieldLabel>WhatsApp Number</FieldLabel>
                                     <Input
                                         type="tel"
                                         value={form.data.whatsapp_no}
@@ -1495,9 +1474,7 @@ export default function AdminMemberEdit({
                                     />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>
-                                        Facebook URL
-                                    </FieldLabel>
+                                    <FieldLabel>Facebook URL</FieldLabel>
                                     <Input
                                         type="url"
                                         value={form.data.facebook_url}
@@ -1515,9 +1492,7 @@ export default function AdminMemberEdit({
                                     />
                                 </div>
                                 <div>
-                                    <FieldLabel optional>
-                                        LinkedIn URL
-                                    </FieldLabel>
+                                    <FieldLabel>LinkedIn URL</FieldLabel>
                                     <Input
                                         type="url"
                                         value={form.data.linkedin_url}
@@ -1535,9 +1510,7 @@ export default function AdminMemberEdit({
                                     />
                                 </div>
                                 <div className="sm:col-span-2">
-                                    <FieldLabel optional>
-                                        Website URL
-                                    </FieldLabel>
+                                    <FieldLabel>Website URL</FieldLabel>
                                     <Input
                                         type="url"
                                         value={form.data.website_url}
@@ -1555,9 +1528,7 @@ export default function AdminMemberEdit({
                                     />
                                 </div>
                                 <div className="sm:col-span-2">
-                                    <FieldLabel optional>
-                                        Additional Remarks
-                                    </FieldLabel>
+                                    <FieldLabel>Additional Remarks</FieldLabel>
                                     <textarea
                                         rows={3}
                                         value={form.data.remarks}

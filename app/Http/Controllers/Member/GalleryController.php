@@ -12,6 +12,7 @@ class GalleryController extends Controller
     public function index(): Response
     {
         $items = GalleryItem::where('is_active', true)
+            ->with('college:id,short_name')
             ->orderBy('display_order')
             ->orderBy('id')
             ->get()
@@ -19,6 +20,7 @@ class GalleryController extends Controller
                 'id' => $g->id,
                 'title' => $g->title,
                 'place_label' => $g->place_label,
+                'college' => $g->college?->short_name,
                 'category' => $g->category,
                 'image_url' => $g->image_url,
             ])
@@ -26,6 +28,7 @@ class GalleryController extends Controller
 
         return Inertia::render('member/gallery/index', [
             'items' => $items,
+            'colleges' => GalleryItem::collegesIn($items),
         ]);
     }
 }

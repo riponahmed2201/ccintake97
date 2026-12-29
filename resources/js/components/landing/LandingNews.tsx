@@ -31,7 +31,7 @@ export function LandingNews({
                         <>
                             News &amp;{' '}
                             <em className="font-normal text-[#8B0505]">
-                                dispatches.
+                                dispatches
                             </em>
                         </>
                     }

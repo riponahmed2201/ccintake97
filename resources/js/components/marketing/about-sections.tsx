@@ -83,28 +83,10 @@ const STEPS: Card[] = [
     },
 ];
 
-export const ABOUT_FAQ: { q: string; a: string }[] = [
-    {
-        q: 'Who can join?',
-        a: 'Membership is exclusive to cadets of the 1997 intake from our ten cadet colleges. Every application is reviewed before it is approved.',
-    },
-    {
-        q: 'How are members verified?',
-        a: 'You declare your cadet college and cadet number when you apply. The Secretariat reviews them and either approves your membership or asks for more information. You can follow the status in your member portal.',
-    },
-    {
-        q: 'What is the membership ID?',
-        a: 'A code such as CCR 97 23 1092: your college abbreviation, 97 for the universal 1997 intake, your college’s own intake number, and your cadet number.',
-    },
-    {
-        q: 'Who can see my details?',
-        a: 'Only signed-in, verified members can browse the directory; visitors see nothing about members. For each detail, such as phone, email or workplace, you choose whether it is private, visible to your connections, or visible to all verified members.',
-    },
-    {
-        q: 'My college or details look wrong. What should I do?',
-        a: 'Write to the Secretariat from the Contact page and we will help you correct them.',
-    },
-];
+export interface FaqItem {
+    q: string;
+    a: string;
+}
 
 function IconTile({ icon: Icon }: { icon: LucideIcon }) {
     return (
@@ -124,7 +106,7 @@ export function AboutWhatWeDo() {
                         <>
                             One association,{' '}
                             <em className="font-normal text-[#8B0505]">
-                                four promises.
+                                four promises
                             </em>
                         </>
                     }
@@ -210,7 +192,7 @@ export function AboutHowToJoin() {
                         <>
                             Three steps to{' '}
                             <em className="font-normal text-[#8B0505]">
-                                your place in the batch.
+                                your place in the batch
                             </em>
                         </>
                     }
@@ -253,7 +235,9 @@ export function AboutHowToJoin() {
     );
 }
 
-export function AboutFaq() {
+export function AboutFaq({ items }: { items: FaqItem[] }) {
+    if (items.length === 0) return null;
+
     return (
         <section
             id="faq"
@@ -269,7 +253,7 @@ export function AboutFaq() {
                             <>
                                 Good to{' '}
                                 <em className="font-normal text-[#8B0505]">
-                                    know.
+                                    know
                                 </em>
                             </>
                         }
@@ -278,7 +262,7 @@ export function AboutFaq() {
                 </div>
                 <div className="lg:col-span-8">
                     <div className="divide-y divide-brand-navy/10 overflow-hidden rounded-2xl border border-brand-navy/[0.08] bg-white">
-                        {ABOUT_FAQ.map((f) => (
+                        {items.map((f) => (
                             <details
                                 key={f.q}
                                 className="group px-6 py-5 open:bg-[#FAF5F6]"
@@ -287,7 +271,7 @@ export function AboutFaq() {
                                     {f.q}
                                     <ChevronDown className="h-5 w-5 shrink-0 text-[#8B0505] transition-transform duration-300 group-open:rotate-180" />
                                 </summary>
-                                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#4A4F5C]">
+                                <p className="mt-3 max-w-2xl text-sm leading-relaxed whitespace-pre-line text-[#4A4F5C]">
                                     {f.a}
                                 </p>
                             </details>

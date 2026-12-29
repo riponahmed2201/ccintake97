@@ -15,7 +15,7 @@ class PasswordResetLinkSentResponse implements SuccessfulPasswordResetLinkReques
 
     public static function messageFor(?User $user): string
     {
-        $kind = $user && ($user->hasRole('super_admin') || $user->can('admin.access')) ? 'Admin' : 'Member';
+        $kind = $user && ($user->hasAnyRole(['super_admin', 'college_admin']) || $user->can('admin.access')) ? 'Admin' : 'Member';
 
         return "We have sent a password reset link to your {$kind} account email. Please check your inbox and spam folder.";
     }

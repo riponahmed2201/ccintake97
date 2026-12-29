@@ -25,7 +25,7 @@ export function LandingTimeline({
                         <>
                             From induction{' '}
                             <em className="font-normal text-[#8B0505]">
-                                to 2027.
+                                to 2027
                             </em>
                         </>
                     }

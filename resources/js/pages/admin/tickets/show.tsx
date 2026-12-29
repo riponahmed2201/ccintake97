@@ -10,18 +10,32 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { ArrowLeft, Send, Shield, User } from 'lucide-react';
+import { ArrowLeft, Send, Shield } from 'lucide-react';
+import { categoryLabel, formatDate } from '@/components/tickets/meta';
+import { assetUrl } from '@/lib/utils';
+import { TicketAttachments } from '@/components/tickets/attachments';
 import type { SupportTicket } from '@/types';
 
 interface TicketShowProps {
-    ticket: SupportTicket;
+    ticket: SupportTicket & {
+        user?: { phone?: string | null; avatar_path?: string | null };
+    };
+    member: {
+        id: number;
+        member_code: string | null;
+        membership_status: string;
+        verification_status: string;
+        college: string | null;
+        cadet_name: string | null;
+        cadet_no: string | null;
+        house_name: string | null;
+        batch_no: string | null;
+    } | null;
+    ticketCount: number;
 }
 
-const textareaClass =
-    'w-full rounded-md border !border-[#DBDFE9] !bg-[#FCFCFC] p-3 text-[13px] font-normal !text-[#071437] !shadow-none outline-none transition-all duration-200 placeholder:!text-[#99A1B7] hover:!border-[#C4CADA] focus:!border-[#1B84FF] focus:!bg-white focus:!ring-[3px] focus:!ring-[#1B84FF]/10 dark:!bg-[#FCFCFC] dark:!text-[#071437]';
-
 const selectTriggerClass =
-    '!h-9 w-48 cursor-pointer rounded-md !border-[#DBDFE9] !bg-[#FCFCFC] px-3 text-[12.5px] font-semibold !text-[#071437] !shadow-none transition-all duration-200 hover:!border-[#C4CADA] hover:!bg-[#FCFCFC] focus-visible:!border-[#1B84FF] focus-visible:!bg-white focus-visible:!ring-[3px] focus-visible:!ring-[#1B84FF]/10 dark:!bg-[#FCFCFC] dark:hover:!bg-[#FCFCFC]';
+    '!h-9 w-full cursor-pointer rounded-md !border-[#DBDFE9] !bg-[#FCFCFC] px-3 text-[12.5px] font-semibold !text-[#071437] !shadow-none transition-all duration-200 hover:!border-[#C4CADA] hover:!bg-[#FCFCFC] focus-visible:!border-[#1B84FF] focus-visible:!bg-white focus-visible:!ring-[3px] focus-visible:!ring-[#1B84FF]/10 dark:!bg-[#FCFCFC] dark:hover:!bg-[#FCFCFC]';
 
 const selectMenuClass =
     'z-[60] rounded-xl !border-[#F1F1F4] !bg-white p-1 !text-[#071437] shadow-[0_12px_32px_-8px_rgba(7,20,55,0.16)] dark:!bg-white dark:!text-[#071437]';
@@ -29,28 +43,47 @@ const selectMenuClass =
 const selectItemClass =
     'cursor-pointer rounded-lg py-2 pr-8 pl-2.5 text-[13px] text-[#071437] focus:!bg-[#F1F6FF] focus:!text-[#1B84FF] dark:text-[#071437]';
 
-const statusPill = (status: string) => {
-    if (status === 'open')
-        return 'border border-amber-200 bg-amber-50 text-amber-700';
-    if (status === 'resolved')
-        return 'border border-emerald-200 bg-emerald-50 text-emerald-700';
-    if (status === 'closed')
-        return 'border border-[#E5E7EB] bg-[#F9FAFB] text-[#78829D]';
-    return 'border border-blue-200 bg-[#F1F6FF] text-[#1B84FF]';
-};
-
 const priorityPill = (priority: string) => {
     if (priority === 'urgent' || priority === 'high')
-        return 'border border-rose-200 bg-rose-50 text-rose-700';
-    if (priority === 'medium')
-        return 'border border-amber-200 bg-amber-50 text-amber-700';
-    return 'border border-[#E5E7EB] bg-[#FCFCFC] text-[#4B5675]';
+        return 'bg-rose-50 text-rose-700';
+    if (priority === 'medium') return 'bg-amber-50 text-amber-700';
+    return 'bg-[#F5F5F7] text-[#4B5675]';
 };
 
-export default function TicketShow({ ticket }: TicketShowProps) {
+const STATUSES = [
+    ['open', 'Open'],
+    ['in_progress', 'In Progress'],
+    ['waiting_member', 'Waiting for Member'],
+    ['resolved', 'Resolved'],
+    ['closed', 'Closed'],
+];
+
+function Detail({
+    label,
+    value,
+    className = '',
+}: {
+    label: string;
+    value: React.ReactNode;
+    className?: string;
+}) {
+    return (
+        <div className={`min-w-0 ${className}`}>
+            <dt className="text-[12px] font-medium text-[#78829D]">{label}</dt>
+            <dd className="mt-1 text-[13.5px] font-semibold break-words text-[#071437]">
+                {value || '—'}
+            </dd>
+        </div>
+    );
+}
+
+export default function TicketShow({
+    ticket,
+    member,
+    ticketCount,
+}: TicketShowProps) {
     const [replyText, setReplyText] = useState('');
     const [isInternal, setIsInternal] = useState(false);
-    const [selectedStatus, setSelectedStatus] = useState<string>(ticket.status);
     const [submitting, setSubmitting] = useState(false);
 
     const handleReply = (e: React.FormEvent) => {
@@ -73,8 +106,11 @@ export default function TicketShow({ ticket }: TicketShowProps) {
     };
 
     const handleStatusChange = (status: string) => {
-        setSelectedStatus(status);
-        router.put(`/admin/tickets/${ticket.id}/status`, { status });
+        router.put(
+            `/admin/tickets/${ticket.id}/status`,
+            { status },
+            { preserveScroll: true },
+        );
     };
 
     return (
@@ -87,149 +123,262 @@ export default function TicketShow({ ticket }: TicketShowProps) {
         >
             <Head title={`Ticket ${ticket.ticket_no} - ccIntake97 Admin`} />
 
-            <div className="w-full space-y-6">
-                <Link
-                    href="/admin/tickets"
-                    className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#78829D] transition-colors hover:text-[#071437]"
+            <div className="w-full overflow-hidden rounded-xl border border-[#F1F1F4] bg-white shadow-[0_3px_4px_0_rgba(0,0,0,0.03)]">
+                <header className="flex items-center justify-between gap-3 border-b border-[#F1F1F4] px-4 py-3.5 sm:px-6">
+                    <h1 className="text-[17px] font-semibold text-[#071437]">
+                        Ticket Details
+                    </h1>
+                    <Link
+                        href="/admin/tickets"
+                        className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#1B84FF] px-4 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#006AE6]"
+                    >
+                        <ArrowLeft className="size-3.5" />
+                        Back
+                    </Link>
+                </header>
+
+                {/* Who raised it */}
+                <section
+                    aria-label="Member"
+                    className="border-b border-[#F1F1F4] px-4 py-5 sm:px-6"
                 >
-                    <ArrowLeft className="size-4" />
-                    Back to Tickets
-                </Link>
-
-                <div className="rounded-xl border border-[#F1F1F4] bg-white p-6 shadow-[0_3px_4px_0_rgba(0,0,0,0.03)]">
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="space-y-1.5">
-                            <div className="flex flex-wrap items-center gap-2.5">
-                                <span className="font-mono text-[14px] font-bold text-[#071437]">
-                                    {ticket.ticket_no}
-                                </span>
-                                <span
-                                    className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase ${priorityPill(ticket.priority)}`}
-                                >
-                                    Priority: {ticket.priority}
-                                </span>
-                                <span
-                                    className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${statusPill(ticket.status)}`}
-                                >
-                                    {ticket.status.replace('_', ' ')}
-                                </span>
-                            </div>
-                            <h1 className="pt-1 text-[17px] font-bold text-[#071437]">
-                                {ticket.subject}
-                            </h1>
-                            <div className="text-[12.5px] text-[#78829D]">
-                                From:{' '}
-                                <span className="font-medium text-[#071437]">
-                                    {ticket.user?.name}
-                                </span>{' '}
-                                ({ticket.user?.email}) · Category:{' '}
-                                <span className="capitalize">
-                                    {ticket.category}
-                                </span>
-                            </div>
-                        </div>
-
-                        <div className="flex items-center gap-2.5">
-                            <span className="text-[12.5px] font-semibold text-[#4B5675]">
-                                Status:
-                            </span>
-                            <Select
-                                value={selectedStatus}
-                                onValueChange={handleStatusChange}
-                            >
-                                <SelectTrigger className={selectTriggerClass}>
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent className={selectMenuClass}>
-                                    <SelectItem
-                                        value="open"
-                                        className={selectItemClass}
-                                    >
-                                        Open
-                                    </SelectItem>
-                                    <SelectItem
-                                        value="in_progress"
-                                        className={selectItemClass}
-                                    >
-                                        In Progress
-                                    </SelectItem>
-                                    <SelectItem
-                                        value="waiting_member"
-                                        className={selectItemClass}
-                                    >
-                                        Waiting for Member
-                                    </SelectItem>
-                                    <SelectItem
-                                        value="resolved"
-                                        className={selectItemClass}
-                                    >
-                                        Resolved
-                                    </SelectItem>
-                                    <SelectItem
-                                        value="closed"
-                                        className={selectItemClass}
-                                    >
-                                        Closed
-                                    </SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="space-y-3.5">
-                    {ticket.messages?.map((msg) => (
-                        <div
-                            key={msg.id}
-                            className={`rounded-xl border p-5 text-[13px] leading-relaxed ${
-                                msg.is_internal_note
-                                    ? 'border-amber-200 bg-[#FFFBEB] text-amber-950'
-                                    : msg.sender?.id === ticket.user_id
-                                      ? 'border-[#F1F1F4] bg-white text-[#071437] shadow-[0_3px_4px_0_rgba(0,0,0,0.03)]'
-                                      : 'border-[#DCEBFF] bg-[#F6FAFF] text-[#071437]'
-                            }`}
-                        >
-                            <div className="mb-2.5 flex items-center justify-between border-b border-black/5 pb-2 text-[12px]">
-                                <span className="flex items-center gap-1.5 font-bold">
-                                    {msg.is_internal_note ? (
-                                        <Shield className="size-3.5 text-amber-600" />
-                                    ) : (
-                                        <User className="size-3.5 text-[#1B84FF]" />
+                    <div className="flex flex-wrap items-center gap-3">
+                        <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#F1F6FF] text-[20px] font-semibold text-[#1B84FF]">
+                            {ticket.user?.avatar_path ? (
+                                <img
+                                    src={assetUrl(
+                                        `/storage/${ticket.user.avatar_path}`,
                                     )}
-                                    {msg.sender?.name}{' '}
-                                    {msg.is_internal_note
-                                        ? '(Internal Administrative Note)'
-                                        : ''}
+                                    alt=""
+                                    className="size-full object-cover"
+                                />
+                            ) : (
+                                ticket.user?.name?.charAt(0)
+                            )}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-[16px] font-semibold text-[#071437]">
+                                    {ticket.user?.name}
                                 </span>
-                                <span className="text-[11.5px] text-[#78829D]">
-                                    {new Date(msg.created_at).toLocaleString()}
-                                </span>
+                                {member && (
+                                    <span
+                                        className={`rounded-md px-2 py-0.5 text-[11px] font-semibold capitalize ${member.verification_status === 'verified' ? 'bg-[#EAFFF1] text-[#0E7A33]' : 'bg-[#FFF8DD] text-[#B45309]'}`}
+                                    >
+                                        {member.verification_status}
+                                    </span>
+                                )}
                             </div>
-                            <div className="whitespace-pre-wrap">
-                                {msg.message}
-                            </div>
+                            <p className="text-[12.5px] text-[#78829D]">
+                                {member
+                                    ? member.member_code || 'No member code yet'
+                                    : 'Not a member account'}
+                                {' · '}
+                                {ticketCount}{' '}
+                                {ticketCount === 1 ? 'ticket' : 'tickets'} in
+                                total
+                            </p>
                         </div>
-                    ))}
-                </div>
-
-                <div className="overflow-hidden rounded-xl border border-[#F1F1F4] bg-white shadow-[0_3px_4px_0_rgba(0,0,0,0.03)]">
-                    <div className="border-b border-[#F1F1F4] px-6 py-4">
-                        <h2 className="text-[14px] font-bold text-[#071437]">
-                            Post Response / Internal Note
-                        </h2>
+                        {member && (
+                            <Link
+                                href={`/admin/members/${member.id}`}
+                                className="inline-flex h-9 items-center rounded-lg border border-[#DBDFE9] px-3.5 text-[12.5px] font-semibold text-[#4B5675] transition-colors hover:border-[#1B84FF]/40 hover:text-[#1B84FF]"
+                            >
+                                View Profile
+                            </Link>
+                        )}
                     </div>
-                    <form onSubmit={handleReply} className="space-y-4 p-6">
+
+                    <dl className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+                        {member && (
+                            <>
+                                <Detail
+                                    label="Cadet college"
+                                    value={member.college}
+                                    className="col-span-2 lg:col-span-1"
+                                />
+                                <Detail
+                                    label="Cadet name"
+                                    value={member.cadet_name}
+                                />
+                                <Detail
+                                    label="Cadet number"
+                                    value={member.cadet_no}
+                                />
+                                <Detail
+                                    label="House"
+                                    value={member.house_name}
+                                />
+                                <Detail
+                                    label="Batch no"
+                                    value={member.batch_no}
+                                />
+                            </>
+                        )}
+                        <Detail
+                            label="Mobile"
+                            value={
+                                ticket.user?.phone && (
+                                    <a
+                                        href={`tel:${ticket.user.phone}`}
+                                        className="hover:text-[#1B84FF]"
+                                    >
+                                        {ticket.user.phone}
+                                    </a>
+                                )
+                            }
+                        />
+                        <Detail
+                            label="Email"
+                            className="col-span-2"
+                            value={
+                                ticket.user?.email && (
+                                    <a
+                                        href={`mailto:${ticket.user.email}`}
+                                        className="hover:text-[#1B84FF]"
+                                    >
+                                        {ticket.user.email}
+                                    </a>
+                                )
+                            }
+                        />
+                    </dl>
+                </section>
+
+                {/* The ticket itself */}
+                <section
+                    aria-label="Ticket"
+                    className="grid grid-cols-2 gap-4 border-b border-[#F1F1F4] bg-[#FCFCFC] px-4 py-4 sm:px-6 lg:grid-cols-[2fr_1fr_2fr_1fr_1.4fr]"
+                >
+                    <dl className="contents">
+                        <Detail
+                            label="Subject"
+                            value={ticket.subject}
+                            className="col-span-2 lg:col-span-1"
+                        />
+                        <Detail label="Ticket #" value={ticket.ticket_no} />
+                        <Detail
+                            label="Category"
+                            value={categoryLabel(ticket.category)}
+                        />
+                        <Detail
+                            label="Priority"
+                            value={
+                                <span
+                                    className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-semibold capitalize ${priorityPill(ticket.priority)}`}
+                                >
+                                    {ticket.priority}
+                                </span>
+                            }
+                        />
+                    </dl>
+                    <div className="col-span-2 lg:col-span-1">
+                        <span className="text-[12px] font-medium text-[#78829D]">
+                            Status · opened {formatDate(ticket.created_at)}
+                        </span>
+                        <Select
+                            value={ticket.status}
+                            onValueChange={handleStatusChange}
+                        >
+                            <SelectTrigger
+                                aria-label="Status"
+                                className={`${selectTriggerClass} mt-1`}
+                            >
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent className={selectMenuClass}>
+                                {STATUSES.map(([value, label]) => (
+                                    <SelectItem
+                                        key={value}
+                                        value={value}
+                                        className={selectItemClass}
+                                    >
+                                        {label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </section>
+
+                <ul className="divide-y divide-[#F1F1F4]">
+                    {ticket.messages?.map((msg) => {
+                        const fromMember = msg.sender_id === ticket.user_id;
+
+                        return (
+                            <li
+                                key={msg.id}
+                                className={`flex items-start gap-3 px-4 py-5 sm:px-6 ${msg.is_internal_note ? 'bg-[#FFFBEB]' : fromMember ? '' : 'bg-[#F8FAFF]'}`}
+                            >
+                                <span
+                                    className={`flex size-9 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold text-white ${msg.is_internal_note ? 'bg-amber-600' : fromMember ? 'bg-[#1B84FF]' : 'bg-[#1B1B29]'}`}
+                                >
+                                    {msg.is_internal_note ? (
+                                        <Shield className="size-4" />
+                                    ) : (
+                                        msg.sender?.name?.charAt(0)
+                                    )}
+                                </span>
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                        <span className="text-[13.5px] font-semibold text-[#071437]">
+                                            {msg.sender?.name}
+                                        </span>
+                                        <span
+                                            className={`rounded px-1.5 py-0.5 text-[10.5px] font-semibold ${msg.is_internal_note ? 'bg-amber-100 text-amber-800' : fromMember ? 'bg-[#F1F6FF] text-[#1B84FF]' : 'bg-[#EAFFF1] text-[#0E7A33]'}`}
+                                        >
+                                            {msg.is_internal_note
+                                                ? 'Internal note'
+                                                : fromMember
+                                                  ? 'Member'
+                                                  : 'Support Team'}
+                                        </span>
+                                        <span className="text-[12px] text-[#99A1B7]">
+                                            {new Date(
+                                                msg.created_at,
+                                            ).toLocaleString('en-US', {
+                                                month: 'short',
+                                                day: 'numeric',
+                                                hour: 'numeric',
+                                                minute: '2-digit',
+                                            })}
+                                        </span>
+                                    </div>
+                                    <p className="mt-1.5 max-w-3xl text-[14px] leading-relaxed break-words whitespace-pre-wrap text-[#252F4A]">
+                                        {msg.message}
+                                    </p>
+                                    <TicketAttachments
+                                        baseUrl={`/admin/tickets/${ticket.id}/attachments/${msg.id}`}
+                                        count={msg.attachments?.length ?? 0}
+                                    />
+                                </div>
+                            </li>
+                        );
+                    })}
+                </ul>
+
+                <form
+                    onSubmit={handleReply}
+                    className="border-t border-[#F1F1F4] p-4 sm:px-6 sm:py-5"
+                >
+                    <div
+                        className={`rounded-lg border transition-shadow focus-within:ring-[3px] ${isInternal ? 'border-amber-300 bg-[#FFFBEB] focus-within:ring-amber-500/15' : 'border-[#DBDFE9] focus-within:border-[#1B84FF] focus-within:ring-[#1B84FF]/10'}`}
+                    >
                         <textarea
-                            rows={4}
+                            rows={3}
                             required
-                            placeholder="Type your response to the member or add an internal staff note..."
+                            aria-label="Your reply"
+                            placeholder={
+                                isInternal
+                                    ? 'Write a note for the team only...'
+                                    : 'Write a reply to the member...'
+                            }
                             value={replyText}
                             onChange={(e) => setReplyText(e.target.value)}
-                            className={textareaClass}
+                            className="block w-full resize-y rounded-t-lg bg-transparent px-3.5 py-3 text-[13.5px] text-[#071437] outline-none placeholder:text-[#99A1B7]"
                         />
-
-                        <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
-                            <label className="flex cursor-pointer items-center gap-2.5 text-[12.5px] font-medium text-[#4B5675]">
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#F1F1F4] px-3 py-2">
+                            <label className="flex cursor-pointer items-center gap-2 text-[12.5px] font-medium text-[#4B5675]">
                                 <Checkbox
                                     checked={isInternal}
                                     onCheckedChange={(checked) =>
@@ -237,30 +386,23 @@ export default function TicketShow({ ticket }: TicketShowProps) {
                                     }
                                     className="border-[#DBDFE9] data-[state=checked]:border-amber-600 data-[state=checked]:bg-amber-600 data-[state=checked]:text-white"
                                 />
-                                <span>
-                                    Internal note only (not visible to member)
-                                </span>
+                                Internal note (member cannot see it)
                             </label>
-
                             <Button
                                 type="submit"
                                 disabled={submitting}
-                                className={`h-10 cursor-pointer rounded-lg px-5 text-[13px] font-semibold text-white ${
-                                    isInternal
-                                        ? 'bg-amber-600 hover:bg-amber-700'
-                                        : 'bg-[#1B84FF] hover:bg-[#1B84FF]/90'
-                                }`}
+                                className={`ml-auto h-9 rounded-lg px-4 text-[12.5px] font-semibold text-white ${isInternal ? 'bg-amber-600 hover:bg-amber-700' : 'bg-[#1B84FF] hover:bg-[#006AE6]'}`}
                             >
                                 <Send className="mr-1.5 size-3.5" />
                                 {submitting
                                     ? 'Sending...'
                                     : isInternal
-                                      ? 'Save Internal Note'
-                                      : 'Send Reply to Member'}
+                                      ? 'Save Note'
+                                      : 'Send Reply'}
                             </Button>
                         </div>
-                    </form>
-                </div>
+                    </div>
+                </form>
             </div>
         </AdminLayout>
     );

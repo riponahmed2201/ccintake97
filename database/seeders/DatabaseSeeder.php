@@ -8,9 +8,11 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call([
-            ReferenceDataSeeder::class,
-            DevSampleDataSeeder::class,
-        ]);
+        $this->call(ReferenceDataSeeder::class);
+
+        // Sample accounts use a well-known password, so they never go on a live site.
+        if (! app()->isProduction()) {
+            $this->call(DevSampleDataSeeder::class);
+        }
     }
 }

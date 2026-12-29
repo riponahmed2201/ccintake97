@@ -14,12 +14,14 @@ use App\Models\ProfessionCategory;
 use App\Models\User;
 use App\Services\MemberCodeService;
 use App\Support\CadetProfileOptions;
+use App\Support\Csv;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -68,7 +70,7 @@ class MemberController extends Controller
 
         $members = $query->paginate($perPage)->withQueryString();
 
-        $colleges = College::where('is_participating', true)->orderBy('name')->get(['id', 'name', 'short_name']);
+        $colleges = College::where('is_participating', true)->orderBy('display_order')->get(['id', 'name', 'short_name', 'display_order']);
         $industries = Industry::orderBy('name')->get(['id', 'name']);
 
         return Inertia::render('admin/members/index', [
@@ -95,7 +97,7 @@ class MemberController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email',
             'phone' => 'nullable|string|max:30',
-            'password' => 'required|string|min:8',
+            'password' => ['required', 'string', Password::defaults()],
             'college_id' => 'nullable|exists:colleges,id',
             'college_cadet_no' => 'nullable|string|max:50',
             'intake_year' => 'nullable|integer|in:1997',
@@ -166,7 +168,7 @@ class MemberController extends Controller
 
         return Inertia::render('admin/members/edit', [
             'member' => $member,
-            'colleges' => College::where('is_participating', true)->orderBy('display_order')->get(['id', 'name', 'short_name']),
+            'colleges' => College::selectableFor($member->college_id),
             'industries' => Industry::orderBy('name')->get(['id', 'name']),
             'houses' => CadetProfileOptions::housesByCollege(),
             'houseColorMap' => CadetProfileOptions::houseColorMap(),
@@ -180,6 +182,7 @@ class MemberController extends Controller
     public function uploadPhoto(Request $request, int $id): RedirectResponse
     {
         $member = Member::with('user')->findOrFail($id);
+        $this->guardAccount($member);
 
         $request->validate([
             'photo' => 'required|image|max:5120',
@@ -205,6 +208,7 @@ class MemberController extends Controller
     public function removePhoto(int $id): RedirectResponse
     {
         $member = Member::with('user')->findOrFail($id);
+        $this->guardAccount($member);
         $user = $member->user;
         $previous = $user->avatar_path;
 
@@ -222,11 +226,12 @@ class MemberController extends Controller
     public function update(Request $request, int $id): RedirectResponse
     {
         $member = Member::with(['user', 'profile'])->findOrFail($id);
+        $this->guardAccount($member);
         $previousState = $member->toArray();
 
         foreach ([
             'phone', 'password', 'member_code', 'college_id', 'college_cadet_no', 'house_name', 'house_color',
-            'cadet_name', 'cccl_life_member_no', 'gender', 'date_of_birth', 'blood_group',
+            'cadet_name', 'cccl_life_member_no', 'college_batch_no', 'gender', 'date_of_birth', 'blood_group',
             'spouse_name',
             'present_address_line', 'present_area', 'city', 'present_postal_code', 'country_code',
             'permanent_address_line', 'permanent_area', 'permanent_city', 'permanent_postal_code', 'permanent_country_code',
@@ -242,7 +247,7 @@ class MemberController extends Controller
             'name' => 'required|string|max:255',
             'email' => "required|email|max:255|unique:users,email,{$member->user_id}",
             'phone' => 'nullable|string|max:30',
-            'password' => 'nullable|string|min:8',
+            'password' => ['nullable', 'string', Password::defaults()],
             'account_status' => 'required|in:active,pending,suspended,archived',
             'member_code' => "nullable|string|max:50|unique:members,member_code,{$member->id}",
             'membership_status' => 'required|in:pending,approved,rejected,suspended',
@@ -254,6 +259,7 @@ class MemberController extends Controller
             'house_color' => ['nullable', Rule::in(CadetProfileOptions::HOUSE_COLORS)],
             'cadet_name' => 'required|string|max:255',
             'cccl_life_member_no' => 'nullable|string|max:100',
+            'college_batch_no' => 'nullable|string|max:50',
             'gender' => 'nullable|in:male,female,other',
             'date_of_birth' => 'nullable|date',
             'blood_group' => ['nullable', Rule::in(CadetProfileOptions::BLOOD_GROUPS)],
@@ -279,10 +285,10 @@ class MemberController extends Controller
             'office_phone' => 'nullable|string|max:30',
             'professional_bio' => 'nullable|string|max:2000',
             'owns_business' => 'nullable|boolean',
-            'facebook_url' => 'nullable|url|max:255',
-            'linkedin_url' => 'nullable|url|max:255',
+            'facebook_url' => 'nullable|url:http,https|max:255',
+            'linkedin_url' => 'nullable|url:http,https|max:255',
             'whatsapp_no' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9 ()-]{7,}$/'],
-            'website_url' => 'nullable|url|max:255',
+            'website_url' => 'nullable|url:http,https|max:255',
             'remarks' => 'nullable|string|max:2000',
         ]);
 
@@ -342,6 +348,8 @@ class MemberController extends Controller
                 [
                     'cadet_name' => $validated['cadet_name'] ?? null,
                     'cccl_life_member_no' => $validated['cccl_life_member_no'] ?? null,
+                    // Keep the stored value when a request leaves the field out.
+                    'college_batch_no' => array_key_exists('college_batch_no', $validated) ? $validated['college_batch_no'] : $member->profile?->college_batch_no,
                     'gender' => $validated['gender'] ?? null,
                     'date_of_birth' => $validated['date_of_birth'] ?? null,
                     'blood_group' => $validated['blood_group'] ?? null,
@@ -410,6 +418,7 @@ class MemberController extends Controller
     public function approve(int $id): RedirectResponse
     {
         $member = Member::findOrFail($id);
+        $this->guardAccount($member);
         $previousState = $member->toArray();
 
         DB::transaction(function () use ($member) {
@@ -436,6 +445,7 @@ class MemberController extends Controller
         ]);
 
         $member = Member::findOrFail($id);
+        $this->guardAccount($member);
         $previousState = $member->toArray();
 
         DB::transaction(function () use ($request, $member) {
@@ -475,6 +485,7 @@ class MemberController extends Controller
         ]);
 
         $member = Member::findOrFail($id);
+        $this->guardAccount($member);
         $previousState = $member->toArray();
 
         $member->membership_status = 'suspended';
@@ -492,6 +503,7 @@ class MemberController extends Controller
     public function reactivate(int $id): RedirectResponse
     {
         $member = Member::findOrFail($id);
+        $this->guardAccount($member);
         $previousState = $member->toArray();
 
         $member->membership_status = 'approved';
@@ -539,7 +551,7 @@ class MemberController extends Controller
             fputcsv($handle, ['Member ID', 'Name', 'Email', 'Cadet College', 'Cadet Number', 'Membership Status', 'Verification Status', 'Profession', 'Designation', 'Organization']);
 
             foreach ($members as $m) {
-                fputcsv($handle, [
+                fputcsv($handle, Csv::safe([
                     $m->member_code ?? 'N/A',
                     $m->user->name ?? '',
                     $m->user->email ?? '',
@@ -550,9 +562,14 @@ class MemberController extends Controller
                     $m->profile->job_type ?? '',
                     $m->profile->designation ?? '',
                     $m->profile->organization ?? '',
-                ]);
+                ]));
             }
             fclose($handle);
         }, 200, $headers);
+    }
+
+    private function guardAccount(Member $member): void
+    {
+        abort_unless(auth()->user()->canManageAccount($member->user), 403, 'Only a higher administrator can change this account.');
     }
 }

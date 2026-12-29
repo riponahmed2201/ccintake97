@@ -4,6 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SupportTicketMessage extends Model
 {
@@ -19,6 +22,37 @@ class SupportTicketMessage extends Model
         'attachments' => 'array',
         'is_internal_note' => 'boolean',
     ];
+
+    public const IMAGE_RULES = [
+        'attachments' => 'nullable|array|max:5',
+        'attachments.*' => 'file|mimes:jpg,jpeg,png,webp|max:2048',
+    ];
+
+    public const IMAGE_MESSAGES = ['attachments.*.max' => 'Each image must be smaller than 2 MB.'];
+
+    /**
+     * Saves a message's images on the private disk: only the ticket's owner and the admins can
+     * open them.
+     *
+     * @param  array<int, UploadedFile>  $files
+     * @return list<string>|null
+     */
+    public static function storeImages(array $files, SupportTicket $ticket): ?array
+    {
+        return collect($files)
+            ->map(fn (UploadedFile $file) => $file->store("ticket-attachments/{$ticket->id}", 'local'))
+            ->values()
+            ->all() ?: null;
+    }
+
+    /** Streams one attached image from the private disk. Callers check who may see the message. */
+    public function attachmentResponse(int $index): StreamedResponse
+    {
+        $path = $this->attachments[$index] ?? null;
+        abort_unless($path && Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->response($path);
+    }
 
     /** @return BelongsTo<SupportTicket, $this> */
     public function ticket(): BelongsTo

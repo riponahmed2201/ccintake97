@@ -35,7 +35,7 @@ class MemberDirectoryAccessTest extends TestCase
             'verification_status' => 'verified',
             'verified_at' => now(),
         ], $overrides));
-        MemberProfile::create(['member_id' => $member->id, 'country_code' => 'BD', 'city' => 'Dhaka']);
+        MemberProfile::create(['member_id' => $member->id, 'cadet_name' => 'Cadet', 'country_code' => 'BD', 'city' => 'Dhaka']);
         foreach ($privacy as $key => $visibility) {
             MemberPrivacySetting::create(['member_id' => $member->id, 'field_key' => $key, 'visibility' => $visibility]);
         }
@@ -77,8 +77,8 @@ class MemberDirectoryAccessTest extends TestCase
         $this->actingAs($viewer->user)->get("/member/directory/{$target->id}")
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('member.user.phone', '[Private]')
-                ->where('member.user.email', '[Private]'));
+                ->missing('member.user.phone')
+                ->missing('member.user.email'));
     }
 
     public function test_directory_hides_non_approved_members(): void

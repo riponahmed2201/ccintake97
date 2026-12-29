@@ -553,6 +553,7 @@ export default function MembersIndex({
                                         value={String(c.id)}
                                         className={selectItemClass}
                                     >
+                                        {c.display_order}.{' '}
                                         {c.short_name || c.name}
                                     </SelectItem>
                                 ))}
@@ -896,7 +897,7 @@ export default function MembersIndex({
                                             e.target.value,
                                         )
                                     }
-                                    placeholder="Minimum 8 characters"
+                                    placeholder="8+ characters with A–Z, a–z and 0–9"
                                     className={fieldClass}
                                 />
                                 {registerForm.errors.password && (
@@ -937,6 +938,7 @@ export default function MembersIndex({
                                                 value={String(c.id)}
                                                 className={selectItemClass}
                                             >
+                                                {c.display_order}.{' '}
                                                 {c.short_name
                                                     ? `${c.short_name} — ${c.name}`
                                                     : c.name}

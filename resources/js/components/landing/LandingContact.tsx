@@ -180,7 +180,7 @@ export function LandingContact({
                                 <h2 className="mt-4 font-serif text-3xl font-medium text-[#091324] sm:text-4xl">
                                     Direct{' '}
                                     <em className="font-normal text-[#8B0505] italic">
-                                        channels.
+                                        channels
                                     </em>
                                 </h2>
                                 <p className="mt-3 max-w-md text-base leading-relaxed text-[#4A4F5C]">
@@ -199,7 +199,7 @@ export function LandingContact({
                                 <h2 className="mt-4 font-serif text-4xl leading-[1.04] font-medium text-[#091324] sm:text-5xl lg:text-[3.35rem]">
                                     Write to the{' '}
                                     <em className="font-normal text-[#8B0505] italic">
-                                        Secretariat.
+                                        Secretariat
                                     </em>
                                 </h2>
                                 <p className="mt-5 max-w-md text-base leading-relaxed text-[#4A4F5C]">
@@ -306,7 +306,7 @@ export function LandingContact({
                                                 <Check className="h-7 w-7 text-[#5E0A0A]" />
                                             </span>
                                             <h3 className="mt-6 font-serif text-3xl font-medium text-[#091324]">
-                                                Message received.
+                                                Message received
                                             </h3>
                                             <p className="mt-3 max-w-sm text-base leading-relaxed text-[#4A4F5C]">
                                                 Your note has reached the

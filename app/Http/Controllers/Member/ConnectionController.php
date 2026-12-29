@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Member;
 use App\Http\Controllers\Controller;
 use App\Models\Member;
 use App\Models\MemberConnection;
+use App\Support\PeerView;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -20,7 +21,7 @@ class ConnectionController extends Controller
         }
 
         // Active connections
-        $connections = MemberConnection::with(['requester.user', 'requester.college', 'requester.profile', 'addressee.user', 'addressee.college', 'addressee.profile'])
+        $connections = MemberConnection::with(['requester.user', 'requester.college', 'requester.profile', 'requester.privacySettings', 'addressee.user', 'addressee.college', 'addressee.profile', 'addressee.privacySettings'])
             ->where(function ($q) use ($member) {
                 $q->where('requester_id', $member->id)->orWhere('addressee_id', $member->id);
             })
@@ -28,13 +29,13 @@ class ConnectionController extends Controller
             ->get();
 
         // Pending incoming
-        $incoming = MemberConnection::with(['requester.user', 'requester.college', 'requester.profile'])
+        $incoming = MemberConnection::with(['requester.user', 'requester.college', 'requester.profile', 'requester.privacySettings'])
             ->where('addressee_id', $member->id)
             ->where('status', 'pending')
             ->get();
 
         // Pending outgoing
-        $outgoing = MemberConnection::with(['addressee.user', 'addressee.college', 'addressee.profile'])
+        $outgoing = MemberConnection::with(['addressee.user', 'addressee.college', 'addressee.profile', 'addressee.privacySettings'])
             ->where('requester_id', $member->id)
             ->where('status', 'pending')
             ->get();
@@ -44,12 +45,23 @@ class ConnectionController extends Controller
         $pendingIds = $outgoing->pluck('addressee_id')->merge($incoming->pluck('requester_id'))->toArray();
         $excludeIds = array_merge([$member->id], $connectedIds, $pendingIds);
 
-        $suggestions = Member::with(['user', 'college', 'profile'])
+        $suggestions = Member::with(['user', 'college', 'profile', 'privacySettings'])
             ->whereNotIn('id', $excludeIds)
             ->where('verification_status', 'verified')
             ->where('college_id', $member->college_id)
             ->limit(6)
             ->get();
+
+        foreach ([$connections, $incoming, $outgoing] as $list) {
+            foreach ($list as $connection) {
+                foreach (['requester', 'addressee'] as $side) {
+                    if ($connection->relationLoaded($side)) {
+                        PeerView::member($connection->{$side}, $member, $connection->status === 'accepted');
+                    }
+                }
+            }
+        }
+        $suggestions->each(fn (Member $m) => PeerView::member($m, $member));
 
         return Inertia::render('member/connections/index', [
             'connections' => $connections,

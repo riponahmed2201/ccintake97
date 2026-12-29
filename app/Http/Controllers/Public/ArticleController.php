@@ -12,7 +12,7 @@ class ArticleController extends Controller
 {
     public function index(): Response
     {
-        $articles = Article::with(['category', 'author'])
+        $articles = Article::with(['category', 'author:id,name'])
             ->where('status', 'published')
             ->whereNotNull('published_at')
             ->where('published_at', '<=', now())
@@ -26,7 +26,7 @@ class ArticleController extends Controller
 
     public function show(string $slug): Response
     {
-        $article = Article::with(['category', 'author'])
+        $article = Article::with(['category', 'author:id,name'])
             ->where('slug', $slug)
             ->where('status', 'published')
             ->whereNotNull('published_at')

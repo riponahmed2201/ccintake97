@@ -9,6 +9,7 @@ use App\Models\College;
 use App\Models\Committee;
 use App\Models\Event;
 use App\Models\Member;
+use App\Support\PeerView;
 use App\Support\WebsiteCmsData;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -38,15 +39,18 @@ class HomeController extends Controller
             ->limit(4)
             ->get();
 
-        $executiveCommittee = Committee::with(['members.member.user', 'members.member.college'])
+        $executiveCommittee = Committee::with(['members.member.user', 'members.member.college', 'members.member.privacySettings'])
             ->where('status', 'active')
             ->orderBy('display_order')
             ->first();
 
-        $businesses = Business::with(['industry', 'category', 'owner.college', 'owner.user'])
+        $businesses = Business::with(['industry', 'category', 'owner.college', 'owner.user', 'owner.privacySettings'])
             ->where('status', 'approved')
             ->limit(4)
             ->get();
+
+        $executiveCommittee?->members->each(fn ($cm) => PeerView::member($cm->member));
+        $businesses->each(fn (Business $b) => PeerView::member($b->owner));
 
         $metrics = [
             'total_members' => Member::count(),

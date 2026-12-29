@@ -1,6 +1,15 @@
 import React, { useState } from 'react';
 import { router } from '@inertiajs/react';
-import { Eye, EyeOff, RotateCcw, Save } from 'lucide-react';
+import {
+    ChevronDown,
+    ChevronUp,
+    Eye,
+    EyeOff,
+    Plus,
+    RotateCcw,
+    Save,
+    Trash2,
+} from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { WELFARE_PILLARS } from '@/components/landing/constants';
 
@@ -194,6 +203,161 @@ export function WelfareEditor({ saved }: { saved: Partial<Pillar>[] | null }) {
                 label="Save figures"
                 onReset={() => setItems(defaultPillars())}
             />
+        </form>
+    );
+}
+
+/* ---------------------------------------------------------------------- FAQ */
+
+type Question = { key: number; q: string; a: string };
+
+export function FaqEditor({ saved }: { saved: { q: string; a: string }[] }) {
+    const [items, setItems] = useState<Question[]>(() =>
+        saved.map((item, key) => ({ ...item, key })),
+    );
+    const [nextKey, setNextKey] = useState(saved.length);
+    const [saving, setSaving] = useState(false);
+    const [errors, setErrors] = useState<Errors>({});
+
+    const set = (i: number, field: 'q' | 'a', value: string) =>
+        setItems((prev) =>
+            prev.map((it, j) => (j === i ? { ...it, [field]: value } : it)),
+        );
+    // Errors are keyed by position, so they are dropped whenever rows move.
+    const reorder = (next: Question[]) => {
+        setItems(next);
+        setErrors({});
+    };
+    const move = (i: number, by: 1 | -1) => {
+        const next = [...items];
+        [next[i], next[i + by]] = [next[i + by], next[i]];
+        reorder(next);
+    };
+    const add = () => {
+        setItems([...items, { key: nextKey, q: '', a: '' }]);
+        setNextKey(nextKey + 1);
+    };
+
+    const iconButton =
+        'flex size-8 cursor-pointer items-center justify-center rounded-lg text-[#78829D] hover:bg-[#F1F6FF] hover:text-[#1B84FF] disabled:pointer-events-none disabled:opacity-30';
+
+    return (
+        <form
+            className={`${cardClass} space-y-4`}
+            onSubmit={(e) => {
+                e.preventDefault();
+                router.post(
+                    '/admin/cms/sections/config',
+                    {
+                        section: 'faq',
+                        items: items.map(({ q, a }) => ({ q, a })),
+                    },
+                    {
+                        preserveScroll: true,
+                        onStart: () => setSaving(true),
+                        onFinish: () => setSaving(false),
+                        onError: (errs) => setErrors(errs as Errors),
+                        onSuccess: () => setErrors({}),
+                    },
+                );
+            }}
+        >
+            <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h2 className="text-[15px] font-bold text-[#071437]">
+                        Good to know — FAQ
+                    </h2>
+                    <p className="mt-0.5 text-[12.5px] text-[#78829D]">
+                        Shown on the About page in this order. Changes go live
+                        when you save. With no questions, the section is hidden.
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    onClick={add}
+                    disabled={items.length >= 30}
+                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[#1B84FF] px-3.5 text-[13px] font-semibold text-[#1B84FF] hover:bg-[#F1F6FF] disabled:opacity-50"
+                >
+                    <Plus className="size-4" /> Add question
+                </button>
+            </div>
+
+            {items.length === 0 && (
+                <p className="rounded-xl border border-dashed border-[#DBDFE9] p-8 text-center text-[13px] text-[#78829D]">
+                    No questions. Save to hide the section, or add one.
+                </p>
+            )}
+
+            {items.map((it, i) => (
+                <div
+                    key={it.key}
+                    className="space-y-3 rounded-xl border border-[#F1F1F4] bg-[#FCFCFC] p-4"
+                >
+                    <div className="flex items-center justify-between">
+                        <span className="text-[12px] font-semibold tracking-wide text-[#78829D] uppercase">
+                            Question {i + 1}
+                        </span>
+                        <div className="flex gap-1">
+                            <button
+                                type="button"
+                                aria-label={`Move question ${i + 1} up`}
+                                title="Move up"
+                                disabled={i === 0}
+                                onClick={() => move(i, -1)}
+                                className={iconButton}
+                            >
+                                <ChevronUp className="size-4" />
+                            </button>
+                            <button
+                                type="button"
+                                aria-label={`Move question ${i + 1} down`}
+                                title="Move down"
+                                disabled={i === items.length - 1}
+                                onClick={() => move(i, 1)}
+                                className={iconButton}
+                            >
+                                <ChevronDown className="size-4" />
+                            </button>
+                            <button
+                                type="button"
+                                aria-label={`Remove question ${i + 1}`}
+                                title="Remove"
+                                onClick={() =>
+                                    reorder(items.filter((_, j) => j !== i))
+                                }
+                                className={`${iconButton} hover:!bg-[#FFEEF3] hover:!text-[#F8285A]`}
+                            >
+                                <Trash2 className="size-4" />
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label className={labelClass}>Question</label>
+                        <Input
+                            className={fieldClass}
+                            value={it.q}
+                            onChange={(e) => set(i, 'q', e.target.value)}
+                            maxLength={200}
+                            required
+                        />
+                        <FieldError errors={errors} k={`items.${i}.q`} />
+                    </div>
+                    <div>
+                        <label className={labelClass}>Answer</label>
+                        <textarea
+                            rows={3}
+                            className={textareaClass}
+                            value={it.a}
+                            onChange={(e) => set(i, 'a', e.target.value)}
+                            maxLength={1000}
+                            required
+                        />
+                        <FieldError errors={errors} k={`items.${i}.a`} />
+                    </div>
+                </div>
+            ))}
+
+            <SaveBar saving={saving} label="Save FAQ" />
         </form>
     );
 }

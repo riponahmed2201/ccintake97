@@ -9,15 +9,21 @@ interface GalleryItem {
     id: number;
     title: string;
     place_label: string | null;
+    college?: string | null;
     category: 'campus_life' | 'reunion' | 'events';
     image_url: string;
 }
 
+const PAGE_SIZE = 12;
+
 export default function MemberGallery({
     items = [],
+    colleges = [],
 }: {
     items?: GalleryItem[];
+    colleges?: { short_name: string; name: string }[];
 }) {
+    const [college, setCollege] = useState('');
     const [category, setCategory] = useState<
         'all' | 'campus_life' | 'reunion' | 'events'
     >('all');
@@ -36,11 +42,19 @@ export default function MemberGallery({
 
     const filtered = useMemo(
         () =>
-            category === 'all'
-                ? galleryItems
-                : galleryItems.filter((g) => g.category === category),
-        [galleryItems, category],
+            galleryItems.filter(
+                (g) =>
+                    (category === 'all' || g.category === category) &&
+                    (!college || g.college === college),
+            ),
+        [galleryItems, category, college],
     );
+
+    // How many are on screen; a different filter starts again from the first batch.
+    const filterKey = `${category}|${college}`;
+    const [loaded, setLoaded] = useState({ key: filterKey, count: PAGE_SIZE });
+    const limit = loaded.key === filterKey ? loaded.count : PAGE_SIZE;
+    const visible = filtered.slice(0, limit);
 
     return (
         <MemberLayout
@@ -86,14 +100,42 @@ export default function MemberGallery({
                     ))}
                 </div>
 
+                {colleges.length > 0 && (
+                    <div
+                        role="group"
+                        aria-label="Filter by college"
+                        className="flex flex-wrap gap-2"
+                    >
+                        {[
+                            { short_name: '', name: 'All colleges' },
+                            ...colleges,
+                        ].map((c) => (
+                            <button
+                                key={c.short_name}
+                                type="button"
+                                title={c.name}
+                                aria-pressed={college === c.short_name}
+                                onClick={() => setCollege(c.short_name)}
+                                className={`cursor-pointer rounded-full border px-3 py-1.5 text-[12.5px] font-semibold transition-colors ${
+                                    college === c.short_name
+                                        ? 'border-[#1B84FF] bg-[#1B84FF] text-white'
+                                        : 'border-[#DBDFE9] bg-white text-[#4B5675] hover:border-[#1B84FF] hover:text-[#1B84FF]'
+                                }`}
+                            >
+                                {c.short_name || c.name}
+                            </button>
+                        ))}
+                    </div>
+                )}
+
                 {filtered.length === 0 ? (
                     <div className="rounded-xl border border-[#F1F1F4] bg-white p-14 text-center text-[13px] text-[#78829D]">
                         <Images className="mx-auto mb-2 size-6 opacity-40" />
-                        No photos available in this category yet.
+                        No photos match this filter yet.
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                        {filtered.map((item) => (
+                        {visible.map((item) => (
                             <button
                                 key={item.id}
                                 type="button"
@@ -125,6 +167,26 @@ export default function MemberGallery({
                                 </div>
                             </button>
                         ))}
+                    </div>
+                )}
+
+                {filtered.length > visible.length && (
+                    <div className="flex flex-col items-center gap-2">
+                        <button
+                            type="button"
+                            onClick={() =>
+                                setLoaded({
+                                    key: filterKey,
+                                    count: limit + PAGE_SIZE,
+                                })
+                            }
+                            className="cursor-pointer rounded-lg border border-[#1B84FF] bg-white px-6 py-2 text-[13px] font-semibold text-[#1B84FF] transition-colors hover:bg-[#1B84FF] hover:text-white"
+                        >
+                            Load more
+                        </button>
+                        <span className="text-[12.5px] text-[#78829D]">
+                            Showing {visible.length} of {filtered.length}
+                        </span>
                     </div>
                 )}
             </div>

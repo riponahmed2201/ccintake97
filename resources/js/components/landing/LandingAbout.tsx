@@ -95,7 +95,7 @@ export function LandingAbout({
                                 <h2 className="font-serif text-3xl leading-tight font-medium text-[#091324] sm:text-4xl">
                                     Six years that forged a{' '}
                                     <em className="font-normal text-[#8B0505] italic">
-                                        lifetime.
+                                        lifetime
                                     </em>
                                 </h2>
                             </div>
@@ -114,7 +114,7 @@ export function LandingAbout({
                                             <em className="font-normal text-[#8B0505] italic">
                                                 shared
                                             </em>{' '}
-                                            beginning.
+                                            beginning
                                         </>
                                     )
                                 }

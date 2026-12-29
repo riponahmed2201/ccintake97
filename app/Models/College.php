@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\PublicUrl;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
@@ -36,6 +37,21 @@ class College extends Model
         'cadet_count' => 'integer',
         'display_order' => 'integer',
     ];
+
+    /**
+     * Choices for a member's college picker: the participating colleges, plus the one the
+     * member already belongs to, so it never shows as blank after being switched off.
+     *
+     * @return Collection<int, College>
+     */
+    public static function selectableFor(?int $currentId): Collection
+    {
+        return static::query()
+            ->where('is_participating', true)
+            ->when($currentId, fn ($query) => $query->orWhere('id', $currentId))
+            ->orderBy('display_order')
+            ->get(['id', 'name', 'short_name', 'display_order']);
+    }
 
     /**
      * Public URL of the crest, relative to the site root so it works on any host.

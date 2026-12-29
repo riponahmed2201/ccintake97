@@ -139,7 +139,7 @@ export default function DirectoryIndex({
                             <option value="">All Cadet Colleges</option>
                             {colleges.map((c) => (
                                 <option key={c.id} value={c.id}>
-                                    {c.name}
+                                    {c.display_order}. {c.name}
                                 </option>
                             ))}
                         </select>

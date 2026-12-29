@@ -2,22 +2,33 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\ScopesPhotosToCollege;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\StoryPhoto;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class StoryPhotoController extends Controller
 {
-    public function index(): Response
+    use ScopesPhotosToCollege;
+
+    public function index(Request $request): Response
     {
+        $ownCollegeId = $this->ownCollegeId($request);
+
         return Inertia::render('admin/story-photos/index', [
-            'photos' => StoryPhoto::query()->ordered()->get()->map(fn (StoryPhoto $p): array => [
+            'colleges' => $this->collegeOptions(StoryPhoto::class, $ownCollegeId),
+            'ownCollegeId' => $ownCollegeId,
+            'maxPerCollege' => StoryPhoto::MAX_PER_COLLEGE,
+            'nextOrder' => min(999, (int) StoryPhoto::max('display_order') + 1),
+            'photos' => $this->visiblePhotos($request)->ordered()->get()->map(fn (StoryPhoto $p): array => [
                 ...$p->toArray(),
                 'file_missing' => ! $p->fileExists(),
             ]),
@@ -28,19 +39,27 @@ class StoryPhotoController extends Controller
     {
         $validated = $request->validate([
             'title' => 'required|string|max:160',
+            'college_id' => 'nullable|integer|exists:colleges,id',
             'place_label' => 'nullable|string|max:60',
             'display_order' => 'required|integer|min:0|max:999',
             'is_active' => 'boolean',
             'image' => 'required|image|mimes:png,jpg,jpeg,webp|max:5120',
         ], $this->messages());
 
-        $photo = StoryPhoto::create([
-            'title' => $validated['title'],
-            'place_label' => ($validated['place_label'] ?? null) ?: null,
-            'display_order' => $validated['display_order'],
-            'is_active' => $request->boolean('is_active', true),
-            ...$this->storeImage($request->file('image')),
-        ]);
+        $collegeId = $this->targetCollegeId($request, $validated);
+
+        $photo = DB::transaction(function () use ($request, $validated, $collegeId) {
+            $this->ensureRoomFor(StoryPhoto::class, $collegeId);
+
+            return StoryPhoto::create([
+                'title' => $validated['title'],
+                'college_id' => $collegeId,
+                'place_label' => $this->placeLabel($collegeId, $validated['place_label'] ?? null),
+                'display_order' => $validated['display_order'],
+                'is_active' => $request->boolean('is_active', true),
+                ...$this->storeImage($request->file('image')),
+            ]);
+        });
 
         AuditLog::log('story_photo.created', 'story_photos', $photo->id, null, ['title' => $photo->title]);
 
@@ -49,36 +68,46 @@ class StoryPhotoController extends Controller
 
     public function update(Request $request, int $id): RedirectResponse
     {
-        $photo = StoryPhoto::findOrFail($id);
+        $photo = $this->visiblePhotos($request)->findOrFail($id);
 
         $validated = $request->validate([
             'title' => 'required|string|max:160',
+            'college_id' => 'nullable|integer|exists:colleges,id',
             'place_label' => 'nullable|string|max:60',
             'display_order' => 'required|integer|min:0|max:999',
             'is_active' => 'boolean',
             'image' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:5120',
         ], $this->messages());
 
-        if ($request->hasFile('image')) {
-            $this->deleteStored($photo->image_path);
-            $photo->fill($this->storeImage($request->file('image')));
-        }
+        $collegeId = $this->targetCollegeId($request, $validated, $photo->college_id);
 
-        $photo->fill([
-            'title' => $validated['title'],
-            'place_label' => ($validated['place_label'] ?? null) ?: null,
-            'display_order' => $validated['display_order'],
-            'is_active' => $request->boolean('is_active', true),
-        ])->save();
+        DB::transaction(function () use ($request, $validated, $collegeId, $photo) {
+            if ($collegeId !== $photo->college_id) {
+                $this->ensureRoomFor(StoryPhoto::class, $collegeId);
+            }
+
+            if ($request->hasFile('image')) {
+                $this->deleteStored($photo->image_path);
+                $photo->fill($this->storeImage($request->file('image')));
+            }
+
+            $photo->fill([
+                'title' => $validated['title'],
+                'college_id' => $collegeId,
+                'place_label' => $this->placeLabel($collegeId, $validated['place_label'] ?? null),
+                'display_order' => $validated['display_order'],
+                'is_active' => $request->boolean('is_active', true),
+            ])->save();
+        });
 
         AuditLog::log('story_photo.updated', 'story_photos', $photo->id, null, ['title' => $photo->title]);
 
         return back()->with('success', 'Story photo updated.');
     }
 
-    public function destroy(int $id): RedirectResponse
+    public function destroy(Request $request, int $id): RedirectResponse
     {
-        $photo = StoryPhoto::findOrFail($id);
+        $photo = $this->visiblePhotos($request)->findOrFail($id);
         $title = $photo->title;
 
         $this->deleteStored($photo->image_path);
@@ -87,6 +116,14 @@ class StoryPhotoController extends Controller
         AuditLog::log('story_photo.deleted', 'story_photos', $id, ['title' => $title], null);
 
         return back()->with('success', 'Story photo deleted.');
+    }
+
+    /** @return Builder<StoryPhoto> */
+    private function visiblePhotos(Request $request): Builder
+    {
+        $ownCollegeId = $this->ownCollegeId($request);
+
+        return StoryPhoto::query()->when($ownCollegeId, fn (Builder $q) => $q->where('college_id', $ownCollegeId));
     }
 
     /**

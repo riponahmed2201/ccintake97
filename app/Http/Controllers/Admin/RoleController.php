@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -57,6 +56,8 @@ class RoleController extends Controller
             return back()->withErrors(['name' => 'A role with this name already exists.']);
         }
 
+        $this->guardPermissions($request, []);
+
         $role = Role::create([
             'name' => $normalizedName,
             'guard_name' => 'web',
@@ -84,6 +85,9 @@ class RoleController extends Controller
             'permissions' => 'nullable|array',
             'permissions.*' => 'exists:permissions,name',
         ]);
+
+        $this->guardRole($request, $role);
+        $this->guardPermissions($request, $role->permissions()->pluck('name')->all());
 
         $protectedRoles = ['super_admin', 'regular_member', 'verified_member'];
         $normalizedName = in_array($role->name, $protectedRoles, true)
@@ -120,9 +124,10 @@ class RoleController extends Controller
         return back()->with('success', 'Role "'.str_replace('_', ' ', $role->name).'" updated.');
     }
 
-    public function destroy(int $roleId): RedirectResponse
+    public function destroy(Request $request, int $roleId): RedirectResponse
     {
         $role = Role::findOrFail($roleId);
+        $this->guardRole($request, $role);
         $protectedRoles = ['super_admin', 'regular_member', 'verified_member'];
 
         if (in_array($role->name, $protectedRoles, true)) {
@@ -141,20 +146,26 @@ class RoleController extends Controller
         return back()->with('success', 'Role "'.str_replace('_', ' ', $deletedName).'" deleted.');
     }
 
-    public function assign(Request $request, int $userId): RedirectResponse
+    private function guardRole(Request $request, Role $role): void
     {
-        $request->validate([
-            'roles' => 'required|array',
-            'roles.*' => 'exists:roles,name',
-        ]);
+        abort_if($role->name === 'super_admin' && ! $request->user()->hasRole('super_admin'), 403, 'Only a super admin can change this role.');
+    }
 
-        $user = User::findOrFail($userId);
-        $previousRoles = $user->getRoleNames()->toArray();
+    /**
+     * Nobody can hand a role a permission they do not hold themselves.
+     *
+     * @param  array<int, string>  $current
+     */
+    private function guardPermissions(Request $request, array $current): void
+    {
+        $user = $request->user();
+        if ($user->hasRole('super_admin')) {
+            return;
+        }
 
-        $user->syncRoles($request->input('roles'));
+        $added = array_diff((array) $request->input('permissions', []), $current);
+        $own = $user->getAllPermissions()->pluck('name')->all();
 
-        AuditLog::log('roles.assigned', 'roles', $user->id, ['roles' => $previousRoles], ['roles' => $request->input('roles')]);
-
-        return back()->with('success', "Roles updated for {$user->name}.");
+        abort_if(array_diff($added, $own) !== [], 403, 'You cannot give permissions that you do not have.');
     }
 }

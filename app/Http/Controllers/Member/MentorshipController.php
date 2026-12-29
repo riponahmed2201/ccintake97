@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Member;
 use App\Http\Controllers\Controller;
 use App\Models\MentorshipProfile;
 use App\Models\MentorshipRequest;
+use App\Support\PeerView;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -16,22 +17,26 @@ class MentorshipController extends Controller
     {
         $member = $request->user()->member;
 
-        $mentors = MentorshipProfile::with(['member.user', 'member.college', 'member.profile.industry'])
+        $mentors = MentorshipProfile::with(['member.user', 'member.college', 'member.profile.industry', 'member.privacySettings'])
             ->where('is_available', true)
             ->where('member_id', '!=', $member?->id)
             ->get();
 
         $myMentorProfile = $member ? MentorshipProfile::where('member_id', $member->id)->first() : null;
 
-        $requestsReceived = $member ? MentorshipRequest::with(['mentee.user', 'mentee.college'])
+        $requestsReceived = $member ? MentorshipRequest::with(['mentee.user', 'mentee.college', 'mentee.privacySettings'])
             ->where('mentor_id', $member->id)
             ->latest()
             ->get() : collect();
 
-        $requestsSent = $member ? MentorshipRequest::with(['mentor.user', 'mentor.college'])
+        $requestsSent = $member ? MentorshipRequest::with(['mentor.user', 'mentor.college', 'mentor.privacySettings'])
             ->where('mentee_id', $member->id)
             ->latest()
             ->get() : collect();
+
+        $mentors->each(fn (MentorshipProfile $m) => PeerView::member($m->member, $member));
+        $requestsReceived->each(fn (MentorshipRequest $r) => PeerView::member($r->mentee, $member));
+        $requestsSent->each(fn (MentorshipRequest $r) => PeerView::member($r->mentor, $member));
 
         return Inertia::render('member/mentorship/index', [
             'mentors' => $mentors,

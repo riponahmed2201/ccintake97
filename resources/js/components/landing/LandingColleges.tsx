@@ -119,7 +119,7 @@ export function LandingColleges({
                                 <h2 className="mt-2 font-serif text-2xl font-medium text-[#091324] sm:text-3xl">
                                     Choose your{' '}
                                     <em className="font-normal text-[#8B0505] italic">
-                                        college.
+                                        college
                                     </em>
                                 </h2>
                             </div>
@@ -133,9 +133,9 @@ export function LandingColleges({
                                     Different Cadet Colleges, One Intake
                                 </p>
                                 <h2 className="mt-4 font-serif text-5xl leading-[1.02] font-medium tracking-[-0.01em] text-[#091324] md:whitespace-nowrap lg:text-[3.25rem] xl:text-[3.75rem]">
-                                    Ten cadet colleges.{' '}
-                                    <em className="font-normal text-[#8B0505] italic">
-                                        Equal voice.
+                                    Ten Cadet Colleges
+                                    <em className="block font-normal text-[#8B0505] italic">
+                                        Equal voice
                                     </em>
                                 </h2>
                                 <p className="mt-5 max-w-xl text-base leading-relaxed text-[#4A4F5C]">

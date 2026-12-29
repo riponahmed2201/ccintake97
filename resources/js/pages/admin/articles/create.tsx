@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import React from 'react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import AdminLayout from '@/layouts/admin-layout';
 import { Button } from '@/components/ui/button';
 import {
@@ -10,10 +10,15 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { ArrowLeft } from 'lucide-react';
-import type { ArticleCategory } from '@/types';
+import {
+    ArticleCategoryField,
+    type ManagedCategory,
+} from '@/components/admin/article-category-field';
+import { ArticleCoverField } from '@/components/admin/article-cover-field';
+import { useImagePicker } from '@/components/admin/photo-ui';
 
 interface ArticleCreateProps {
-    categories: ArticleCategory[];
+    categories: ManagedCategory[];
 }
 
 const fieldClass =
@@ -34,27 +39,21 @@ const selectItemClass =
 const labelClass = 'mb-1.5 block text-[12.5px] font-semibold text-[#071437]';
 
 export default function ArticleCreate({ categories }: ArticleCreateProps) {
-    const [title, setTitle] = useState('');
-    const [categoryId, setCategoryId] = useState(
-        categories[0]?.id ? String(categories[0].id) : '',
-    );
-    const [status, setStatus] = useState('published');
-    const [excerpt, setExcerpt] = useState('');
-    const [body, setBody] = useState('');
-    const [seoTitle] = useState('');
-    const [seoDescription] = useState('');
+    const form = useForm({
+        title: '',
+        category_id: categories[0]?.id ? String(categories[0].id) : '',
+        status: 'published',
+        excerpt: '',
+        body: '',
+        seo_title: '',
+        seo_description: '',
+    });
+    const picker = useImagePicker();
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        router.post('/admin/articles', {
-            title,
-            category_id: parseInt(categoryId),
-            status,
-            excerpt,
-            body,
-            seo_title: seoTitle,
-            seo_description: seoDescription,
-        });
+        form.transform((data) => ({ ...data, cover_image: picker.image }));
+        form.post('/admin/articles', { forceFormData: true });
     };
 
     return (
@@ -68,23 +67,24 @@ export default function ArticleCreate({ categories }: ArticleCreateProps) {
             <Head title="Compose Article - ccIntake97 Admin" />
 
             <div className="w-full space-y-5">
-                <Link
-                    href="/admin/articles"
-                    className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#78829D] transition-colors hover:text-[#071437]"
-                >
-                    <ArrowLeft className="size-4" />
-                    Back to Articles
-                </Link>
-
                 <div className="overflow-hidden rounded-xl border border-[#F1F1F4] bg-white shadow-[0_3px_4px_0_rgba(0,0,0,0.03)]">
-                    <div className="border-b border-[#F1F1F4] px-6 py-4">
-                        <h2 className="text-[16px] font-bold text-[#071437]">
-                            Compose News / Announcement
-                        </h2>
-                        <p className="mt-0.5 text-[12.5px] text-[#78829D]">
-                            Draft an association announcement or editorial story
-                            for members.
-                        </p>
+                    <div className="flex flex-col gap-3 border-b border-[#F1F1F4] px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h2 className="text-[16px] font-bold text-[#071437]">
+                                Compose News / Announcement
+                            </h2>
+                            <p className="mt-0.5 text-[12.5px] text-[#78829D]">
+                                Draft an association announcement or editorial
+                                story for members.
+                            </p>
+                        </div>
+                        <Link
+                            href="/admin/articles"
+                            className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#1B84FF] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#1B84FF]/90"
+                        >
+                            <ArrowLeft className="size-4" />
+                            Back to Articles
+                        </Link>
                     </div>
 
                     <form onSubmit={handleSubmit} className="space-y-5 p-6">
@@ -97,43 +97,28 @@ export default function ArticleCreate({ categories }: ArticleCreateProps) {
                                     required
                                     className={fieldClass}
                                     placeholder="e.g. Annual Executive Committee Election Results 2026"
-                                    value={title}
-                                    onChange={(e) => setTitle(e.target.value)}
+                                    value={form.data.title}
+                                    onChange={(e) =>
+                                        form.setData('title', e.target.value)
+                                    }
                                 />
                             </div>
 
-                            <div>
-                                <label className={labelClass}>Category *</label>
-                                <Select
-                                    value={categoryId}
-                                    onValueChange={setCategoryId}
-                                >
-                                    <SelectTrigger
-                                        className={selectTriggerClass}
-                                    >
-                                        <SelectValue placeholder="Select category" />
-                                    </SelectTrigger>
-                                    <SelectContent className={selectMenuClass}>
-                                        {categories.map((c) => (
-                                            <SelectItem
-                                                key={c.id}
-                                                value={String(c.id)}
-                                                className={selectItemClass}
-                                            >
-                                                {c.name}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </div>
+                            <ArticleCategoryField
+                                categories={categories}
+                                value={form.data.category_id}
+                                onChange={(v) => form.setData('category_id', v)}
+                            />
 
                             <div>
                                 <label className={labelClass}>
                                     Publishing Status *
                                 </label>
                                 <Select
-                                    value={status}
-                                    onValueChange={setStatus}
+                                    value={form.data.status}
+                                    onValueChange={(v) =>
+                                        form.setData('status', v)
+                                    }
                                 >
                                     <SelectTrigger
                                         className={selectTriggerClass}
@@ -170,8 +155,22 @@ export default function ArticleCreate({ categories }: ArticleCreateProps) {
                                 <input
                                     className={fieldClass}
                                     placeholder="Brief summary for notification cards and social previews..."
-                                    value={excerpt}
-                                    onChange={(e) => setExcerpt(e.target.value)}
+                                    value={form.data.excerpt}
+                                    onChange={(e) =>
+                                        form.setData('excerpt', e.target.value)
+                                    }
+                                />
+                            </div>
+
+                            <div className="sm:col-span-2">
+                                <ArticleCoverField
+                                    picker={picker}
+                                    removed={false}
+                                    onRemovedChange={() => {}}
+                                    error={
+                                        (form.errors as Record<string, string>)
+                                            .cover_image
+                                    }
                                 />
                             </div>
 
@@ -184,11 +183,24 @@ export default function ArticleCreate({ categories }: ArticleCreateProps) {
                                     rows={8}
                                     className={textareaClass}
                                     placeholder="Write article content in HTML or plain text..."
-                                    value={body}
-                                    onChange={(e) => setBody(e.target.value)}
+                                    value={form.data.body}
+                                    onChange={(e) =>
+                                        form.setData('body', e.target.value)
+                                    }
                                 />
                             </div>
                         </div>
+
+                        {Object.keys(form.errors).length > 0 && (
+                            <div
+                                role="alert"
+                                className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-[12.5px] font-medium text-rose-700"
+                            >
+                                {Object.values(form.errors).map((message) => (
+                                    <p key={message}>{message}</p>
+                                ))}
+                            </div>
+                        )}
 
                         <div className="flex items-center justify-end gap-3 border-t border-[#F1F1F4] pt-5">
                             <Link
@@ -199,6 +211,7 @@ export default function ArticleCreate({ categories }: ArticleCreateProps) {
                             </Link>
                             <Button
                                 type="submit"
+                                disabled={form.processing || picker.preparing}
                                 className="h-10 cursor-pointer rounded-lg bg-[#1B84FF] px-5 text-[13px] font-semibold text-white hover:bg-[#1B84FF]/90"
                             >
                                 Save & Proceed

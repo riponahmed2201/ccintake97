@@ -13,7 +13,11 @@ use Illuminate\Support\Facades\Storage;
  */
 class StoryPhoto extends Model
 {
+    /** How many story photos one college may have. */
+    public const MAX_PER_COLLEGE = 10;
+
     protected $fillable = [
+        'college_id',
         'title',
         'place_label',
         'image_path',
@@ -24,6 +28,7 @@ class StoryPhoto extends Model
     ];
 
     protected $casts = [
+        'college_id' => 'integer',
         'width' => 'integer',
         'height' => 'integer',
         'display_order' => 'integer',

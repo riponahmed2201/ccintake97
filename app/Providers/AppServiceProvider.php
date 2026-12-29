@@ -37,14 +37,13 @@ class AppServiceProvider extends ServiceProvider
             app()->isProduction(),
         );
 
-        Password::defaults(fn (): ?Password => app()->isProduction()
-            ? Password::min(12)
-                ->mixedCase()
-                ->letters()
-                ->numbers()
-                ->symbols()
-                ->uncompromised()
-            : null,
-        );
+        // The one password rule for signup, reset, change and admin-set
+        // passwords. The leaked-password lookup calls an outside API, so it
+        // runs in production only.
+        Password::defaults(function (): Password {
+            $rule = Password::min(8)->mixedCase()->numbers();
+
+            return app()->isProduction() ? $rule->uncompromised() : $rule;
+        });
     }
 }

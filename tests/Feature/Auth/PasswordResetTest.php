@@ -101,8 +101,8 @@ class PasswordResetTest extends TestCase
             $response = $this->post(route('password.update'), [
                 'token' => $notification->token,
                 'email' => $user->email,
-                'password' => 'password',
-                'password_confirmation' => 'password',
+                'password' => 'Cadet1997',
+                'password_confirmation' => 'Cadet1997',
             ]);
 
             $response
@@ -120,8 +120,8 @@ class PasswordResetTest extends TestCase
         $response = $this->post(route('password.update'), [
             'token' => 'invalid-token',
             'email' => $user->email,
-            'password' => 'newpassword123',
-            'password_confirmation' => 'newpassword123',
+            'password' => 'Newpassword123',
+            'password_confirmation' => 'Newpassword123',
         ]);
 
         $response->assertSessionHasErrors('email');

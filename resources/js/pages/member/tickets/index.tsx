@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import MemberLayout from '@/layouts/member-layout';
 import {
     Table,
@@ -27,6 +27,13 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { LifeBuoy, Plus, ArrowRight } from 'lucide-react';
+import { ImagePicker } from '@/components/tickets/image-picker';
+import {
+    categoryLabel,
+    formatDate,
+    StatusBadge,
+    TICKET_CATEGORIES,
+} from '@/components/tickets/meta';
 import type { SupportTicket } from '@/types';
 
 interface TicketsIndexProps {
@@ -35,6 +42,10 @@ interface TicketsIndexProps {
         current_page: number;
         last_page: number;
         total: number;
+        from: number | null;
+        to: number | null;
+        prev_page_url: string | null;
+        next_page_url: string | null;
     };
 }
 
@@ -44,39 +55,39 @@ const fieldClass =
 const selectTriggerClass =
     '!h-10 w-full cursor-pointer rounded-md !border-[#DBDFE9] !bg-[#FCFCFC] px-3 text-[13px] font-normal !text-[#071437] !shadow-none transition-all duration-200 hover:!border-[#C4CADA] hover:!bg-[#FCFCFC] focus-visible:!border-[#1B84FF] focus-visible:!bg-white focus-visible:!ring-[3px] focus-visible:!ring-[#1B84FF]/10 dark:!bg-[#FCFCFC] dark:hover:!bg-[#FCFCFC]';
 
-const TICKET_CATEGORIES = [
-    { value: 'membership', label: 'Membership & Verification Assistance' },
-    { value: 'event', label: 'Event Registration & Passes' },
-    { value: 'business', label: 'Business Directory Listing' },
-    { value: 'technical', label: 'Technical Issue / Bug' },
-    { value: 'general', label: 'General Association Inquiry' },
-];
+const headClass =
+    'px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase';
+
+function ErrorText({ message }: { message?: string }) {
+    if (!message) return null;
+    return <p className="mt-1 text-[11.5px] text-[#F8285A]">{message}</p>;
+}
 
 export default function MemberTicketsIndex({ tickets }: TicketsIndexProps) {
     const [createOpen, setCreateOpen] = useState(false);
-    const [category, setCategory] = useState('membership');
-    const [subject, setSubject] = useState('');
-    const [message, setMessage] = useState('');
+    const form = useForm({
+        category: 'membership',
+        subject: '',
+        priority: 'medium',
+        message: '',
+        attachments: [] as File[],
+    });
+    const [preparing, setPreparing] = useState(false);
+    const attachmentError = Object.entries(form.errors).find(([key]) =>
+        key.startsWith('attachments'),
+    )?.[1];
+    const firstNo = tickets.from ?? 1;
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        router.post(
-            '/member/tickets',
-            {
-                category,
-                subject,
-                priority: 'medium',
-                message,
+        if (form.processing || preparing) return;
+        form.post('/member/tickets', {
+            preserveScroll: true,
+            onSuccess: () => {
+                setCreateOpen(false);
+                form.reset();
             },
-            {
-                preserveScroll: true,
-                onSuccess: () => {
-                    setCreateOpen(false);
-                    setSubject('');
-                    setMessage('');
-                },
-            },
-        );
+        });
     };
 
     return (
@@ -110,111 +121,176 @@ export default function MemberTicketsIndex({ tickets }: TicketsIndexProps) {
                     </Button>
                 </div>
 
-                {/* Tickets Table Card */}
+                {/* Tickets */}
                 <div className="overflow-hidden rounded-xl border border-[#F1F1F4] bg-white shadow-[0_3px_4px_0_rgba(0,0,0,0.03)]">
-                    <Table>
-                        <TableHeader className="bg-[#FCFCFC]">
-                            <TableRow className="border-[#F1F1F4] hover:bg-transparent">
-                                <TableHead className="px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">
-                                    Ticket #
-                                </TableHead>
-                                <TableHead className="px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">
-                                    Subject
-                                </TableHead>
-                                <TableHead className="px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">
-                                    Category
-                                </TableHead>
-                                <TableHead className="px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">
-                                    Status
-                                </TableHead>
-                                <TableHead className="px-5 py-3.5 text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">
-                                    Created
-                                </TableHead>
-                                <TableHead className="px-5 py-3.5 text-right text-[11.5px] font-semibold tracking-wide text-[#78829D] uppercase">
-                                    Action
-                                </TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {tickets.data.length === 0 ? (
-                                <TableRow className="hover:bg-transparent">
-                                    <TableCell
-                                        colSpan={6}
-                                        className="px-6 py-12 text-center"
-                                    >
-                                        <div className="mx-auto flex max-w-md flex-col items-center">
-                                            <div className="mb-3 flex size-11 items-center justify-center rounded-full bg-[#F1F6FF] text-[#1B84FF]">
-                                                <LifeBuoy className="size-5" />
-                                            </div>
-                                            <p className="text-[13.5px] font-semibold text-[#071437]">
-                                                No support tickets yet
-                                            </p>
-                                            <p className="mt-1 text-[12.5px] text-[#78829D]">
-                                                Click &ldquo;Create Support
-                                                Ticket&rdquo; if you need help
-                                                from the association team.
-                                            </p>
-                                        </div>
-                                    </TableCell>
-                                </TableRow>
-                            ) : (
-                                tickets.data.map((t) => (
-                                    <TableRow
-                                        key={t.id}
-                                        className="border-[#F1F1F4] hover:bg-[#FCFCFC]"
-                                    >
-                                        <TableCell className="px-5 py-3.5 font-mono text-[12.5px] font-semibold text-[#071437]">
-                                            {t.ticket_no}
-                                        </TableCell>
-                                        <TableCell className="px-5 py-3.5 text-[13px] font-semibold text-[#071437]">
-                                            {t.subject}
-                                        </TableCell>
-                                        <TableCell className="px-5 py-3.5 text-[12.5px] text-[#4B5675] capitalize">
-                                            {t.category}
-                                        </TableCell>
-                                        <TableCell className="px-5 py-3.5">
-                                            <span
-                                                className={`inline-flex rounded-md px-2.5 py-0.5 text-[11px] font-semibold capitalize ${
-                                                    t.status === 'open'
-                                                        ? 'bg-[#FFF8DD] text-[#B45309]'
-                                                        : t.status ===
-                                                            'resolved'
-                                                          ? 'bg-[#EAFFF1] text-[#17C653]'
-                                                          : 'bg-[#F1F6FF] text-[#1B84FF]'
-                                                }`}
-                                            >
-                                                {t.status.replace('_', ' ')}
+                    {tickets.data.length === 0 ? (
+                        <div className="mx-auto flex max-w-md flex-col items-center px-6 py-12 text-center">
+                            <div className="mb-3 flex size-11 items-center justify-center rounded-full bg-[#F1F6FF] text-[#1B84FF]">
+                                <LifeBuoy className="size-5" />
+                            </div>
+                            <p className="text-[13.5px] font-semibold text-[#071437]">
+                                No support tickets yet
+                            </p>
+                            <p className="mt-1 text-[12.5px] text-[#78829D]">
+                                Click &ldquo;Create Support Ticket&rdquo; if you
+                                need help from the association team.
+                            </p>
+                        </div>
+                    ) : (
+                        <>
+                            <ul className="divide-y divide-[#F1F1F4] md:hidden">
+                                {tickets.data.map((t, index) => (
+                                    <li key={t.id}>
+                                        <Link
+                                            href={`/member/tickets/${t.id}`}
+                                            className="flex gap-3 p-4 hover:bg-[#FCFCFC]"
+                                        >
+                                            <span className="w-6 shrink-0 text-[13px] font-semibold text-[#78829D]">
+                                                {firstNo + index}.
                                             </span>
-                                        </TableCell>
-                                        <TableCell className="px-5 py-3.5 text-[12.5px] text-[#78829D]">
-                                            {new Date(
-                                                t.created_at,
-                                            ).toLocaleDateString('en-US', {
-                                                month: 'short',
-                                                day: 'numeric',
-                                                year: 'numeric',
-                                            })}
-                                        </TableCell>
-                                        <TableCell className="px-5 py-3.5 text-right">
-                                            <Link
-                                                href={`/member/tickets/${t.id}`}
-                                                className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#1B84FF] hover:text-[#006AE6]"
+                                            <span className="min-w-0 flex-1">
+                                                <span className="flex items-start justify-between gap-3">
+                                                    <span className="text-[14px] font-semibold break-words text-[#071437]">
+                                                        {t.subject}
+                                                    </span>
+                                                    <StatusBadge
+                                                        status={t.status}
+                                                    />
+                                                </span>
+                                                <span className="mt-1 block text-[12.5px] text-[#4B5675]">
+                                                    {categoryLabel(t.category)}
+                                                </span>
+                                                <span className="mt-0.5 block text-[12px] text-[#78829D]">
+                                                    {t.ticket_no} ·{' '}
+                                                    {formatDate(t.created_at)}
+                                                </span>
+                                            </span>
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+
+                            <div className="hidden md:block">
+                                <Table>
+                                    <TableHeader className="bg-[#FCFCFC]">
+                                        <TableRow className="border-[#F1F1F4] hover:bg-transparent">
+                                            <TableHead
+                                                className={`${headClass} w-20 whitespace-nowrap`}
                                             >
-                                                View Thread{' '}
-                                                <ArrowRight className="size-3.5" />
-                                            </Link>
-                                        </TableCell>
-                                    </TableRow>
-                                ))
-                            )}
-                        </TableBody>
-                    </Table>
+                                                SL No
+                                            </TableHead>
+                                            <TableHead className={headClass}>
+                                                Ticket #
+                                            </TableHead>
+                                            <TableHead className={headClass}>
+                                                Subject
+                                            </TableHead>
+                                            <TableHead className={headClass}>
+                                                Category
+                                            </TableHead>
+                                            <TableHead className={headClass}>
+                                                Status
+                                            </TableHead>
+                                            <TableHead className={headClass}>
+                                                Created
+                                            </TableHead>
+                                            <TableHead className={headClass}>
+                                                Action
+                                            </TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {tickets.data.map((t, index) => (
+                                            <TableRow
+                                                key={t.id}
+                                                onClick={() =>
+                                                    router.visit(
+                                                        `/member/tickets/${t.id}`,
+                                                    )
+                                                }
+                                                className="cursor-pointer border-[#F1F1F4] hover:bg-[#F9FBFF]"
+                                            >
+                                                <TableCell className="px-5 py-3.5 text-[13px] text-[#4B5675]">
+                                                    {firstNo + index}
+                                                </TableCell>
+                                                <TableCell className="px-5 py-3.5 font-mono text-[12.5px] font-semibold text-[#071437]">
+                                                    {t.ticket_no}
+                                                </TableCell>
+                                                <TableCell className="px-5 py-3.5 text-[13px] font-semibold whitespace-normal text-[#071437]">
+                                                    {t.subject}
+                                                </TableCell>
+                                                <TableCell className="px-5 py-3.5 text-[12.5px] whitespace-normal text-[#4B5675]">
+                                                    {categoryLabel(t.category)}
+                                                </TableCell>
+                                                <TableCell className="px-5 py-3.5">
+                                                    <StatusBadge
+                                                        status={t.status}
+                                                    />
+                                                </TableCell>
+                                                <TableCell className="px-5 py-3.5 text-[12.5px] text-[#78829D]">
+                                                    {formatDate(t.created_at)}
+                                                </TableCell>
+                                                <TableCell className="px-5 py-3.5">
+                                                    <Link
+                                                        href={`/member/tickets/${t.id}`}
+                                                        onClick={(e) =>
+                                                            e.stopPropagation()
+                                                        }
+                                                        className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#1B84FF] hover:text-[#006AE6]"
+                                                    >
+                                                        View Ticket{' '}
+                                                        <ArrowRight className="size-3.5" />
+                                                    </Link>
+                                                </TableCell>
+                                            </TableRow>
+                                        ))}
+                                    </TableBody>
+                                </Table>
+                            </div>
+                        </>
+                    )}
+
+                    {tickets.data.length > 0 && (
+                        <nav className="flex flex-wrap items-center justify-between gap-3 border-t border-[#F1F1F4] px-5 py-3.5 text-[12.5px]">
+                            <span className="text-[#78829D]">
+                                Showing {tickets.from}–{tickets.to} of{' '}
+                                {tickets.total}{' '}
+                                {tickets.total === 1 ? 'ticket' : 'tickets'}
+                            </span>
+                            <span className="flex items-center gap-4 font-semibold">
+                                {tickets.prev_page_url ? (
+                                    <Link
+                                        href={tickets.prev_page_url}
+                                        className="text-[#1B84FF]"
+                                    >
+                                        ← Previous
+                                    </Link>
+                                ) : (
+                                    <span className="text-[#C4CADA]">
+                                        ← Previous
+                                    </span>
+                                )}
+                                {tickets.next_page_url ? (
+                                    <Link
+                                        href={tickets.next_page_url}
+                                        className="text-[#1B84FF]"
+                                    >
+                                        Next →
+                                    </Link>
+                                ) : (
+                                    <span className="text-[#C4CADA]">
+                                        Next →
+                                    </span>
+                                )}
+                            </span>
+                        </nav>
+                    )}
                 </div>
             </div>
 
             {/* Create Ticket Dialog */}
             <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-                <DialogContent className="rounded-2xl border-[#F1F1F4] !bg-white p-0 !text-[#071437] shadow-[0_20px_50px_-12px_rgba(7,20,55,0.18)] sm:max-w-lg">
+                <DialogContent className="max-h-[90vh] gap-0 overflow-y-auto rounded-2xl border-[#F1F1F4] !bg-white p-0 !text-[#071437] shadow-[0_20px_50px_-12px_rgba(7,20,55,0.18)] sm:max-w-lg">
                     <DialogHeader className="border-b border-[#F1F1F4] px-6 py-5">
                         <DialogTitle className="text-[16px] font-semibold text-[#071437]">
                             Submit Support Ticket
@@ -234,8 +310,10 @@ export default function MemberTicketsIndex({ tickets }: TicketsIndexProps) {
                                 <span className="text-[#F8285A]">*</span>
                             </label>
                             <Select
-                                value={category}
-                                onValueChange={setCategory}
+                                value={form.data.category}
+                                onValueChange={(v) =>
+                                    form.setData('category', v)
+                                }
                             >
                                 <SelectTrigger className={selectTriggerClass}>
                                     <SelectValue placeholder="Select category" />
@@ -252,6 +330,7 @@ export default function MemberTicketsIndex({ tickets }: TicketsIndexProps) {
                                     ))}
                                 </SelectContent>
                             </Select>
+                            <ErrorText message={form.errors.category} />
                         </div>
                         <div>
                             <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
@@ -261,10 +340,14 @@ export default function MemberTicketsIndex({ tickets }: TicketsIndexProps) {
                             <Input
                                 required
                                 placeholder="Summary of your question or issue..."
-                                value={subject}
-                                onChange={(e) => setSubject(e.target.value)}
+                                maxLength={255}
+                                value={form.data.subject}
+                                onChange={(e) =>
+                                    form.setData('subject', e.target.value)
+                                }
                                 className={fieldClass}
                             />
+                            <ErrorText message={form.errors.subject} />
                         </div>
                         <div>
                             <label className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
@@ -276,9 +359,25 @@ export default function MemberTicketsIndex({ tickets }: TicketsIndexProps) {
                                 rows={4}
                                 className={`${fieldClass} h-auto py-2.5`}
                                 placeholder="Provide full context so the committee can assist you effectively..."
-                                value={message}
-                                onChange={(e) => setMessage(e.target.value)}
+                                value={form.data.message}
+                                onChange={(e) =>
+                                    form.setData('message', e.target.value)
+                                }
                             />
+                            <ErrorText message={form.errors.message} />
+                        </div>
+                        <div>
+                            <span className="mb-1.5 block text-[12.5px] font-semibold text-[#071437]">
+                                Images
+                            </span>
+                            <ImagePicker
+                                files={form.data.attachments}
+                                onChange={(files) =>
+                                    form.setData('attachments', files)
+                                }
+                                onBusyChange={setPreparing}
+                            />
+                            <ErrorText message={attachmentError} />
                         </div>
                         <DialogFooter className="border-t border-[#F1F1F4] pt-4">
                             <Button
@@ -291,9 +390,12 @@ export default function MemberTicketsIndex({ tickets }: TicketsIndexProps) {
                             </Button>
                             <Button
                                 type="submit"
+                                disabled={form.processing || preparing}
                                 className="h-9.5 rounded-lg bg-[#1B84FF] px-5 text-[12.5px] font-semibold text-white hover:bg-[#006AE6]"
                             >
-                                Submit Ticket
+                                {form.processing
+                                    ? 'Submitting...'
+                                    : 'Submit Ticket'}
                             </Button>
                         </DialogFooter>
                     </form>

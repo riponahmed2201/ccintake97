@@ -46,7 +46,7 @@ class ApplicationController extends Controller
         }
 
         $applications = $query->paginate($perPage)->withQueryString();
-        $colleges = College::where('is_participating', true)->orderBy('name')->get(['id', 'name', 'short_name']);
+        $colleges = College::where('is_participating', true)->orderBy('display_order')->get(['id', 'name', 'short_name', 'display_order']);
 
         $statusCounts = MembershipApplication::query()
             ->selectRaw('status, count(*) as aggregate')
@@ -91,6 +91,13 @@ class ApplicationController extends Controller
             'status' => 'required|string|in:under_review,info_required,approved,rejected',
             'note' => 'nullable|string|max:1000',
         ]);
+
+        abort_if(
+            in_array($request->input('status'), ['approved', 'rejected'], true)
+                && ! ($request->user()->hasRole('super_admin') || $request->user()->can('applications.decide')),
+            403,
+            'You can review applications but not approve or reject them.',
+        );
 
         $app = MembershipApplication::with('member.user')->findOrFail($id);
         $previousStatus = $app->status;

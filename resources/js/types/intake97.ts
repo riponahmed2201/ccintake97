@@ -48,6 +48,7 @@ export interface MemberProfile {
     member_id: number;
     cadet_name?: string;
     cccl_life_member_no?: string | null;
+    college_batch_no?: string | null;
     city?: string;
     country_code: string;
     address?: string;
@@ -151,6 +152,8 @@ export interface AuthUser {
     account_status: string;
     roles: string[];
     permissions: string[];
+    /** Empty once the member portal is unlocked. */
+    missing_profile_details?: string[];
     member?: Member;
 }
 
@@ -341,11 +344,7 @@ export interface Initiative {
     title: string;
     slug: string;
     category:
-        | 'scholarship'
-        | 'welfare'
-        | 'medical'
-        | 'emergency'
-        | 'mentorship';
+        'scholarship' | 'welfare' | 'medical' | 'emergency' | 'mentorship';
     description?: string;
     coordinator_member_id?: number;
     coordinator?: Member;
@@ -368,6 +367,8 @@ export interface SupportTicket {
     status: 'open' | 'in_progress' | 'waiting_member' | 'resolved' | 'closed';
     priority: 'low' | 'medium' | 'high' | 'urgent';
     created_at: string;
+    /** Set while resolved: when the ticket closes by itself. */
+    closes_at?: string | null;
     messages?: SupportTicketMessageItem[];
 }
 
@@ -375,7 +376,7 @@ export interface SupportTicketMessageItem {
     id: number;
     ticket_id: number;
     sender_id: number;
-    sender?: { id: number; name: string };
+    sender?: { id: number; name: string; avatar_path?: string | null };
     message: string;
     attachments?: string[];
     is_internal_note: boolean;

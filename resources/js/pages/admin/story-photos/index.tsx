@@ -11,11 +11,33 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { Edit2, Plus, Trash2, Upload } from 'lucide-react';
-import { checkImageSize } from '@/lib/utils';
+import { Eye, EyeOff, Images, Plus, Search } from 'lucide-react';
+import {
+    CollegeChips,
+    DeletePhotoDialog,
+    PhotoCard,
+    PhotoDropzone,
+    StatCards,
+    StatusTabs,
+    fieldClass,
+    labelClass,
+    primaryButtonClass,
+    selectItemClass,
+    selectMenuClass,
+    useImagePicker,
+    type PhotoCollege,
+} from '@/components/admin/photo-ui';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 
 interface StoryPhoto {
     id: number;
+    college_id: number | null;
     title: string;
     place_label: string | null;
     image_url: string;
@@ -24,30 +46,61 @@ interface StoryPhoto {
     file_missing: boolean;
 }
 
-const fieldClass =
-    'h-10 w-full rounded-md border !border-[#DBDFE9] !bg-[#FCFCFC] px-3 text-[13px] font-normal !text-[#071437] !shadow-none outline-none transition-all duration-200 placeholder:!text-[#99A1B7] hover:!border-[#C4CADA] focus:!border-[#1B84FF] focus:!bg-white focus:!ring-[3px] focus:!ring-[#1B84FF]/10 dark:!bg-[#FCFCFC] dark:!text-[#071437]';
-const labelClass = 'mb-1.5 block text-[12.5px] font-semibold text-[#071437]';
+const NONE = '__none__';
 
-export default function StoryPhotosIndex({ photos }: { photos: StoryPhoto[] }) {
+interface StoryPhotosProps {
+    photos: StoryPhoto[];
+    colleges: PhotoCollege[];
+    ownCollegeId: number | null;
+    maxPerCollege: number;
+    nextOrder: number;
+}
+
+export default function StoryPhotosIndex({
+    photos,
+    colleges,
+    ownCollegeId,
+    maxPerCollege,
+    nextOrder,
+}: StoryPhotosProps) {
+    const ownCollege = colleges.find((c) => c.id === ownCollegeId);
+    const ownCollegeFull = !!ownCollege && ownCollege.photos >= maxPerCollege;
+    const [selectedCollege, setSelectedCollege] = useState('');
+    const [collegeId, setCollegeId] = useState('');
+    const [search, setSearch] = useState('');
+    const [status, setStatus] = useState('all');
+    const [deleting, setDeleting] = useState<StoryPhoto | null>(null);
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<StoryPhoto | null>(null);
     const [title, setTitle] = useState('');
     const [place, setPlace] = useState('');
     const [order, setOrder] = useState('1');
     const [active, setActive] = useState(true);
-    const [image, setImage] = useState<File | null>(null);
+    const picker = useImagePicker();
     const [saving, setSaving] = useState(false);
     const [errors, setErrors] = useState<Record<string, string>>({});
 
     const activeCount = photos.filter((p) => p.is_active).length;
+    const term = search.trim().toLowerCase();
+    const visiblePhotos = photos.filter(
+        (p) =>
+            (!selectedCollege || String(p.college_id) === selectedCollege) &&
+            (status === 'all' || p.is_active === (status === 'shown')) &&
+            (!term ||
+                `${p.title} ${p.place_label ?? ''}`
+                    .toLowerCase()
+                    .includes(term)),
+    );
+    const filtering = !!(selectedCollege || term || status !== 'all');
 
     const openCreate = () => {
         setEditing(null);
         setTitle('');
         setPlace('');
-        setOrder(String(photos.length + 1));
+        setOrder(String(nextOrder));
+        setCollegeId(selectedCollege);
         setActive(true);
-        setImage(null);
+        picker.clear();
         setErrors({});
         setOpen(true);
     };
@@ -56,9 +109,10 @@ export default function StoryPhotosIndex({ photos }: { photos: StoryPhoto[] }) {
         setEditing(p);
         setTitle(p.title);
         setPlace(p.place_label ?? '');
+        setCollegeId(p.college_id ? String(p.college_id) : '');
         setOrder(String(p.display_order));
         setActive(p.is_active);
-        setImage(null);
+        picker.clear();
         setErrors({});
         setOpen(true);
     };
@@ -70,9 +124,10 @@ export default function StoryPhotosIndex({ photos }: { photos: StoryPhoto[] }) {
         const fd = new FormData();
         fd.append('title', title);
         fd.append('place_label', place);
+        fd.append('college_id', collegeId);
         fd.append('display_order', order);
         fd.append('is_active', active ? '1' : '0');
-        if (image) fd.append('image', image);
+        if (picker.image) fd.append('image', picker.image);
 
         router.post(
             editing
@@ -89,9 +144,12 @@ export default function StoryPhotosIndex({ photos }: { photos: StoryPhoto[] }) {
         );
     };
 
-    const remove = (p: StoryPhoto) => {
-        if (!confirm(`Delete "${p.title}"?`)) return;
-        router.delete(`/admin/story-photos/${p.id}`, { preserveScroll: true });
+    const confirmDelete = () => {
+        if (!deleting) return;
+        router.delete(`/admin/story-photos/${deleting.id}`, {
+            preserveScroll: true,
+            onFinish: () => setDeleting(null),
+        });
     };
 
     const toggle = (p: StoryPhoto) => {
@@ -115,112 +173,132 @@ export default function StoryPhotosIndex({ photos }: { photos: StoryPhoto[] }) {
         >
             <Head title="Our Story Photos - ccIntake97 Admin" />
 
-            <div className="w-full space-y-6">
+            <div className="w-full space-y-5">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
                         <h1 className="text-[20px] font-bold tracking-tight text-[#071437]">
                             Our Story Photos
                         </h1>
-                        <p className="mt-1 max-w-2xl text-[13px] text-[#78829D]">
-                            The cadet photographs in the &ldquo;Our story&rdquo;
-                            slideshow on the home and About pages. They play in
-                            the order below, uncropped, and each different Label
-                            (for example MCC) gets its own filter button. If
-                            every photo is switched off, the college pictures
-                            are shown instead.
+                        <p className="mt-1 text-[13px] text-[#78829D]">
+                            {ownCollege ? `${ownCollege.name}. ` : ''}
+                            The slideshow on the home and About pages, played in
+                            number order.
                         </p>
                     </div>
                     <Button
                         type="button"
                         onClick={openCreate}
-                        className="h-10 cursor-pointer gap-2 rounded-lg bg-[#1B84FF] px-4 text-[13px] font-semibold text-white hover:bg-[#1B84FF]/90"
+                        disabled={ownCollegeFull}
+                        title={
+                            ownCollegeFull
+                                ? `Delete a photo to add another (limit ${maxPerCollege}).`
+                                : undefined
+                        }
+                        className={primaryButtonClass}
                     >
                         <Plus className="size-4" /> Add photo
                     </Button>
                 </div>
 
-                <div className="text-[12.5px] font-medium text-[#4B5675]">
-                    {activeCount} of {photos.length} photos shown on the website
+                <StatCards
+                    stats={[
+                        {
+                            icon: Images,
+                            label: ownCollege ? 'Places used' : 'Total photos',
+                            value: ownCollege
+                                ? `${ownCollege.photos}/${maxPerCollege}`
+                                : photos.length,
+                            tone: 'bg-[#F1F6FF] text-[#1B84FF]',
+                        },
+                        {
+                            icon: Eye,
+                            label: 'Shown on the website',
+                            value: activeCount,
+                            tone: 'bg-[#EAFFF1] text-[#17C653]',
+                        },
+                        {
+                            icon: EyeOff,
+                            label: 'Hidden',
+                            value: photos.length - activeCount,
+                            tone: 'bg-[#F9F9F9] text-[#78829D]',
+                        },
+                    ]}
+                />
+
+                <div className="space-y-3 rounded-xl border border-[#F1F1F4] bg-white p-4 shadow-[0_3px_4px_0_rgba(0,0,0,0.03)]">
+                    <div className="flex flex-col gap-3 sm:flex-row">
+                        <div className="relative flex-1">
+                            <Search className="absolute top-3 left-3 size-4 text-[#99A1B7]" />
+                            <Input
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder="Search by caption or label..."
+                                aria-label="Search photos"
+                                className={`${fieldClass} pl-9`}
+                            />
+                        </div>
+                        <StatusTabs value={status} onChange={setStatus} />
+                    </div>
+                    {!ownCollegeId && (
+                        <CollegeChips
+                            colleges={colleges}
+                            selected={selectedCollege}
+                            max={maxPerCollege}
+                            onSelect={setSelectedCollege}
+                        />
+                    )}
                 </div>
 
-                {photos.length === 0 ? (
-                    <div className="rounded-2xl border border-dashed border-[#DBDFE9] bg-white p-14 text-center text-[13px] text-[#78829D]">
-                        No story photos yet. The college pictures are shown
-                        until you add one.
+                {visiblePhotos.length === 0 ? (
+                    <div className="flex flex-col items-center rounded-2xl border border-dashed border-[#DBDFE9] bg-white px-6 py-14 text-center">
+                        <span className="flex size-12 items-center justify-center rounded-full bg-[#F1F6FF] text-[#1B84FF]">
+                            <Images className="size-6" />
+                        </span>
+                        <p className="mt-3 text-[14px] font-semibold text-[#071437]">
+                            {filtering
+                                ? 'No photos match this filter'
+                                : 'No story photos yet'}
+                        </p>
+                        <p className="mt-1 text-[12.5px] text-[#78829D]">
+                            {filtering
+                                ? 'Try another college or clear the search.'
+                                : 'Add the first photo to start the slideshow.'}
+                        </p>
+                        {!ownCollegeFull && (
+                            <Button
+                                type="button"
+                                onClick={openCreate}
+                                className="mt-4 h-9 cursor-pointer gap-2 rounded-lg bg-[#1B84FF] px-4 text-[13px] font-semibold text-white hover:bg-[#1B84FF]/90"
+                            >
+                                <Plus className="size-4" /> Add photo
+                            </Button>
+                        )}
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                        {photos.map((p) => (
-                            <div
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+                        {visiblePhotos.map((p) => (
+                            <PhotoCard
                                 key={p.id}
-                                className={`overflow-hidden rounded-xl border bg-white shadow-[0_1px_2px_rgba(7,20,55,0.03)] ${p.is_active ? 'border-[#F1F1F4]' : 'border-dashed border-[#DBDFE9] opacity-70'}`}
-                            >
-                                <div className="relative aspect-[4/3] bg-[#F1F1F4]">
-                                    {p.file_missing ? (
-                                        <div className="flex size-full items-center justify-center px-4 text-center text-[12px] font-semibold text-rose-600">
-                                            Picture file is missing. Replace it.
-                                        </div>
-                                    ) : (
-                                        <img
-                                            src={p.image_url}
-                                            alt=""
-                                            loading="lazy"
-                                            className="size-full object-cover"
-                                        />
-                                    )}
-                                    <span className="absolute top-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-semibold text-white tabular-nums">
-                                        #{p.display_order}
-                                    </span>
-                                </div>
-                                <div className="space-y-2 p-3.5">
-                                    <div>
-                                        <div className="truncate text-[13.5px] font-semibold text-[#071437]">
-                                            {p.title}
-                                        </div>
-                                        <div className="truncate text-[12px] text-[#78829D]">
-                                            {p.place_label || 'No label'}
-                                        </div>
-                                    </div>
-                                    <div className="flex items-center justify-between gap-2">
-                                        <label className="flex cursor-pointer items-center gap-2 text-[12.5px] font-medium text-[#4B5675]">
-                                            <Checkbox
-                                                checked={p.is_active}
-                                                onCheckedChange={() =>
-                                                    toggle(p)
-                                                }
-                                                className="size-4 rounded-[5px] !border-[#DBDFE9] !bg-white data-[state=checked]:!border-[#1B84FF] data-[state=checked]:!bg-[#1B84FF] data-[state=checked]:!text-white"
-                                            />
-                                            Shown
-                                        </label>
-                                        <div className="flex gap-1">
-                                            <Button
-                                                type="button"
-                                                size="sm"
-                                                variant="ghost"
-                                                onClick={() => openEdit(p)}
-                                                aria-label={`Edit ${p.title}`}
-                                                className="h-8 cursor-pointer px-2 text-[#4B5675]"
-                                            >
-                                                <Edit2 className="size-3.5" />
-                                            </Button>
-                                            <Button
-                                                type="button"
-                                                size="sm"
-                                                variant="ghost"
-                                                onClick={() => remove(p)}
-                                                aria-label={`Delete ${p.title}`}
-                                                className="h-8 cursor-pointer px-2 text-rose-600 hover:bg-rose-50 hover:text-rose-700"
-                                            >
-                                                <Trash2 className="size-3.5" />
-                                            </Button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                                title={p.title}
+                                imageUrl={p.image_url}
+                                order={p.display_order}
+                                badge={p.place_label || 'Association'}
+                                shown={p.is_active}
+                                missing={p.file_missing}
+                                onEdit={() => openEdit(p)}
+                                onToggle={() => toggle(p)}
+                                onDelete={() => setDeleting(p)}
+                            />
                         ))}
                     </div>
                 )}
             </div>
+
+            <DeletePhotoDialog
+                title={deleting?.title ?? null}
+                onCancel={() => setDeleting(null)}
+                onConfirm={confirmDelete}
+            />
 
             <Dialog open={open} onOpenChange={(o) => !o && setOpen(false)}>
                 <DialogContent className="flex max-h-[88vh] flex-col gap-0 overflow-hidden rounded-2xl border-[#F1F1F4] !bg-white p-0 !text-[#071437] shadow-[0_20px_50px_-12px_rgba(7,20,55,0.18)] sm:max-w-lg">
@@ -250,21 +328,74 @@ export default function StoryPhotosIndex({ photos }: { photos: StoryPhoto[] }) {
                                     </p>
                                 )}
                             </div>
-                            <div className="grid grid-cols-2 gap-4">
+                            {!ownCollegeId && (
                                 <div>
                                     <label className={labelClass}>
-                                        Label (optional)
+                                        College
                                     </label>
-                                    <Input
-                                        className={fieldClass}
-                                        value={place}
-                                        onChange={(e) =>
-                                            setPlace(e.target.value)
+                                    <Select
+                                        value={collegeId || NONE}
+                                        onValueChange={(v) =>
+                                            setCollegeId(v === NONE ? '' : v)
                                         }
-                                        placeholder="e.g. MCC"
-                                        maxLength={60}
-                                    />
+                                    >
+                                        <SelectTrigger className={fieldClass}>
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent
+                                            className={selectMenuClass}
+                                        >
+                                            <SelectItem
+                                                value={NONE}
+                                                className={selectItemClass}
+                                            >
+                                                Association-wide (no college)
+                                            </SelectItem>
+                                            {colleges.map((c) => (
+                                                <SelectItem
+                                                    key={c.id}
+                                                    value={String(c.id)}
+                                                    disabled={
+                                                        c.photos >=
+                                                            maxPerCollege &&
+                                                        editing?.college_id !==
+                                                            c.id
+                                                    }
+                                                    className={selectItemClass}
+                                                >
+                                                    {c.display_order}.{' '}
+                                                    {c.short_name} ({c.photos}/
+                                                    {maxPerCollege})
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
                                 </div>
+                            )}
+                            {errors.college_id && (
+                                <p className="text-[11.5px] text-rose-600">
+                                    {errors.college_id}
+                                </p>
+                            )}
+                            <div
+                                className={`grid gap-4 ${!collegeId && !ownCollegeId ? 'grid-cols-2' : 'grid-cols-1'}`}
+                            >
+                                {!collegeId && !ownCollegeId && (
+                                    <div>
+                                        <label className={labelClass}>
+                                            Label (optional)
+                                        </label>
+                                        <Input
+                                            className={fieldClass}
+                                            value={place}
+                                            onChange={(e) =>
+                                                setPlace(e.target.value)
+                                            }
+                                            placeholder="e.g. Reunion"
+                                            maxLength={60}
+                                        />
+                                    </div>
+                                )}
                                 <div>
                                     <label className={labelClass}>Order</label>
                                     <Input
@@ -286,27 +417,10 @@ export default function StoryPhotosIndex({ photos }: { photos: StoryPhoto[] }) {
                                         ? 'Replace Photo (optional)'
                                         : 'Photo'}
                                 </label>
-                                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#DBDFE9] bg-[#FCFCFC] p-4 text-[12.5px] font-medium text-[#4B5675] hover:border-[#1B84FF] hover:text-[#1B84FF]">
-                                    <Upload className="size-4" />
-                                    <span>
-                                        {image
-                                            ? image.name
-                                            : 'Choose image file (max 5 MB)'}
-                                    </span>
-                                    <input
-                                        type="file"
-                                        accept="image/png,image/jpeg,image/webp"
-                                        className="hidden"
-                                        onChange={(e) =>
-                                            setImage(
-                                                checkImageSize(
-                                                    e.target.files?.[0],
-                                                ),
-                                            )
-                                        }
-                                        required={!editing}
-                                    />
-                                </label>
+                                <PhotoDropzone
+                                    picker={picker}
+                                    currentUrl={editing?.image_url}
+                                />
                                 {errors.image && (
                                     <p className="mt-1 text-[11.5px] text-rose-600">
                                         {errors.image}
@@ -335,7 +449,7 @@ export default function StoryPhotosIndex({ photos }: { photos: StoryPhoto[] }) {
                             </Button>
                             <Button
                                 type="submit"
-                                disabled={saving}
+                                disabled={saving || picker.preparing}
                                 className="h-9 cursor-pointer rounded-lg bg-[#1B84FF] px-4 text-[13px] font-semibold text-white hover:bg-[#1B84FF]/90"
                             >
                                 {saving

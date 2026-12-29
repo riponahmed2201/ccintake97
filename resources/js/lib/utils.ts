@@ -79,3 +79,8 @@ export function whatsappUrl(number: string) {
 
     return `https://wa.me/${digits}`;
 }
+
+/** An upload lives under /storage; a full address or a path from "/" is used as it is. */
+export function uploadUrl(path: string): string {
+    return /^(https?:)?\/|^\//.test(path) ? path : `/storage/${path}`;
+}

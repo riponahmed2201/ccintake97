@@ -161,11 +161,10 @@ export function LandingHero({
                             Friends Forever
                         </p>
                         <h1 className="max-w-4xl font-serif text-[3rem] leading-[0.98] font-semibold tracking-[-0.02em] drop-shadow-[0_2px_14px_rgba(0,0,0,0.55)] sm:text-6xl lg:text-[6.25rem]">
-                            {heroConfig?.headline ||
-                                'Different Cadet Colleges.'}
+                            {heroConfig?.headline || 'Different Cadet Colleges'}
                             <br />
                             <em className="font-normal text-brand-gold-bright italic">
-                                {heroConfig?.highlight || 'One intake.'}
+                                {heroConfig?.highlight || 'One intake'}
                             </em>
                         </h1>
                     </Reveal>

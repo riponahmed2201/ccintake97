@@ -1,8 +1,10 @@
 import React, { useRef, useState } from 'react';
 import { checkImageSize } from '@/lib/utils';
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { CountryInput } from '@/components/country-input';
 import { countryName } from '@/lib/countries';
+import { ProfilePreview } from '@/components/member/profile-preview';
+import type { ProfileApplication } from '@/components/member/profile-preview';
 import MemberLayout from '@/layouts/member-layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -25,8 +27,9 @@ import {
     QrCode,
     Save,
     X,
+    ShieldCheck,
 } from 'lucide-react';
-import type { College, Member } from '@/types';
+import type { AuthUser, College, Member } from '@/types';
 
 interface ProfileEditProps {
     member: Member;
@@ -37,6 +40,7 @@ interface ProfileEditProps {
     bloodGroups: string[];
     jobTypes: string[];
     photoUrl?: string | null;
+    application?: ProfileApplication | null;
 }
 
 const fieldClass =
@@ -44,11 +48,9 @@ const fieldClass =
 
 function Label({
     children,
-    optional = false,
     required = false,
 }: {
     children: React.ReactNode;
-    optional?: boolean;
     required?: boolean;
 }) {
     return (
@@ -56,11 +58,6 @@ function Label({
             {children}
             {required && (
                 <span className="ml-1 font-semibold text-[#F8285A]">*</span>
-            )}
-            {optional && (
-                <span className="ml-1.5 font-normal text-[#99A1B7]">
-                    (Optional)
-                </span>
             )}
         </label>
     );
@@ -150,39 +147,47 @@ function FieldSelect({
 const STEPS = [
     {
         key: 'basic',
-        label: 'Basic Info',
+        label: 'Basic Information',
         title: 'Basic & personal information',
         hint: 'Update your photo, contact details, and family information.',
     },
     {
         key: 'college',
-        label: 'College',
+        label: 'College Information',
         title: 'College information',
         hint: 'Choose your college from the list.',
     },
     {
         key: 'address',
-        label: 'Address',
+        label: 'Address Information',
         title: 'Address information',
         hint: 'Where you can be reached at home.',
     },
     {
         key: 'career',
-        label: 'Job Description',
+        label: 'Professional Information',
         title: 'Professional information',
         hint: 'Tell us about your current work.',
     },
     {
         key: 'more',
-        label: 'More',
+        label: 'Additional Information',
         title: 'Additional information',
         hint: 'WhatsApp, links and remarks can be left blank.',
     },
+    {
+        key: 'preview',
+        label: 'Preview',
+        title: 'Preview your information',
+        hint: 'Check everything, then send it to the Admin for review.',
+    },
 ] as const;
+
+const PREVIEW_STEP = STEPS.length - 1;
 
 const STEP_FIELDS: Record<string, number> = {
     photo: 0,
-    cadet_name: 0,
+    cadet_name: 1,
     name: 0,
     phone: 0,
     blood_group: 0,
@@ -194,6 +199,7 @@ const STEP_FIELDS: Record<string, number> = {
     house_name: 1,
     house_color: 1,
     cccl_life_member_no: 1,
+    college_batch_no: 1,
     address: 2,
     city: 2,
     country_code: 2,
@@ -239,13 +245,24 @@ function Section({
     );
 }
 
-function InfoRow({ label, value }: { label: string; value?: React.ReactNode }) {
+/** Lays InfoRows out as cards: one column on phones, two on tablets, three on desktop. */
+const infoGrid = 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3';
+
+function InfoRow({
+    label,
+    value,
+    className = '',
+}: {
+    label: string;
+    value?: React.ReactNode;
+    className?: string;
+}) {
     return (
-        <div className="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-            <dt className="text-[12.5px] font-medium text-[#78829D]">
-                {label}
-            </dt>
-            <dd className="text-[13px] font-semibold text-[#071437] sm:text-right">
+        <div
+            className={`min-w-0 rounded-lg border border-[#F1F1F4] bg-[#FCFCFC] px-4 py-3 ${className}`}
+        >
+            <dt className="text-[13px] font-medium text-[#4B5675]">{label}</dt>
+            <dd className="mt-1 text-[15px] font-semibold break-words text-[#071437]">
                 {value || (
                     <span className="font-normal text-[#99A1B7]">Not set</span>
                 )}
@@ -263,18 +280,30 @@ export default function ProfileEdit({
     bloodGroups,
     jobTypes,
     photoUrl,
+    application,
 }: ProfileEditProps) {
     const storedChildren = member.profile?.children_names ?? [];
-    const [editing, setEditing] = useState(false);
+    // A member who still has to complete the profile lands on the form, at the step that needs it.
+    const missingDetails =
+        (usePage().props as unknown as { auth?: { user?: AuthUser } }).auth
+            ?.user?.missing_profile_details ?? [];
+    const [editing, setEditing] = useState(missingDetails.length > 0);
     const [overviewTab, setOverviewTab] = useState<
-        'basic' | 'college' | 'career' | 'address' | 'privacy'
+        'basic' | 'college' | 'address' | 'career' | 'additional' | 'privacy'
     >('basic');
     const [saved, setSaved] = useState(false);
-    const [privacySaved, setPrivacySaved] = useState(false);
-    const [step, setStep] = useState(0);
+    const [step, setStep] = useState(() =>
+        missingDetails.length > 0 &&
+        missingDetails.every((detail) =>
+            ['Cadet name', 'College', 'Cadet number'].includes(detail),
+        )
+            ? 1
+            : 0,
+    );
     const [stepNotice, setStepNotice] = useState<string | null>(null);
     const [preview, setPreview] = useState<string | null>(photoUrl || null);
     const [photoSaving, setPhotoSaving] = useState(false);
+    const [dragging, setDragging] = useState(false);
     const photoInputRef = useRef<HTMLInputElement | null>(null);
 
     const form = useForm({
@@ -304,6 +333,7 @@ export default function ProfileEdit({
         house_name: member.house_name || '',
         house_color: member.house_color || '',
         cccl_life_member_no: member.profile?.cccl_life_member_no || '',
+        college_batch_no: member.profile?.college_batch_no || '',
         job_type: member.profile?.job_type || '',
         organization: member.profile?.organization || '',
         designation: member.profile?.designation || '',
@@ -327,40 +357,30 @@ export default function ProfileEdit({
             ? [...houseOptions, form.data.house_name]
             : houseOptions;
 
-    const existingPrivacy = (member.privacy_settings || []).reduce(
-        (acc: Record<string, string>, curr) => {
-            acc[curr.field_key] = curr.visibility;
-            return acc;
-        },
-        {},
-    );
-
-    const [privacySettings, setPrivacySettings] = useState<
-        Record<string, string>
-    >({
-        photo: existingPrivacy.photo || 'verified_members',
-        organization: existingPrivacy.organization || 'verified_members',
-        designation: existingPrivacy.designation || 'verified_members',
-        city: existingPrivacy.city || 'connections',
-        linkedin: existingPrivacy.linkedin || 'connections',
-    });
-
     // Each step can be saved by itself, so only the open step has to be complete.
     const stepIncomplete = () => {
         if (step === 0) {
-            return (
-                !form.data.name.trim() ||
-                !form.data.cadet_name.trim() ||
-                !form.data.phone.trim()
-            );
+            return !form.data.name.trim() || !form.data.phone.trim();
         }
 
         return (
             step === 1 &&
             (!form.data.college_id ||
+                !form.data.cadet_name.trim() ||
                 !form.data.college_cadet_no.trim() ||
                 !form.data.intake_year)
         );
+    };
+
+    // Steps with required fields are ticked only once those are saved; the others once passed.
+    const savedRequired: Record<number, unknown[]> = {
+        0: [member.user?.name, member.user?.phone],
+        1: [
+            member.college_id,
+            member.profile?.cadet_name,
+            member.college_cadet_no,
+            member.intake_year,
+        ],
     };
 
     const goTo = (target: number) => {
@@ -409,41 +429,75 @@ export default function ProfileEdit({
         });
     };
 
-    const savePrivacy = (event: React.FormEvent) => {
-        event.preventDefault();
-        setPrivacySaved(false);
-        router.put(
-            '/member/privacy',
-            { settings: privacySettings },
+    const [submitting, setSubmitting] = useState(false);
+
+    // Saves whatever was typed on any step but not yet saved, before it is sent for review.
+    const saveAll = () => {
+        form.transform((payload) => {
+            const next: Record<string, unknown> = {
+                ...payload,
+                _method: 'put',
+            };
+            delete next.photo;
+
+            return next;
+        });
+        form.post('/member/profile', {
+            preserveScroll: true,
+            onError: (errors) => {
+                const failed = Object.keys(errors).find(
+                    (key) => STEP_FIELDS[key] !== undefined,
+                );
+                if (failed) {
+                    setStep(STEP_FIELDS[failed]);
+                    setStepNotice(Object.values(errors)[0] ?? null);
+                }
+            },
+        });
+    };
+
+    const sendForReview = () => {
+        router.post(
+            '/member/profile/submit',
+            {},
             {
                 preserveScroll: true,
-                onSuccess: () => setPrivacySaved(true),
+                onStart: () => setSubmitting(true),
+                onError: (errors) => setStepNotice(errors.submit),
+                onFinish: () => setSubmitting(false),
             },
         );
     };
 
-    const savePhoto = () => {
-        if (!(form.data.photo instanceof File)) {
+    // A chosen or dropped picture is saved at once; there is no separate save button to miss.
+    const uploadPhoto = (file: File | undefined) => {
+        if (!file || photoSaving) {
             return;
         }
+        if (!file.type.startsWith('image/')) {
+            form.setError('photo', 'Please choose a JPG or PNG picture.');
+
+            return;
+        }
+        if (!checkImageSize(file)) {
+            return;
+        }
+
+        const previous = preview;
+        setPreview(URL.createObjectURL(file));
         setPhotoSaving(true);
         setSaved(false);
         setStepNotice(null);
+        form.clearErrors('photo');
         router.post(
             '/member/profile/photo',
-            { photo: form.data.photo },
+            { photo: file },
             {
                 forceFormData: true,
                 preserveScroll: true,
-                onSuccess: () => {
-                    setSaved(true);
-                    form.setData('photo', null);
-                    form.clearErrors('photo');
-                },
                 onError: (errors) => {
-                    if (errors.photo) {
-                        form.setError('photo', errors.photo);
-                    }
+                    setPreview(previous);
+                    form.setError('photo', errors.photo);
                 },
                 onFinish: () => setPhotoSaving(false),
             },
@@ -459,6 +513,29 @@ export default function ProfileEdit({
 
             {!editing ? (
                 <div className="w-full space-y-6">
+                    {(!application ||
+                        ['info_required', 'rejected'].includes(
+                            application.status,
+                        )) &&
+                        member.membership_status !== 'approved' && (
+                            <div className="flex flex-col gap-3 rounded-xl border border-[#1B84FF]/25 bg-[#F1F6FF] p-4 sm:flex-row sm:items-center sm:justify-between">
+                                <p className="text-[13.5px] font-semibold text-[#071437]">
+                                    Your profile has not been sent to the Admin
+                                    for review yet.
+                                </p>
+                                <Button
+                                    type="button"
+                                    onClick={() => {
+                                        setStep(PREVIEW_STEP);
+                                        setEditing(true);
+                                    }}
+                                    className="rounded-lg bg-[#1B84FF] px-4 text-[13px] font-semibold text-white hover:bg-[#006AE6]"
+                                >
+                                    Preview &amp; submit
+                                </Button>
+                            </div>
+                        )}
+
                     {/* Profile Overview Header Card */}
                     <div className="flex flex-col justify-between gap-5 rounded-xl border border-[#F1F1F4] bg-white p-5 shadow-[0_3px_4px_0_rgba(0,0,0,0.03)] sm:flex-row sm:items-center sm:p-6">
                         <div className="flex items-center gap-4">
@@ -533,6 +610,7 @@ export default function ProfileEdit({
                                         college: 1,
                                         career: 3,
                                         address: 2,
+                                        additional: 4,
                                         privacy: 0,
                                     };
                                     setStep(tabToStep[overviewTab] ?? 0);
@@ -556,19 +634,23 @@ export default function ProfileEdit({
                             {[
                                 {
                                     value: 'basic' as const,
-                                    label: 'Basic & Personal Info',
+                                    label: 'Basic Information',
                                 },
                                 {
                                     value: 'college' as const,
-                                    label: 'College & Cadet Details',
-                                },
-                                {
-                                    value: 'career' as const,
-                                    label: 'Professional',
+                                    label: 'College Information',
                                 },
                                 {
                                     value: 'address' as const,
-                                    label: 'Address, Links & Remarks',
+                                    label: 'Address Information',
+                                },
+                                {
+                                    value: 'career' as const,
+                                    label: 'Professional Information',
+                                },
+                                {
+                                    value: 'additional' as const,
+                                    label: 'Additional Information',
                                 },
                                 { value: 'privacy' as const, label: 'Privacy' },
                             ].map((tab) => {
@@ -597,16 +679,12 @@ export default function ProfileEdit({
                         {overviewTab === 'basic' && (
                             <section className="rounded-xl border border-[#F1F1F4] bg-white p-5 shadow-[0_3px_4px_0_rgba(0,0,0,0.03)] sm:p-6">
                                 <h2 className="border-b border-[#F1F1F4] pb-3.5 text-[15px] font-semibold text-[#071437]">
-                                    Basic &amp; Personal Information
+                                    Basic Information
                                 </h2>
-                                <dl className="mt-2 divide-y divide-[#F1F1F4]">
+                                <dl className={`mt-4 ${infoGrid}`}>
                                     <InfoRow
                                         label="Full name"
                                         value={member.user?.name}
-                                    />
-                                    <InfoRow
-                                        label="Cadet name"
-                                        value={member.profile?.cadet_name}
                                     />
                                     <InfoRow
                                         label="Mobile number"
@@ -639,9 +717,13 @@ export default function ProfileEdit({
                         {overviewTab === 'college' && (
                             <section className="rounded-xl border border-[#F1F1F4] bg-white p-5 shadow-[0_3px_4px_0_rgba(0,0,0,0.03)] sm:p-6">
                                 <h2 className="border-b border-[#F1F1F4] pb-3.5 text-[15px] font-semibold text-[#071437]">
-                                    College &amp; Cadet Details
+                                    College Information
                                 </h2>
-                                <dl className="mt-2 divide-y divide-[#F1F1F4]">
+                                <dl className={`mt-4 ${infoGrid}`}>
+                                    <InfoRow
+                                        label="Cadet name"
+                                        value={member.profile?.cadet_name}
+                                    />
                                     <InfoRow
                                         label="College name"
                                         value={member.college?.name}
@@ -676,7 +758,12 @@ export default function ProfileEdit({
                                         }
                                     />
                                     <InfoRow
+                                        label="College batch no"
+                                        value={member.profile?.college_batch_no}
+                                    />
+                                    <InfoRow
                                         label="CCCL Life Member No"
+                                        className="lg:col-span-2"
                                         value={
                                             member.profile?.cccl_life_member_no
                                         }
@@ -690,7 +777,7 @@ export default function ProfileEdit({
                                 <h2 className="border-b border-[#F1F1F4] pb-3.5 text-[15px] font-semibold text-[#071437]">
                                     Professional Information
                                 </h2>
-                                <dl className="mt-2 divide-y divide-[#F1F1F4]">
+                                <dl className={`mt-4 ${infoGrid}`}>
                                     <InfoRow
                                         label="Job type"
                                         value={member.profile?.job_type}
@@ -705,6 +792,7 @@ export default function ProfileEdit({
                                     />
                                     <InfoRow
                                         label="Office address"
+                                        className="lg:col-span-2"
                                         value={member.profile?.office_address}
                                     />
                                     <InfoRow
@@ -718,16 +806,17 @@ export default function ProfileEdit({
                         {overviewTab === 'address' && (
                             <section className="rounded-xl border border-[#F1F1F4] bg-white p-5 shadow-[0_3px_4px_0_rgba(0,0,0,0.03)] sm:p-6">
                                 <h2 className="border-b border-[#F1F1F4] pb-3.5 text-[15px] font-semibold text-[#071437]">
-                                    Address, Links &amp; Remarks
+                                    Address Information
                                 </h2>
                                 <div className="mt-4 space-y-5">
                                     <div>
                                         <div className="mb-1 text-[12px] font-semibold tracking-wide text-[#99A1B7] uppercase">
                                             Present Address
                                         </div>
-                                        <dl className="divide-y divide-[#F1F1F4]">
+                                        <dl className={infoGrid}>
                                             <InfoRow
                                                 label="House / Road / Street"
+                                                className="lg:col-span-2"
                                                 value={
                                                     member.profile
                                                         ?.present_address_line ||
@@ -771,9 +860,10 @@ export default function ProfileEdit({
                                                 Same as present address
                                             </p>
                                         ) : (
-                                            <dl className="divide-y divide-[#F1F1F4]">
+                                            <dl className={infoGrid}>
                                                 <InfoRow
                                                     label="House / Road / Village"
+                                                    className="lg:col-span-2"
                                                     value={
                                                         member.profile
                                                             ?.permanent_address_line
@@ -810,169 +900,102 @@ export default function ProfileEdit({
                                             </dl>
                                         )}
                                     </div>
-
-                                    <div className="border-t border-[#F1F1F4] pt-4">
-                                        <div className="mb-1 text-[12px] font-semibold tracking-wide text-[#99A1B7] uppercase">
-                                            Social Links &amp; Remarks
-                                        </div>
-                                        <dl className="divide-y divide-[#F1F1F4]">
-                                            <InfoRow
-                                                label="WhatsApp number"
-                                                value={
-                                                    member.profile?.whatsapp_no
-                                                }
-                                            />
-                                            <InfoRow
-                                                label="Facebook profile"
-                                                value={
-                                                    member.profile
-                                                        ?.facebook_url ? (
-                                                        <a
-                                                            href={
-                                                                member.profile
-                                                                    .facebook_url
-                                                            }
-                                                            target="_blank"
-                                                            rel="noreferrer"
-                                                            className="inline-flex items-center gap-1 text-[#1B84FF] hover:underline"
-                                                        >
-                                                            View Profile{' '}
-                                                            <ExternalLink className="size-3" />
-                                                        </a>
-                                                    ) : undefined
-                                                }
-                                            />
-                                            <InfoRow
-                                                label="LinkedIn profile"
-                                                value={
-                                                    member.profile
-                                                        ?.linkedin_url ? (
-                                                        <a
-                                                            href={
-                                                                member.profile
-                                                                    .linkedin_url
-                                                            }
-                                                            target="_blank"
-                                                            rel="noreferrer"
-                                                            className="inline-flex items-center gap-1 text-[#1B84FF] hover:underline"
-                                                        >
-                                                            View Profile{' '}
-                                                            <ExternalLink className="size-3" />
-                                                        </a>
-                                                    ) : undefined
-                                                }
-                                            />
-                                            <InfoRow
-                                                label="Additional remarks"
-                                                value={member.profile?.remarks}
-                                            />
-                                        </dl>
-                                    </div>
                                 </div>
                             </section>
                         )}
 
-                        {overviewTab === 'privacy' && (
-                            <form onSubmit={savePrivacy}>
-                                <section className="rounded-xl border border-[#F1F1F4] bg-white p-5 shadow-[0_3px_4px_0_rgba(0,0,0,0.03)] sm:p-6">
-                                    <div className="flex flex-col gap-2 border-b border-[#F1F1F4] pb-4 sm:flex-row sm:items-center sm:justify-between">
-                                        <div>
-                                            <h2 className="text-[15px] font-semibold text-[#071437]">
-                                                Who can see these details
-                                            </h2>
-                                            <p className="mt-0.5 text-[12.5px] text-[#78829D]">
-                                                Choose who can see your photo
-                                                and details. “Everyone” also
-                                                shows it on the public website
-                                                and directory.
-                                            </p>
-                                        </div>
-                                        {privacySaved && (
-                                            <span className="inline-flex items-center gap-1.5 self-start rounded-lg bg-[#EAFFF1] px-3 py-1 text-[12px] font-semibold text-[#17C653] sm:self-auto">
-                                                <Check className="size-3.5" />{' '}
-                                                Privacy saved
-                                            </span>
-                                        )}
-                                    </div>
-                                    <div className="mt-2 divide-y divide-[#F1F1F4]">
-                                        {[
-                                            {
-                                                key: 'photo',
-                                                label: 'Profile photo',
-                                            },
-                                            {
-                                                key: 'organization',
-                                                label: 'Organization',
-                                            },
-                                            {
-                                                key: 'designation',
-                                                label: 'Designation',
-                                            },
-                                            {
-                                                key: 'linkedin',
-                                                label: 'LinkedIn',
-                                            },
-                                            {
-                                                key: 'whatsapp',
-                                                label: 'WhatsApp number',
-                                            },
-                                        ].map((item) => (
-                                            <div
-                                                key={item.key}
-                                                className="flex flex-col gap-2 py-3.5 sm:flex-row sm:items-center sm:justify-between"
-                                            >
-                                                <span className="text-[13.5px] font-medium text-[#071437]">
-                                                    {item.label}
-                                                </span>
-                                                <FieldSelect
-                                                    className="sm:w-56"
-                                                    value={
-                                                        privacySettings[
-                                                            item.key
-                                                        ] || 'verified_members'
+                        {overviewTab === 'additional' && (
+                            <section className="rounded-xl border border-[#F1F1F4] bg-white p-5 shadow-[0_3px_4px_0_rgba(0,0,0,0.03)] sm:p-6">
+                                <h2 className="border-b border-[#F1F1F4] pb-3.5 text-[15px] font-semibold text-[#071437]">
+                                    Additional Information
+                                </h2>
+                                <dl className={`mt-4 ${infoGrid}`}>
+                                    <InfoRow
+                                        label="WhatsApp number"
+                                        value={member.profile?.whatsapp_no}
+                                    />
+                                    <InfoRow
+                                        label="Facebook profile"
+                                        value={
+                                            member.profile?.facebook_url ? (
+                                                <a
+                                                    href={
+                                                        member.profile
+                                                            .facebook_url
                                                     }
-                                                    placeholder="Who can see this"
-                                                    onChange={(visibility) => {
-                                                        setPrivacySaved(false);
-                                                        setPrivacySettings({
-                                                            ...privacySettings,
-                                                            [item.key]:
-                                                                visibility,
-                                                        });
-                                                    }}
-                                                    options={[
-                                                        {
-                                                            value: 'public',
-                                                            label: 'Everyone (public website)',
-                                                        },
-                                                        {
-                                                            value: 'verified_members',
-                                                            label: 'Verified members',
-                                                        },
-                                                        {
-                                                            value: 'connections',
-                                                            label: 'Connections only',
-                                                        },
-                                                        {
-                                                            value: 'private',
-                                                            label: 'Only me and admin',
-                                                        },
-                                                    ]}
-                                                />
-                                            </div>
-                                        ))}
-                                    </div>
-                                    <div className="mt-4 flex justify-end">
-                                        <Button
-                                            type="submit"
-                                            className="h-9.5 rounded-lg bg-[#1B84FF] px-4 text-[12.5px] font-semibold text-white hover:bg-[#006AE6]"
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="inline-flex items-center gap-1 text-[#1B84FF] hover:underline"
+                                                >
+                                                    View Profile{' '}
+                                                    <ExternalLink className="size-3" />
+                                                </a>
+                                            ) : undefined
+                                        }
+                                    />
+                                    <InfoRow
+                                        label="LinkedIn profile"
+                                        value={
+                                            member.profile?.linkedin_url ? (
+                                                <a
+                                                    href={
+                                                        member.profile
+                                                            .linkedin_url
+                                                    }
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="inline-flex items-center gap-1 text-[#1B84FF] hover:underline"
+                                                >
+                                                    View Profile{' '}
+                                                    <ExternalLink className="size-3" />
+                                                </a>
+                                            ) : undefined
+                                        }
+                                    />
+                                    <InfoRow
+                                        label="Additional remarks"
+                                        className="sm:col-span-2 lg:col-span-3"
+                                        value={member.profile?.remarks}
+                                    />
+                                </dl>
+                            </section>
+                        )}
+
+                        {overviewTab === 'privacy' && (
+                            <section className="rounded-xl border border-[#F1F1F4] bg-white p-5 shadow-[0_3px_4px_0_rgba(0,0,0,0.03)] sm:p-6">
+                                <div className="border-b border-[#F1F1F4] pb-4">
+                                    <h2 className="text-[15px] font-semibold text-[#071437]">
+                                        Who can see these details
+                                    </h2>
+                                    <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-[#4B5675]">
+                                        <ShieldCheck className="size-4 shrink-0 text-[#17C653]" />
+                                        Only verified members can see them in
+                                        the alumni directory.
+                                    </p>
+                                </div>
+                                <ul className={`mt-4 ${infoGrid}`}>
+                                    {[
+                                        'Profile photo',
+                                        'Organization',
+                                        'Designation',
+                                        'LinkedIn',
+                                        'WhatsApp number',
+                                    ].map((label) => (
+                                        <li
+                                            key={label}
+                                            className="rounded-lg border border-[#F1F1F4] bg-[#FCFCFC] px-4 py-3"
                                         >
-                                            <Save className="mr-1.5 size-3.5" />
-                                            Save
-                                        </Button>
-                                    </div>
-                                </section>
-                            </form>
+                                            <span className="block text-[15px] font-semibold text-[#071437]">
+                                                {label}
+                                            </span>
+                                            <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#EAFFF1] px-2.5 py-1 text-[12px] font-semibold text-[#0E7A33]">
+                                                <Check className="size-3.5" />
+                                                Verified members
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </section>
                         )}
                     </div>
                 </div>
@@ -1007,55 +1030,75 @@ export default function ProfileEdit({
                     </div>
 
                     {/* Horizontal Metronic Stepper */}
-                    <ol className="grid grid-cols-2 gap-2 rounded-xl border border-[#F1F1F4] bg-white p-3 shadow-[0_3px_4px_0_rgba(0,0,0,0.03)] sm:grid-cols-5 sm:gap-3 sm:p-3.5">
-                        {STEPS.map((item, index) => {
-                            const active = index === step;
-                            const done = index < step;
+                    {/* Phones and tablets: a row of numbers, with the open step named below. */}
+                    <div className="rounded-xl border border-[#F1F1F4] bg-white p-3 shadow-[0_3px_4px_0_rgba(0,0,0,0.03)] lg:p-3.5">
+                        <ol className="grid grid-cols-6 lg:gap-2">
+                            {STEPS.map((item, index) => {
+                                const active = index === step;
+                                const done = savedRequired[index]
+                                    ? !active &&
+                                      savedRequired[index].every(Boolean)
+                                    : index < step;
 
-                            return (
-                                <li key={item.key} className="relative">
-                                    <button
-                                        type="button"
-                                        onClick={() => goTo(index)}
-                                        className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left transition-colors ${
-                                            active
-                                                ? 'bg-[#F1F6FF] ring-1 ring-[#1B84FF]/20'
-                                                : 'hover:bg-[#FCFCFC]'
-                                        }`}
-                                        aria-current={
-                                            active ? 'step' : undefined
-                                        }
+                                return (
+                                    <li
+                                        key={item.key}
+                                        className="relative before:absolute before:top-1/2 before:right-[calc(50%+22px)] before:left-[calc(-50%+22px)] before:h-0.5 before:rounded-full before:bg-[#F1F1F4] first:before:hidden lg:before:hidden"
                                     >
-                                        <span
-                                            className={`flex size-7 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold ${
+                                        <button
+                                            type="button"
+                                            onClick={() => goTo(index)}
+                                            className={`flex h-11 w-full items-center justify-center gap-2.5 rounded-lg text-left transition-colors lg:h-auto lg:justify-start lg:px-3 lg:py-2.5 ${
                                                 active
-                                                    ? 'bg-[#1B84FF] text-white'
-                                                    : done
-                                                      ? 'bg-[#EAFFF1] text-[#17C653]'
-                                                      : 'bg-[#F9F9F9] text-[#99A1B7]'
+                                                    ? 'lg:bg-[#F1F6FF] lg:ring-1 lg:ring-[#1B84FF]/20'
+                                                    : 'lg:hover:bg-[#FCFCFC]'
                                             }`}
+                                            aria-current={
+                                                active ? 'step' : undefined
+                                            }
                                         >
-                                            {done ? (
-                                                <Check className="size-3.5" />
-                                            ) : (
-                                                index + 1
-                                            )}
-                                        </span>
-                                        <div className="min-w-0">
-                                            <span className="block text-[10px] font-medium tracking-wide text-[#99A1B7] uppercase">
-                                                Step {index + 1}
-                                            </span>
                                             <span
-                                                className={`block truncate text-[13px] font-semibold ${active ? 'text-[#1B84FF]' : done ? 'text-[#071437]' : 'text-[#78829D]'}`}
+                                                className={`flex size-9 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold lg:size-7 lg:text-[12px] ${
+                                                    active
+                                                        ? 'bg-[#1B84FF] text-white ring-4 ring-[#1B84FF]/15 lg:ring-0'
+                                                        : done
+                                                          ? 'bg-[#EAFFF1] text-[#17C653]'
+                                                          : 'bg-[#F9F9F9] text-[#99A1B7]'
+                                                }`}
                                             >
-                                                {item.label}
+                                                {done ? (
+                                                    <Check className="size-3.5" />
+                                                ) : (
+                                                    index + 1
+                                                )}
                                             </span>
-                                        </div>
-                                    </button>
-                                </li>
-                            );
-                        })}
-                    </ol>
+                                            <div className="sr-only lg:not-sr-only lg:min-w-0">
+                                                <span className="block text-[10px] font-medium tracking-wide text-[#99A1B7] uppercase">
+                                                    Step {index + 1}
+                                                </span>
+                                                <span
+                                                    className={`block text-[13px] leading-snug font-semibold ${active ? 'text-[#1B84FF]' : done ? 'text-[#071437]' : 'text-[#78829D]'}`}
+                                                >
+                                                    {item.label}
+                                                </span>
+                                            </div>
+                                        </button>
+                                    </li>
+                                );
+                            })}
+                        </ol>
+                        <div
+                            aria-hidden
+                            className="mt-2 border-t border-[#F1F1F4] pt-2.5 text-center lg:hidden"
+                        >
+                            <span className="block text-[11px] font-medium tracking-wide text-[#99A1B7] uppercase">
+                                Step {step + 1} of {STEPS.length}
+                            </span>
+                            <span className="block text-[15px] font-semibold text-[#1B84FF]">
+                                {STEPS[step].label}
+                            </span>
+                        </div>
+                    </div>
 
                     <div className="space-y-5">
                         {stepNotice && (
@@ -1071,104 +1114,116 @@ export default function ProfileEdit({
                                     hint={STEPS[0].hint}
                                 >
                                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                        <div className="flex flex-col justify-between gap-4 border-b border-[#F1F1F4] pb-5 sm:col-span-2 sm:flex-row sm:items-center">
-                                            <div className="flex items-center gap-4">
-                                                <div className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#F1F6FF] text-[20px] font-semibold text-[#1B84FF] ring-2 ring-[#F1F1F4]">
-                                                    {preview ? (
-                                                        <img
-                                                            src={preview}
-                                                            alt={
-                                                                form.data
-                                                                    .name ||
-                                                                'Profile'
-                                                            }
-                                                            className="size-full object-cover"
-                                                        />
-                                                    ) : (
-                                                        form.data.name.charAt(
-                                                            0,
-                                                        ) || 'C'
-                                                    )}
-                                                </div>
-                                                <div>
-                                                    <div className="text-[13.5px] font-semibold text-[#071437]">
-                                                        Profile picture
-                                                        <span className="ml-1.5 text-[12px] font-normal text-[#99A1B7]">
-                                                            (Optional)
+                                        <div className="border-b border-[#F1F1F4] pb-5 sm:col-span-2">
+                                            <div
+                                                onDragOver={(event) => {
+                                                    event.preventDefault();
+                                                    setDragging(true);
+                                                }}
+                                                onDragLeave={(event) => {
+                                                    if (
+                                                        !event.currentTarget.contains(
+                                                            event.relatedTarget as Node,
+                                                        )
+                                                    ) {
+                                                        setDragging(false);
+                                                    }
+                                                }}
+                                                onDrop={(event) => {
+                                                    event.preventDefault();
+                                                    setDragging(false);
+                                                    uploadPhoto(
+                                                        event.dataTransfer
+                                                            .files[0],
+                                                    );
+                                                }}
+                                                className={`flex flex-col items-center gap-4 rounded-xl border border-dashed p-5 text-center transition-colors sm:flex-row sm:gap-5 sm:text-left ${dragging ? 'border-[#1B84FF] bg-[#F1F6FF]' : 'border-[#DBDFE9] bg-[#FCFCFC]'}`}
+                                            >
+                                                <button
+                                                    type="button"
+                                                    aria-label={
+                                                        preview
+                                                            ? 'Change profile picture'
+                                                            : 'Upload profile picture'
+                                                    }
+                                                    disabled={photoSaving}
+                                                    onClick={() =>
+                                                        photoInputRef.current?.click()
+                                                    }
+                                                    className="group relative size-28 shrink-0 cursor-pointer rounded-full outline-none focus-visible:ring-4 focus-visible:ring-[#1B84FF]/25 disabled:cursor-wait"
+                                                >
+                                                    <span className="flex size-full items-center justify-center overflow-hidden rounded-full bg-[#F1F6FF] text-[34px] font-semibold text-[#1B84FF] ring-4 ring-white">
+                                                        {preview ? (
+                                                            <img
+                                                                src={preview}
+                                                                alt=""
+                                                                className="size-full object-cover"
+                                                            />
+                                                        ) : (
+                                                            form.data.name.charAt(
+                                                                0,
+                                                            ) || 'C'
+                                                        )}
+                                                    </span>
+                                                    {photoSaving && (
+                                                        <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/45">
+                                                            <span className="size-6 animate-spin rounded-full border-2 border-white/40 border-t-white" />
                                                         </span>
+                                                    )}
+                                                    <span className="absolute right-0 bottom-1 flex size-9 items-center justify-center rounded-full bg-[#1B84FF] text-white ring-[3px] ring-white transition-colors group-hover:bg-[#006AE6]">
+                                                        <Camera className="size-4" />
+                                                    </span>
+                                                </button>
+                                                <div>
+                                                    <div className="text-[14px] font-semibold text-[#071437]">
+                                                        Profile picture
                                                     </div>
-                                                    <p className="mt-0.5 text-[12px] text-[#78829D]">
-                                                        JPG or PNG, up to 5 MB.
+                                                    <p
+                                                        role="status"
+                                                        className="mt-0.5 text-[12.5px] text-[#78829D]"
+                                                    >
+                                                        {photoSaving
+                                                            ? 'Uploading your photo...'
+                                                            : 'Drag a photo here or choose one. It saves right away.'}
                                                     </p>
+                                                    <p className="text-[12px] text-[#99A1B7]">
+                                                        A clear face photo, JPG
+                                                        or PNG, up to 5 MB.
+                                                    </p>
+                                                    <Button
+                                                        type="button"
+                                                        variant="outline"
+                                                        disabled={photoSaving}
+                                                        onClick={() =>
+                                                            photoInputRef.current?.click()
+                                                        }
+                                                        className="mt-2.5 h-9 rounded-lg border-[#DBDFE9] bg-white px-3.5 text-[12.5px] font-semibold text-[#4B5675] hover:bg-[#F9F9F9] hover:text-[#071437]"
+                                                    >
+                                                        <Camera className="mr-1.5 size-3.5 text-[#78829D]" />
+                                                        {preview
+                                                            ? 'Change photo'
+                                                            : 'Upload photo'}
+                                                    </Button>
                                                     <ErrorText
                                                         message={
                                                             form.errors.photo
                                                         }
                                                     />
                                                 </div>
-                                            </div>
-
-                                            <div className="flex flex-wrap items-center gap-2.5">
                                                 <input
                                                     ref={photoInputRef}
                                                     type="file"
                                                     accept="image/*"
                                                     className="hidden"
                                                     onChange={(event) => {
-                                                        const file =
+                                                        uploadPhoto(
                                                             event.target
-                                                                .files?.[0] ??
-                                                            null;
-                                                        if (
-                                                            file &&
-                                                            !checkImageSize(
-                                                                file,
-                                                            )
-                                                        ) {
-                                                            event.target.value =
-                                                                '';
-                                                            return;
-                                                        }
-                                                        form.setData(
-                                                            'photo',
-                                                            file,
+                                                                .files?.[0],
                                                         );
-                                                        setPreview(
-                                                            file
-                                                                ? URL.createObjectURL(
-                                                                      file,
-                                                                  )
-                                                                : photoUrl ||
-                                                                      null,
-                                                        );
+                                                        // So the same file can be picked again after an error.
+                                                        event.target.value = '';
                                                     }}
                                                 />
-                                                <Button
-                                                    type="button"
-                                                    variant="outline"
-                                                    onClick={() =>
-                                                        photoInputRef.current?.click()
-                                                    }
-                                                    className="h-9 rounded-lg border-[#DBDFE9] bg-white px-3.5 text-[12.5px] font-semibold text-[#4B5675] hover:bg-[#F9F9F9] hover:text-[#071437]"
-                                                >
-                                                    <Camera className="mr-1.5 size-3.5 text-[#78829D]" />
-                                                    {preview
-                                                        ? 'Change photo'
-                                                        : 'Upload photo'}
-                                                </Button>
-                                                {form.data.photo && (
-                                                    <Button
-                                                        type="button"
-                                                        disabled={photoSaving}
-                                                        onClick={savePhoto}
-                                                        className="h-9 rounded-lg bg-[#1B84FF] px-3.5 text-[12.5px] font-semibold text-white hover:bg-[#006AE6]"
-                                                    >
-                                                        <Save className="mr-1.5 size-3.5" />{' '}
-                                                        {photoSaving
-                                                            ? 'Saving...'
-                                                            : 'Save photo'}
-                                                    </Button>
-                                                )}
                                             </div>
                                         </div>
 
@@ -1188,24 +1243,6 @@ export default function ProfileEdit({
                                             />
                                             <ErrorText
                                                 message={form.errors.name}
-                                            />
-                                        </div>
-                                        <div>
-                                            <Label required>Cadet name</Label>
-                                            <Input
-                                                required
-                                                value={form.data.cadet_name}
-                                                onChange={(event) =>
-                                                    form.setData(
-                                                        'cadet_name',
-                                                        event.target.value,
-                                                    )
-                                                }
-                                                className={fieldClass}
-                                                placeholder="Enter name used at college"
-                                            />
-                                            <ErrorText
-                                                message={form.errors.cadet_name}
                                             />
                                         </div>
                                         <div>
@@ -1229,7 +1266,7 @@ export default function ProfileEdit({
                                                 message={form.errors.phone}
                                             />
                                         </div>
-                                        <div>
+                                        <div className="sm:col-span-2">
                                             <Label>Email address</Label>
                                             <Input
                                                 disabled
@@ -1238,7 +1275,7 @@ export default function ProfileEdit({
                                             />
                                         </div>
                                         <div>
-                                            <Label optional>Blood group</Label>
+                                            <Label>Blood group</Label>
                                             <FieldSelect
                                                 value={form.data.blood_group}
                                                 placeholder="Select blood group"
@@ -1263,7 +1300,7 @@ export default function ProfileEdit({
                                             />
                                         </div>
                                         <div>
-                                            <Label optional>Spouse name</Label>
+                                            <Label>Spouse name</Label>
                                             <Input
                                                 value={form.data.spouse_name}
                                                 onChange={(event) =>
@@ -1277,10 +1314,8 @@ export default function ProfileEdit({
                                             />
                                         </div>
                                         <div className="sm:col-span-2">
-                                            <div className="mb-1.5 flex items-center justify-between">
-                                                <Label optional>
-                                                    Children names
-                                                </Label>
+                                            <div className="flex items-start justify-between">
+                                                <Label>Children names</Label>
                                                 {form.data.children_names
                                                     .length < 10 && (
                                                     <button
@@ -1302,7 +1337,7 @@ export default function ProfileEdit({
                                                     </button>
                                                 )}
                                             </div>
-                                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-x-4">
                                                 {form.data.children_names.map(
                                                     (child, index) => (
                                                         <div
@@ -1382,7 +1417,7 @@ export default function ProfileEdit({
                                     hint={STEPS[1].hint}
                                 >
                                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                        <div className="sm:col-span-2">
+                                        <div>
                                             <Label required>College name</Label>
                                             <FieldSelect
                                                 value={form.data.college_id}
@@ -1399,14 +1434,34 @@ export default function ProfileEdit({
                                                         value: String(
                                                             college.id,
                                                         ),
-                                                        label: college.short_name
-                                                            ? `${college.short_name} (${college.name})`
-                                                            : college.name,
+                                                        label: `${college.display_order}. ${
+                                                            college.short_name
+                                                                ? `${college.short_name} (${college.name})`
+                                                                : college.name
+                                                        }`,
                                                     }),
                                                 )}
                                             />
                                             <ErrorText
                                                 message={form.errors.college_id}
+                                            />
+                                        </div>
+                                        <div>
+                                            <Label required>Cadet name</Label>
+                                            <Input
+                                                required
+                                                value={form.data.cadet_name}
+                                                onChange={(event) =>
+                                                    form.setData(
+                                                        'cadet_name',
+                                                        event.target.value,
+                                                    )
+                                                }
+                                                className={fieldClass}
+                                                placeholder="Enter name used at college"
+                                            />
+                                            <ErrorText
+                                                message={form.errors.cadet_name}
                                             />
                                         </div>
                                         <div>
@@ -1432,25 +1487,28 @@ export default function ProfileEdit({
                                             />
                                         </div>
                                         <div>
-                                            <Label required>
-                                                Intake number
-                                            </Label>
+                                            <Label>College batch no</Label>
                                             <Input
-                                                required
-                                                type="number"
-                                                value="1997"
-                                                readOnly
-                                                disabled
+                                                value={
+                                                    form.data.college_batch_no
+                                                }
+                                                onChange={(event) =>
+                                                    form.setData(
+                                                        'college_batch_no',
+                                                        event.target.value,
+                                                    )
+                                                }
                                                 className={fieldClass}
+                                                placeholder="Enter your college batch number"
                                             />
                                             <ErrorText
                                                 message={
-                                                    form.errors.intake_year
+                                                    form.errors.college_batch_no
                                                 }
                                             />
                                         </div>
                                         <div>
-                                            <Label optional>House name</Label>
+                                            <Label>House name</Label>
                                             <FieldSelect
                                                 value={form.data.house_name}
                                                 placeholder={
@@ -1488,7 +1546,7 @@ export default function ProfileEdit({
                                             />
                                         </div>
                                         <div>
-                                            <Label optional>House colour</Label>
+                                            <Label>House colour</Label>
                                             <FieldSelect
                                                 value={form.data.house_color}
                                                 placeholder="Select colour"
@@ -1520,7 +1578,7 @@ export default function ProfileEdit({
                                             />
                                         </div>
                                         <div className="sm:col-span-2">
-                                            <Label optional>
+                                            <Label>
                                                 CCCL Life Member No (if any)
                                             </Label>
                                             <Input
@@ -1561,7 +1619,7 @@ export default function ProfileEdit({
                                             </div>
                                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                                 <div className="sm:col-span-2">
-                                                    <Label optional>
+                                                    <Label>
                                                         House / Road / Street
                                                     </Label>
                                                     <Input
@@ -1587,7 +1645,7 @@ export default function ProfileEdit({
                                                     />
                                                 </div>
                                                 <div>
-                                                    <Label optional>
+                                                    <Label>
                                                         Area / Thana / Upazila
                                                     </Label>
                                                     <Input
@@ -1613,7 +1671,7 @@ export default function ProfileEdit({
                                                     />
                                                 </div>
                                                 <div>
-                                                    <Label optional>
+                                                    <Label>
                                                         City / District
                                                     </Label>
                                                     <Input
@@ -1635,7 +1693,7 @@ export default function ProfileEdit({
                                                     />
                                                 </div>
                                                 <div>
-                                                    <Label optional>
+                                                    <Label>
                                                         Postal / ZIP code
                                                     </Label>
                                                     <Input
@@ -1661,9 +1719,7 @@ export default function ProfileEdit({
                                                     />
                                                 </div>
                                                 <div>
-                                                    <Label optional>
-                                                        Country
-                                                    </Label>
+                                                    <Label>Country</Label>
                                                     <CountryInput
                                                         value={
                                                             form.data
@@ -1719,7 +1775,7 @@ export default function ProfileEdit({
                                                 .same_as_present_address && (
                                                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                                     <div className="sm:col-span-2">
-                                                        <Label optional>
+                                                        <Label>
                                                             House / Road /
                                                             Village
                                                         </Label>
@@ -1748,7 +1804,7 @@ export default function ProfileEdit({
                                                         />
                                                     </div>
                                                     <div>
-                                                        <Label optional>
+                                                        <Label>
                                                             Area / Thana /
                                                             Upazila
                                                         </Label>
@@ -1777,7 +1833,7 @@ export default function ProfileEdit({
                                                         />
                                                     </div>
                                                     <div>
-                                                        <Label optional>
+                                                        <Label>
                                                             City / District
                                                         </Label>
                                                         <Input
@@ -1805,7 +1861,7 @@ export default function ProfileEdit({
                                                         />
                                                     </div>
                                                     <div>
-                                                        <Label optional>
+                                                        <Label>
                                                             Postal / ZIP code
                                                         </Label>
                                                         <Input
@@ -1833,9 +1889,7 @@ export default function ProfileEdit({
                                                         />
                                                     </div>
                                                     <div>
-                                                        <Label optional>
-                                                            Country
-                                                        </Label>
+                                                        <Label>Country</Label>
                                                         <CountryInput
                                                             value={
                                                                 form.data
@@ -1872,9 +1926,7 @@ export default function ProfileEdit({
                                 >
                                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                         <div>
-                                            <Label optional>
-                                                Profession Category
-                                            </Label>
+                                            <Label>Profession Category</Label>
                                             <FieldSelect
                                                 value={form.data.job_type}
                                                 placeholder="Select profession category"
@@ -1897,7 +1949,7 @@ export default function ProfileEdit({
                                             />
                                         </div>
                                         <div>
-                                            <Label optional>
+                                            <Label>
                                                 Designation / Current Position
                                             </Label>
                                             <Input
@@ -1918,7 +1970,7 @@ export default function ProfileEdit({
                                             />
                                         </div>
                                         <div className="sm:col-span-2">
-                                            <Label optional>
+                                            <Label>
                                                 Organization / institution
                                             </Label>
                                             <Input
@@ -1939,9 +1991,7 @@ export default function ProfileEdit({
                                             />
                                         </div>
                                         <div className="sm:col-span-2">
-                                            <Label optional>
-                                                Office address
-                                            </Label>
+                                            <Label>Office address</Label>
                                             <textarea
                                                 rows={3}
                                                 value={form.data.office_address}
@@ -1961,9 +2011,7 @@ export default function ProfileEdit({
                                             />
                                         </div>
                                         <div>
-                                            <Label optional>
-                                                Office contact number
-                                            </Label>
+                                            <Label>Office contact number</Label>
                                             <Input
                                                 type="tel"
                                                 value={form.data.office_phone}
@@ -1993,9 +2041,7 @@ export default function ProfileEdit({
                                 >
                                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                         <div className="sm:col-span-2">
-                                            <Label optional>
-                                                WhatsApp number
-                                            </Label>
+                                            <Label>WhatsApp number</Label>
                                             <Input
                                                 type="tel"
                                                 value={form.data.whatsapp_no}
@@ -2015,9 +2061,7 @@ export default function ProfileEdit({
                                             />
                                         </div>
                                         <div>
-                                            <Label optional>
-                                                Facebook profile
-                                            </Label>
+                                            <Label>Facebook profile</Label>
                                             <Input
                                                 type="url"
                                                 value={form.data.facebook_url}
@@ -2037,9 +2081,7 @@ export default function ProfileEdit({
                                             />
                                         </div>
                                         <div>
-                                            <Label optional>
-                                                LinkedIn profile
-                                            </Label>
+                                            <Label>LinkedIn profile</Label>
                                             <Input
                                                 type="url"
                                                 value={form.data.linkedin_url}
@@ -2059,9 +2101,7 @@ export default function ProfileEdit({
                                             />
                                         </div>
                                         <div className="sm:col-span-2">
-                                            <Label optional>
-                                                Additional remarks
-                                            </Label>
+                                            <Label>Additional remarks</Label>
                                             <textarea
                                                 rows={3}
                                                 value={form.data.remarks}
@@ -2080,6 +2120,20 @@ export default function ProfileEdit({
                                         </div>
                                     </div>
                                 </Section>
+                            )}
+
+                            {step === PREVIEW_STEP && (
+                                <ProfilePreview
+                                    member={member}
+                                    photo={preview}
+                                    application={application ?? null}
+                                    unsaved={form.isDirty}
+                                    saving={form.processing}
+                                    submitting={submitting}
+                                    onSave={saveAll}
+                                    onSubmit={sendForReview}
+                                    onEdit={goTo}
+                                />
                             )}
 
                             <div className="flex items-center justify-between gap-3">
@@ -2101,13 +2155,16 @@ export default function ProfileEdit({
                                             Saved
                                         </span>
                                     )}
-                                    <Button
-                                        type="submit"
-                                        disabled={form.processing}
-                                        className="rounded-lg bg-[#1B84FF] px-4 text-[13px] font-semibold text-white hover:bg-[#006AE6]"
-                                    >
-                                        <Save className="mr-1.5 size-4" /> Save
-                                    </Button>
+                                    {step !== PREVIEW_STEP && (
+                                        <Button
+                                            type="submit"
+                                            disabled={form.processing}
+                                            className="rounded-lg bg-[#1B84FF] px-4 text-[13px] font-semibold text-white hover:bg-[#006AE6]"
+                                        >
+                                            <Save className="mr-1.5 size-4" />{' '}
+                                            Save
+                                        </Button>
+                                    )}
                                     {step < STEPS.length - 1 && (
                                         <Button
                                             type="button"

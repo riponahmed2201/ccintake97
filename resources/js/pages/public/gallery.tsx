@@ -17,17 +17,22 @@ interface GalleryItem {
     id: number;
     title: string;
     place_label: string | null;
+    college?: string | null;
     category: 'campus_life' | 'reunion' | 'events';
     image_url: string;
 }
+
+const PAGE_SIZE = 12;
 
 const DESCRIPTION =
     'Moments from parade grounds, inter-house championships, and batch gatherings across ten cadet colleges.';
 
 export default function PublicGallery({
     items = [],
+    colleges = [],
 }: {
     items?: GalleryItem[];
+    colleges?: { short_name: string; name: string }[];
 }) {
     const base =
         (import.meta.env.VITE_APP_URL as string | undefined)?.replace(
@@ -38,6 +43,7 @@ export default function PublicGallery({
     const [category, setCategory] = useState<
         'all' | 'campus_life' | 'reunion' | 'events'
     >('all');
+    const [college, setCollege] = useState('');
     const [activePhoto, setActivePhoto] = useState<GalleryItem | null>(null);
     const touchStartX = useRef<number | null>(null);
 
@@ -113,14 +119,26 @@ export default function PublicGallery({
 
     const filtered = useMemo(
         () =>
-            category === 'all'
-                ? galleryItems
-                : galleryItems.filter((g) => g.category === category),
-        [galleryItems, category],
+            galleryItems.filter(
+                (g) =>
+                    (category === 'all' || g.category === category) &&
+                    (!college || g.college === college),
+            ),
+        [galleryItems, category, college],
     );
 
+    // How many are on screen; a different filter starts again from the first batch.
+    const filterKey = `${category}|${college}`;
+    const [loaded, setLoaded] = useState({ key: filterKey, count: PAGE_SIZE });
+    const limit = loaded.key === filterKey ? loaded.count : PAGE_SIZE;
+    const visible = filtered.slice(0, limit);
+
     // With 2 mod 3 photos a featured first image (2 columns wide) completes every row of the 3-column grid.
-    const featureFirst = filtered.length >= 5 && filtered.length % 3 === 2;
+    // Not while batches are still loading, or the first row would jump around.
+    const featureFirst =
+        filtered.length >= 5 &&
+        filtered.length <= PAGE_SIZE &&
+        filtered.length % 3 === 2;
 
     const activeIndex = activePhoto
         ? filtered.findIndex((g) => g.id === activePhoto.id)
@@ -141,6 +159,33 @@ export default function PublicGallery({
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
     }, [activePhoto, activeIndex, filtered]);
+
+    const collegeFilter = colleges.length > 0 && (
+        <div
+            className="flex flex-wrap items-center gap-2"
+            role="group"
+            aria-label="Filter by college"
+        >
+            {[{ short_name: '', name: 'All colleges' }, ...colleges].map(
+                (c) => (
+                    <button
+                        key={c.short_name}
+                        type="button"
+                        title={c.name}
+                        aria-pressed={college === c.short_name}
+                        onClick={() => setCollege(c.short_name)}
+                        className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-all ${
+                            college === c.short_name
+                                ? 'bg-[#091324] text-white shadow-sm'
+                                : 'border border-[#091324]/12 bg-white text-[#091324]/75 hover:border-[#5E0A0A]/60 hover:text-[#091324]'
+                        }`}
+                    >
+                        {c.short_name || c.name}
+                    </button>
+                ),
+            )}
+        </div>
+    );
 
     return (
         <SignupDialogProvider>
@@ -231,7 +276,7 @@ export default function PublicGallery({
                                     ))}
                                 </div>
                             ) : (
-                                <span />
+                                collegeFilter || <span />
                             )}
                             <span className="text-sm font-medium text-[#4A4F5C]">
                                 {filtered.length}{' '}
@@ -239,13 +284,17 @@ export default function PublicGallery({
                             </span>
                         </div>
 
+                        {showTabs && collegeFilter && (
+                            <div className="mb-8">{collegeFilter}</div>
+                        )}
+
                         {filtered.length === 0 ? (
                             <div className="rounded-2xl border border-[#091324]/10 bg-white p-14 text-center text-sm text-[#4A4F5C]">
-                                No photos in this category yet.
+                                No photos match this filter yet.
                             </div>
                         ) : (
                             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                                {filtered.map((item, i) => (
+                                {visible.map((item, i) => (
                                     <button
                                         key={item.id}
                                         type="button"
@@ -273,6 +322,27 @@ export default function PublicGallery({
                                         </div>
                                     </button>
                                 ))}
+                            </div>
+                        )}
+
+                        {filtered.length > visible.length && (
+                            <div className="mt-8 flex flex-col items-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setLoaded({
+                                            key: filterKey,
+                                            count: limit + PAGE_SIZE,
+                                        })
+                                    }
+                                    className="cursor-pointer rounded-full border border-[#5E0A0A]/30 bg-white px-7 py-2.5 text-sm font-semibold text-[#5E0A0A] transition-colors hover:bg-[#5E0A0A] hover:text-white"
+                                >
+                                    Load more
+                                </button>
+                                <span className="text-[12.5px] text-[#78829D]">
+                                    Showing {visible.length} of{' '}
+                                    {filtered.length}
+                                </span>
                             </div>
                         )}
                     </div>

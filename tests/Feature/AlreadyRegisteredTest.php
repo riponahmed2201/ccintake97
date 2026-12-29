@@ -29,8 +29,8 @@ class AlreadyRegisteredTest extends TestCase
         $this->post('/register-alumni', [
             'name' => 'Member',
             'email' => 'MEMBER@example.com',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
+            'password' => 'Password123',
+            'password_confirmation' => 'Password123',
         ])->assertSessionHasErrors(['email' => 'Already registered. Please sign in.']);
 
         $this->assertGuest();

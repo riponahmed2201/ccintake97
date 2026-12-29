@@ -33,7 +33,7 @@ class MemberProfileDetailsTest extends TestCase
             'email' => 'karim.97@example.com',
             'password' => 'SecurePass97!',
             'password_confirmation' => 'SecurePass97!',
-        ])->assertRedirect('/member/dashboard');
+        ])->assertRedirect('/login');
 
         $user = User::where('email', 'karim.97@example.com')->first();
 
@@ -84,6 +84,8 @@ class MemberProfileDetailsTest extends TestCase
         $user->refresh();
         $this->assertNotNull($user->avatar_path);
         Storage::disk('public')->assertExists($user->avatar_path);
+
+        $this->actingAs($user->fresh())->post('/member/profile/submit')->assertSessionHas('success');
 
         $application = MembershipApplication::where('member_id', $member->id)->first();
         $this->assertNotNull($application);
@@ -174,10 +176,13 @@ class MemberProfileDetailsTest extends TestCase
         $this->assertSame('+8801711000777', $user->fresh()->phone);
 
         // The open step's required fields are still enforced.
-        $save(['step' => 1])->assertSessionHasErrors(['college_id', 'college_cadet_no']);
+        $save(['step' => 1])->assertSessionHasErrors(['college_id', 'college_cadet_no', 'cadet_name']);
 
         $save(['step' => 1, 'college_id' => $ccr->id, 'college_cadet_no' => '77', 'intake_year' => 1997,
             'cadet_name' => 'Saver', 'phone' => '+8801711000777'])->assertSessionHasNoErrors();
+        $this->assertSame(0, MembershipApplication::where('member_id', $member->id)->count());
+
+        $this->actingAs($user->fresh())->post('/member/profile/submit')->assertSessionHas('success');
         $this->assertSame(1, MembershipApplication::where('member_id', $member->id)->count());
     }
 }
