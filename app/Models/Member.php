@@ -16,6 +16,19 @@ class Member extends Model
 
     public const CADET_NO_TAKEN = 'This cadet number is already registered for this college. Contact the admin if it is yours.';
 
+    /**
+     * The uniqueness rule for saving an existing member. It only applies when their college or number
+     * changes, so a clash that was already on file does not block unrelated edits.
+     *
+     * @return list<Unique>
+     */
+    public function cadetNoRules(?int $collegeId, ?string $cadetNo): array
+    {
+        $unchanged = $collegeId === $this->college_id && $cadetNo === $this->college_cadet_no;
+
+        return $collegeId && ! $unchanged ? [self::uniqueCadetNo($collegeId, $this->id)] : [];
+    }
+
     /** A cadet number belongs to one member within a college. */
     public static function uniqueCadetNo(int $collegeId, ?int $ignoreId = null): Unique
     {

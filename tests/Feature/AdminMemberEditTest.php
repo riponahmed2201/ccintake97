@@ -47,6 +47,11 @@ class AdminMemberEditTest extends TestCase
 
         $admin = User::factory()->create(['account_status' => 'active']);
         $admin->assignRole('super_admin');
+        // A clash already on file does not stop the member saving their other details.
+        $member->update(['college_id' => $college->id, 'college_cadet_no' => '721']);
+        $save($college->id)->assertSessionHasNoErrors();
+        $member->update(['college_id' => $other->id]);
+
         $this->actingAs($admin)->put("/admin/members/{$member->id}", [
             'name' => 'Second', 'email' => $member->user->email, 'account_status' => 'active',
             'membership_status' => 'pending', 'verification_status' => 'unverified', 'cadet_name' => 'Rahim',

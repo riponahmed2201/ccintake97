@@ -95,7 +95,7 @@ class ProfileController extends Controller
             'permanent_postal_code' => 'nullable|string|max:30',
             'permanent_country_code' => 'nullable|string|max:5',
             'college_id' => [$onStep(1), 'exists:colleges,id'],
-            'college_cadet_no' => [$onStep(1), 'string', 'max:50', ...($collegeId ? [Member::uniqueCadetNo($collegeId, $member->id)] : [])],
+            'college_cadet_no' => [$onStep(1), 'string', 'max:50', ...$member->cadetNoRules($collegeId ? (int) $collegeId : null, $request->input('college_cadet_no'))],
             'intake_year' => [$onStep(1), 'integer', 'in:1997'],
             'house_name' => ['nullable', 'string', 'max:100', CadetProfileOptions::houseRule($collegeId, $member->house_name)],
             'house_color' => ['nullable', Rule::in(CadetProfileOptions::HOUSE_COLORS)],

@@ -258,7 +258,7 @@ class MemberController extends Controller
             'membership_status' => 'required|in:pending,approved,rejected,suspended',
             'verification_status' => 'required|in:unverified,pending,verified,rejected',
             'college_id' => 'nullable|exists:colleges,id',
-            'college_cadet_no' => ['nullable', 'string', 'max:50', ...($request->integer('college_id') ? [Member::uniqueCadetNo($request->integer('college_id'), $member->id)] : [])],
+            'college_cadet_no' => ['nullable', 'string', 'max:50', ...$member->cadetNoRules($request->integer('college_id') ?: null, $request->input('college_cadet_no'))],
             'intake_year' => 'nullable|integer|in:1997',
             'house_name' => ['nullable', 'string', 'max:100', CadetProfileOptions::houseRule($request->integer('college_id') ?: null, $member->house_name)],
             'house_color' => ['nullable', Rule::in(CadetProfileOptions::HOUSE_COLORS)],
