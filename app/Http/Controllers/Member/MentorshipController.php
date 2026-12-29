@@ -18,6 +18,7 @@ class MentorshipController extends Controller
         $member = $request->user()->member;
 
         $mentors = MentorshipProfile::with(['member.user', 'member.college', 'member.profile.industry', 'member.privacySettings'])
+            ->whereHas('member')
             ->where('is_available', true)
             ->where('member_id', '!=', $member?->id)
             ->get();
@@ -25,11 +26,13 @@ class MentorshipController extends Controller
         $myMentorProfile = $member ? MentorshipProfile::where('member_id', $member->id)->first() : null;
 
         $requestsReceived = $member ? MentorshipRequest::with(['mentee.user', 'mentee.college', 'mentee.privacySettings'])
+            ->whereHas('mentee')
             ->where('mentor_id', $member->id)
             ->latest()
             ->get() : collect();
 
         $requestsSent = $member ? MentorshipRequest::with(['mentor.user', 'mentor.college', 'mentor.privacySettings'])
+            ->whereHas('mentor')
             ->where('mentee_id', $member->id)
             ->latest()
             ->get() : collect();

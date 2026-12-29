@@ -40,11 +40,13 @@ class HomeController extends Controller
             ->get();
 
         $executiveCommittee = Committee::with(['members.member.user', 'members.member.college', 'members.member.privacySettings'])
+            ->with(['members' => fn ($query) => $query->whereHas('member')])
             ->where('status', 'active')
             ->orderBy('display_order')
             ->first();
 
         $businesses = Business::with(['industry', 'category', 'owner.college', 'owner.user', 'owner.privacySettings'])
+            ->whereHas('owner')
             ->where('status', 'approved')
             ->limit(4)
             ->get();

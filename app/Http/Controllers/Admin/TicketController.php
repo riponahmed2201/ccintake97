@@ -129,7 +129,7 @@ class TicketController extends Controller
                 'cadet_name' => $member->profile?->cadet_name,
                 'cadet_no' => $member->college_cadet_no,
                 'house_name' => $member->house_name,
-                'batch_no' => $member->profile?->college_batch_no,
+                'intake_no' => $member->college?->intake_number,
             ] : null,
             'ticketCount' => SupportTicket::where('user_id', $ticket->user_id)->count(),
         ]);

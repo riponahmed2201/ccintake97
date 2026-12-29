@@ -56,7 +56,7 @@ class ProfileController extends Controller
         }
 
         foreach ([
-            'cadet_name', 'cccl_life_member_no', 'college_batch_no', 'phone', 'blood_group', 'spouse_name',
+            'cadet_name', 'cccl_life_member_no', 'phone', 'blood_group', 'spouse_name',
             'address', 'city', 'country_code', 'present_address_line', 'present_area', 'present_postal_code',
             'permanent_address_line', 'permanent_area', 'permanent_city', 'permanent_postal_code', 'permanent_country_code',
             'house_name', 'house_color', 'job_type', 'organization', 'designation',
@@ -77,7 +77,6 @@ class ProfileController extends Controller
             'name' => 'required|string|max:255',
             'cadet_name' => [$onStep(1), 'string', 'max:255'],
             'cccl_life_member_no' => 'nullable|string|max:100',
-            'college_batch_no' => 'nullable|string|max:50',
             'phone' => [$onStep(0), 'string', 'max:30'],
             'blood_group' => ['nullable', Rule::in(CadetProfileOptions::BLOOD_GROUPS)],
             'spouse_name' => 'nullable|string|max:255',
@@ -96,7 +95,7 @@ class ProfileController extends Controller
             'permanent_postal_code' => 'nullable|string|max:30',
             'permanent_country_code' => 'nullable|string|max:5',
             'college_id' => [$onStep(1), 'exists:colleges,id'],
-            'college_cadet_no' => [$onStep(1), 'string', 'max:50'],
+            'college_cadet_no' => [$onStep(1), 'string', 'max:50', ...($collegeId ? [Member::uniqueCadetNo($collegeId, $member->id)] : [])],
             'intake_year' => [$onStep(1), 'integer', 'in:1997'],
             'house_name' => ['nullable', 'string', 'max:100', CadetProfileOptions::houseRule($collegeId, $member->house_name)],
             'house_color' => ['nullable', Rule::in(CadetProfileOptions::HOUSE_COLORS)],
@@ -112,6 +111,7 @@ class ProfileController extends Controller
             'photo' => 'nullable|image|max:5120',
         ], [
             'photo.max' => 'The photo is larger than 5 MB. Please choose a smaller image.',
+            'college_cadet_no.unique' => Member::CADET_NO_TAKEN,
         ]);
 
         // A request that leaves optional fields out must not fail.
@@ -161,7 +161,6 @@ class ProfileController extends Controller
             $profileData = [
                 'cadet_name' => $validated['cadet_name'] ?? $member->profile?->cadet_name,
                 'cccl_life_member_no' => $validated['cccl_life_member_no'] ?? null,
-                'college_batch_no' => $validated['college_batch_no'] ?? null,
                 'blood_group' => $validated['blood_group'],
                 'spouse_name' => $validated['spouse_name'],
                 'children_names' => $children === [] ? null : $children,
@@ -297,11 +296,11 @@ class ProfileController extends Controller
 
         $validated = $request->validate([
             'college_id' => 'required|exists:colleges,id',
-            'college_cadet_no' => 'required|string|max:50',
+            'college_cadet_no' => ['required', 'string', 'max:50', Member::uniqueCadetNo($request->integer('college_id'), $member->id)],
             'reference_name' => 'nullable|string|max:150',
             'reference_phone' => 'nullable|string|max:50',
             'phone' => 'nullable|string|max:30',
-        ]);
+        ], ['college_cadet_no.unique' => Member::CADET_NO_TAKEN]);
 
         DB::transaction(function () use ($user, $member, $validated) {
             if (! empty($validated['phone'])) {

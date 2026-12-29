@@ -158,6 +158,7 @@ class EventController extends Controller
     {
         $event = Event::with('category')->findOrFail($id);
         $registrations = EventRegistration::with(['member.user', 'member.college', 'guests', 'checkedInBy'])
+            ->whereHas('member')
             ->where('event_id', $id)
             ->latest()
             ->paginate(15);
@@ -174,7 +175,7 @@ class EventController extends Controller
             'qr_token' => 'required|string',
         ]);
 
-        $reg = EventRegistration::with(['member.user', 'event'])
+        $reg = EventRegistration::with(['member.user', 'event'])->whereHas('member')
             ->where('qr_token', $request->input('qr_token'))
             ->first();
 

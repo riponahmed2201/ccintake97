@@ -50,7 +50,7 @@ class College extends Model
             ->where('is_participating', true)
             ->when($currentId, fn ($query) => $query->orWhere('id', $currentId))
             ->orderBy('display_order')
-            ->get(['id', 'name', 'short_name', 'display_order']);
+            ->get(['id', 'name', 'short_name', 'display_order', 'intake_number']);
     }
 
     /**

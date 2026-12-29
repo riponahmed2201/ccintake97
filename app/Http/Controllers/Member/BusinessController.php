@@ -18,6 +18,7 @@ class BusinessController extends Controller
     public function index(Request $request): Response
     {
         $businesses = Business::with(['owner.user', 'owner.college', 'owner.privacySettings', 'category', 'industry'])
+            ->whereHas('owner')
             ->where('status', 'approved')
             ->latest('is_featured')
             ->paginate(12);

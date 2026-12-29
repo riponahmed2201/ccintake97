@@ -66,11 +66,10 @@ class MemberProfileLockTest extends TestCase
         $this->actingAs($this->user->fresh())->get('/member/events')->assertRedirect('/member/profile');
 
         $this->actingAs($this->user->fresh())->put('/member/profile', [
-            'step' => 1, 'name' => 'New Member', 'intake_year' => 1997, 'college_cadet_no' => '721', 'cadet_name' => 'Newton', 'college_batch_no' => '32',
+            'step' => 1, 'name' => 'New Member', 'intake_year' => 1997, 'college_cadet_no' => '721', 'cadet_name' => 'Newton',
             'college_id' => College::where('short_name', 'FCC')->value('id'),
         ])->assertSessionHasNoErrors();
         $this->actingAs($this->user->fresh())->get('/member/events')->assertOk();
-        $this->assertSame('32', $this->user->member->profile->fresh()->college_batch_no);
     }
 
     public function test_approved_members_and_staff_are_never_locked_out(): void

@@ -487,7 +487,7 @@ export default function CollegeForm({ college }: Props) {
                             })}
                             {text(
                                 'intake_number',
-                                'Intake Number (for Member ID)',
+                                'College Intake No (for Member ID)',
                                 {
                                     type: 'number',
                                     min: 1,

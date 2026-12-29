@@ -18,6 +18,7 @@ class CommitteeController extends Controller
     public function index(): Response
     {
         $committees = Committee::with(['headMember.user', 'members.member.user', 'members.member.college'])
+            ->with(['members' => fn ($query) => $query->whereHas('member')])
             ->orderBy('display_order')
             ->get();
 

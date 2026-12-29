@@ -22,6 +22,8 @@ class ConnectionController extends Controller
 
         // Active connections
         $connections = MemberConnection::with(['requester.user', 'requester.college', 'requester.profile', 'requester.privacySettings', 'addressee.user', 'addressee.college', 'addressee.profile', 'addressee.privacySettings'])
+            ->whereHas('requester')
+            ->whereHas('addressee')
             ->where(function ($q) use ($member) {
                 $q->where('requester_id', $member->id)->orWhere('addressee_id', $member->id);
             })
@@ -30,12 +32,16 @@ class ConnectionController extends Controller
 
         // Pending incoming
         $incoming = MemberConnection::with(['requester.user', 'requester.college', 'requester.profile', 'requester.privacySettings'])
+            ->whereHas('requester')
+            ->whereHas('addressee')
             ->where('addressee_id', $member->id)
             ->where('status', 'pending')
             ->get();
 
         // Pending outgoing
         $outgoing = MemberConnection::with(['addressee.user', 'addressee.college', 'addressee.profile', 'addressee.privacySettings'])
+            ->whereHas('requester')
+            ->whereHas('addressee')
             ->where('requester_id', $member->id)
             ->where('status', 'pending')
             ->get();

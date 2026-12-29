@@ -30,7 +30,11 @@ class MemberController extends Controller
 {
     public function index(Request $request): Response
     {
+        // Deleted members are listed separately, so they can be brought back.
+        $deleted = $request->boolean('deleted') && $request->user()->hasAnyRole(['super_admin', 'association_admin']);
+
         $query = Member::with(['user', 'college', 'profile.industry'])
+            ->when($deleted, fn ($q) => $q->onlyTrashed())
             ->latest('id');
 
         // Search
@@ -80,6 +84,7 @@ class MemberController extends Controller
             'houses' => CadetProfileOptions::housesByCollege(),
             'filters' => array_merge(
                 $request->only(['search', 'college_id', 'membership_status', 'verification_status', 'industry_id']),
+                ['deleted' => $deleted ? '1' : ''],
                 ['per_page' => (string) $perPage]
             ),
         ]);
@@ -99,7 +104,7 @@ class MemberController extends Controller
             'phone' => 'nullable|string|max:30',
             'password' => ['required', 'string', Password::defaults()],
             'college_id' => 'nullable|exists:colleges,id',
-            'college_cadet_no' => 'nullable|string|max:50',
+            'college_cadet_no' => ['nullable', 'string', 'max:50', ...($request->integer('college_id') ? [Member::uniqueCadetNo($request->integer('college_id'))] : [])],
             'intake_year' => 'nullable|integer|in:1997',
             'house_name' => ['nullable', 'string', 'max:100', CadetProfileOptions::houseRule($request->integer('college_id') ?: null)],
             'membership_status' => 'required|in:pending,approved',
@@ -231,7 +236,7 @@ class MemberController extends Controller
 
         foreach ([
             'phone', 'password', 'member_code', 'college_id', 'college_cadet_no', 'house_name', 'house_color',
-            'cadet_name', 'cccl_life_member_no', 'college_batch_no', 'gender', 'date_of_birth', 'blood_group',
+            'cadet_name', 'cccl_life_member_no', 'gender', 'date_of_birth', 'blood_group',
             'spouse_name',
             'present_address_line', 'present_area', 'city', 'present_postal_code', 'country_code',
             'permanent_address_line', 'permanent_area', 'permanent_city', 'permanent_postal_code', 'permanent_country_code',
@@ -253,13 +258,12 @@ class MemberController extends Controller
             'membership_status' => 'required|in:pending,approved,rejected,suspended',
             'verification_status' => 'required|in:unverified,pending,verified,rejected',
             'college_id' => 'nullable|exists:colleges,id',
-            'college_cadet_no' => 'nullable|string|max:50',
+            'college_cadet_no' => ['nullable', 'string', 'max:50', ...($request->integer('college_id') ? [Member::uniqueCadetNo($request->integer('college_id'), $member->id)] : [])],
             'intake_year' => 'nullable|integer|in:1997',
             'house_name' => ['nullable', 'string', 'max:100', CadetProfileOptions::houseRule($request->integer('college_id') ?: null, $member->house_name)],
             'house_color' => ['nullable', Rule::in(CadetProfileOptions::HOUSE_COLORS)],
             'cadet_name' => 'required|string|max:255',
             'cccl_life_member_no' => 'nullable|string|max:100',
-            'college_batch_no' => 'nullable|string|max:50',
             'gender' => 'nullable|in:male,female,other',
             'date_of_birth' => 'nullable|date',
             'blood_group' => ['nullable', Rule::in(CadetProfileOptions::BLOOD_GROUPS)],
@@ -330,9 +334,7 @@ class MemberController extends Controller
                 $member->update(['member_code' => MemberCodeService::generate($member)]);
             }
 
-            if (! $member->user->hasAnyRole(['super_admin', 'association_admin', 'college_admin'])) {
-                $member->user->syncRoles([$isVerified ? 'verified_member' : 'regular_member']);
-            }
+            $member->user->setMemberRole($isVerified ? 'verified_member' : 'regular_member');
 
             $sameAsPresent = (bool) ($validated['same_as_present_address'] ?? false);
             $countryCode = $validated['country_code'] ?? $member->profile?->country_code ?: 'BD';
@@ -349,7 +351,6 @@ class MemberController extends Controller
                     'cadet_name' => $validated['cadet_name'] ?? null,
                     'cccl_life_member_no' => $validated['cccl_life_member_no'] ?? null,
                     // Keep the stored value when a request leaves the field out.
-                    'college_batch_no' => array_key_exists('college_batch_no', $validated) ? $validated['college_batch_no'] : $member->profile?->college_batch_no,
                     'gender' => $validated['gender'] ?? null,
                     'date_of_birth' => $validated['date_of_birth'] ?? null,
                     'blood_group' => $validated['blood_group'] ?? null,
@@ -429,7 +430,7 @@ class MemberController extends Controller
             $member->approved_at = now();
             $member->save();
 
-            $member->user->syncRoles(['regular_member']);
+            $member->user->setMemberRole('regular_member');
         });
 
         AuditLog::log('member.approved', 'members', $member->id, $previousState, $member->fresh()->toArray());
@@ -470,7 +471,7 @@ class MemberController extends Controller
                 'verified_at' => now(),
             ]);
 
-            $member->user->syncRoles(['verified_member']);
+            $member->user->setMemberRole('verified_member');
         });
 
         AuditLog::log('member.verified', 'members', $member->id, $previousState, $member->fresh()->toArray());
@@ -566,6 +567,51 @@ class MemberController extends Controller
             }
             fclose($handle);
         }, 200, $headers);
+    }
+
+    /** Hides the member and closes their sign-in. Nothing is erased, so it can be undone. */
+    public function destroy(Request $request, int $id): RedirectResponse
+    {
+        $member = Member::with('user')->findOrFail($id);
+        $this->guardAccount($member);
+
+        if ($member->user_id === $request->user()->id) {
+            return back()->with('error', 'You cannot delete your own member record.');
+        }
+
+        if ($member->user->getRoleNames()->diff(['regular_member', 'verified_member'])->isNotEmpty()) {
+            return back()->with('error', "{$member->user->name} has a staff role. Remove it on the Users page first.");
+        }
+
+        DB::transaction(function () use ($member) {
+            $member->user->update(['account_status' => 'archived']);
+            $member->delete();
+        });
+
+        AuditLog::log('member.deleted', 'members', $member->id, ['name' => $member->user->name], null);
+
+        return back()->with('success', "{$member->user->name} has been deleted.");
+    }
+
+    public function restore(int $id): RedirectResponse
+    {
+        $member = Member::onlyTrashed()->with('user')->findOrFail($id);
+        $this->guardAccount($member);
+
+        // Someone else may have been given the number in the meantime.
+        if ($member->college_id && $member->college_cadet_no
+            && Member::where('college_id', $member->college_id)->where('college_cadet_no', $member->college_cadet_no)->exists()) {
+            return back()->with('error', "Cadet number {$member->college_cadet_no} now belongs to another member of this college. Change that one first.");
+        }
+
+        DB::transaction(function () use ($member) {
+            $member->restore();
+            $member->user->update(['account_status' => $member->membership_status === 'suspended' ? 'suspended' : 'active']);
+        });
+
+        AuditLog::log('member.restored', 'members', $member->id, null, ['name' => $member->user->name]);
+
+        return back()->with('success', "{$member->user->name} has been restored.");
     }
 
     private function guardAccount(Member $member): void

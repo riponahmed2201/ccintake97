@@ -146,7 +146,7 @@ export default function MemberShow({ member, auditLogs }: MemberShowProps) {
                 ['College name', member.college?.name],
                 ['Cadet name', profile?.cadet_name],
                 ['Cadet number', member.college_cadet_no],
-                ['College batch no', profile?.college_batch_no],
+                ['College intake no', member.college?.intake_number],
                 ['House name', member.house_name],
                 ['House colour', member.house_color],
                 ['CCCL Life Member No', profile?.cccl_life_member_no],

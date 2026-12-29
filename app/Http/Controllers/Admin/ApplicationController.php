@@ -19,6 +19,7 @@ class ApplicationController extends Controller
     public function index(Request $request): Response
     {
         $query = MembershipApplication::with(['member.user', 'declaredCollege'])
+            ->whereHas('member')
             ->latest('submitted_at');
 
         if ($search = $request->input('search')) {
@@ -49,6 +50,7 @@ class ApplicationController extends Controller
         $colleges = College::where('is_participating', true)->orderBy('display_order')->get(['id', 'name', 'short_name', 'display_order']);
 
         $statusCounts = MembershipApplication::query()
+            ->whereHas('member')
             ->selectRaw('status, count(*) as aggregate')
             ->groupBy('status')
             ->pluck('aggregate', 'status');
@@ -78,7 +80,7 @@ class ApplicationController extends Controller
             'member.profile',
             'declaredCollege',
             'reviews.actor',
-        ])->findOrFail($id);
+        ])->whereHas('member')->findOrFail($id);
 
         return Inertia::render('admin/applications/show', [
             'application' => $application,
@@ -99,7 +101,7 @@ class ApplicationController extends Controller
             'You can review applications but not approve or reject them.',
         );
 
-        $app = MembershipApplication::with('member.user')->findOrFail($id);
+        $app = MembershipApplication::with('member.user')->whereHas('member')->findOrFail($id);
         $previousStatus = $app->status;
         $newStatus = $request->input('status');
 
@@ -129,7 +131,7 @@ class ApplicationController extends Controller
                 $member->approved_at = now();
                 $member->save();
 
-                $member->user->syncRoles(['regular_member']);
+                $member->user->setMemberRole('regular_member');
             } elseif ($newStatus === 'rejected') {
                 $member->membership_status = 'rejected';
                 $member->save();

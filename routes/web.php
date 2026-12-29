@@ -140,6 +140,8 @@ Route::middleware(['auth', 'role_or_permission:super_admin|admin.access'])
         Route::get('/members/{id}/edit', [Admin\MemberController::class, 'edit'])->name('members.edit')->middleware($can('members.edit'));
         Route::get('/members/{id}', [Admin\MemberController::class, 'show'])->name('members.show')->middleware($can('members.view_all'));
         Route::put('/members/{id}', [Admin\MemberController::class, 'update'])->name('members.update')->middleware($can('members.edit'));
+        Route::delete('/members/{id}', [Admin\MemberController::class, 'destroy'])->name('members.destroy')->middleware($topAdmins);
+        Route::post('/members/{id}/restore', [Admin\MemberController::class, 'restore'])->name('members.restore')->middleware($topAdmins);
         Route::post('/members/{id}/photo', [Admin\MemberController::class, 'uploadPhoto'])->name('members.photo.upload')->middleware($can('members.edit'));
         Route::delete('/members/{id}/photo', [Admin\MemberController::class, 'removePhoto'])->name('members.photo.remove')->middleware($can('members.edit'));
         Route::post('/members/{id}/approve', [Admin\MemberController::class, 'approve'])->name('members.approve')->middleware($can('members.approve'));

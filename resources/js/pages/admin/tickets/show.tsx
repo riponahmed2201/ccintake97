@@ -29,7 +29,7 @@ interface TicketShowProps {
         cadet_name: string | null;
         cadet_no: string | null;
         house_name: string | null;
-        batch_no: string | null;
+        intake_no: number | null;
     } | null;
     ticketCount: number;
 }
@@ -210,8 +210,8 @@ export default function TicketShow({
                                     value={member.house_name}
                                 />
                                 <Detail
-                                    label="Batch no"
-                                    value={member.batch_no}
+                                    label="College intake no"
+                                    value={member.intake_no}
                                 />
                             </>
                         )}

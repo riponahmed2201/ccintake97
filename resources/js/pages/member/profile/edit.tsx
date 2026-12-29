@@ -199,7 +199,6 @@ const STEP_FIELDS: Record<string, number> = {
     house_name: 1,
     house_color: 1,
     cccl_life_member_no: 1,
-    college_batch_no: 1,
     address: 2,
     city: 2,
     country_code: 2,
@@ -333,7 +332,6 @@ export default function ProfileEdit({
         house_name: member.house_name || '',
         house_color: member.house_color || '',
         cccl_life_member_no: member.profile?.cccl_life_member_no || '',
-        college_batch_no: member.profile?.college_batch_no || '',
         job_type: member.profile?.job_type || '',
         organization: member.profile?.organization || '',
         designation: member.profile?.designation || '',
@@ -733,12 +731,8 @@ export default function ProfileEdit({
                                         value={member.college_cadet_no}
                                     />
                                     <InfoRow
-                                        label="Intake number"
-                                        value={
-                                            member.intake_year
-                                                ? String(member.intake_year)
-                                                : '1997'
-                                        }
+                                        label="College intake no"
+                                        value={member.college?.intake_number}
                                     />
                                     <InfoRow
                                         label="House name"
@@ -756,10 +750,6 @@ export default function ProfileEdit({
                                                 </span>
                                             ) : undefined
                                         }
-                                    />
-                                    <InfoRow
-                                        label="College batch no"
-                                        value={member.profile?.college_batch_no}
                                     />
                                     <InfoRow
                                         label="CCCL Life Member No"
@@ -1487,24 +1477,15 @@ export default function ProfileEdit({
                                             />
                                         </div>
                                         <div>
-                                            <Label>College batch no</Label>
+                                            <Label>College intake no</Label>
                                             <Input
+                                                readOnly
                                                 value={
-                                                    form.data.college_batch_no
+                                                    selectedCollege?.intake_number ??
+                                                    ''
                                                 }
-                                                onChange={(event) =>
-                                                    form.setData(
-                                                        'college_batch_no',
-                                                        event.target.value,
-                                                    )
-                                                }
-                                                className={fieldClass}
-                                                placeholder="Enter your college batch number"
-                                            />
-                                            <ErrorText
-                                                message={
-                                                    form.errors.college_batch_no
-                                                }
+                                                className={`${fieldClass} bg-[#F9F9F9]`}
+                                                placeholder="Filled in from your college"
                                             />
                                         </div>
                                         <div>

@@ -25,8 +25,8 @@ class DashboardController extends Controller
         // 1. Database KPIs
         $totalMembers = Member::count();
         $verifiedMembers = Member::where('verification_status', 'verified')->count();
-        $pendingApplications = MembershipApplication::where('status', 'submitted')->count();
-        $rejectedApplications = MembershipApplication::where('status', 'rejected')->count();
+        $pendingApplications = MembershipApplication::whereHas('member')->where('status', 'submitted')->count();
+        $rejectedApplications = MembershipApplication::whereHas('member')->where('status', 'rejected')->count();
         $suspendedMembers = Member::where('membership_status', 'suspended')->count();
         $participatingColleges = College::where('is_participating', true)->count();
         $upcomingEvents = Event::where('status', 'published')
@@ -68,6 +68,7 @@ class DashboardController extends Controller
 
         // 5. Recent Applications
         $recentApplications = MembershipApplication::with(['member.user', 'declaredCollege'])
+            ->whereHas('member')
             ->latest('submitted_at')
             ->limit(5)
             ->get();

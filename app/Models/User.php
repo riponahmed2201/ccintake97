@@ -136,4 +136,11 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 
         return ! $target->hasRole('association_admin') || $this->hasRole('association_admin');
     }
+
+    /** Switches between the member roles without touching any staff role the account also holds. */
+    public function setMemberRole(string $role): void
+    {
+        $this->removeRole(...array_diff(['regular_member', 'verified_member'], [$role]));
+        $this->assignRole($role);
+    }
 }

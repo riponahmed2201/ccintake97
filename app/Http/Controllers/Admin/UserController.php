@@ -139,6 +139,10 @@ class UserController extends Controller
             return back()->with('error', 'You cannot suspend your own account.');
         }
 
+        if ($user->member()->onlyTrashed()->exists()) {
+            return back()->with('error', 'This member was deleted. Restore them from the Members page.');
+        }
+
         $previousStatus = $user->account_status;
         $nextStatus = $previousStatus === 'active' ? 'suspended' : 'active';
         $user->update(['account_status' => $nextStatus]);

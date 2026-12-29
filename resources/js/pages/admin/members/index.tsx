@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import AdminLayout from '@/layouts/admin-layout';
 import {
     useReactTable,
@@ -47,13 +47,14 @@ import {
     CheckCircle2,
     Ban,
     RotateCcw,
+    Trash2,
     Eye,
     MoreHorizontal,
     Pencil,
     PlusCircle,
     UserPlus,
 } from 'lucide-react';
-import type { Member, College, Industry } from '@/types';
+import type { Member, College, Industry, AuthUser } from '@/types';
 
 interface MembersPageProps {
     members: {
@@ -74,6 +75,7 @@ interface MembersPageProps {
         college_id?: string;
         membership_status?: string;
         verification_status?: string;
+        deleted?: string;
         industry_id?: string;
         per_page?: string;
     };
@@ -138,6 +140,14 @@ export default function MembersIndex({
     const [verifyMethod, setVerifyMethod] = useState('committee_manual');
     const [evidenceNote, setEvidenceNote] = useState('');
 
+    const [deleteMember, setDeleteMember] = useState<Member | null>(null);
+    const showingDeleted = filters.deleted === '1';
+    const roles =
+        (usePage().props as unknown as { auth?: { user?: AuthUser } }).auth
+            ?.user?.roles ?? [];
+    const canDelete =
+        roles.includes('super_admin') || roles.includes('association_admin');
+
     const [suspendMember, setSuspendMember] = useState<Member | null>(null);
     const [suspendReason, setSuspendReason] = useState('');
 
@@ -148,6 +158,7 @@ export default function MembersIndex({
             membership_status: selectedStatus,
             verification_status: selectedVerification,
             per_page: perPage,
+            deleted: filters.deleted || '',
             [key]: val,
         };
         router.get('/admin/members', query, {
@@ -268,17 +279,21 @@ export default function MembersIndex({
                 header: 'Member ID',
                 cell: (info) => (
                     <div className="font-mono text-[12.5px] font-semibold text-[#071437]">
-                        {info.getValue() || (
-                            <button
-                                type="button"
-                                onClick={() =>
-                                    handleAssignCode(info.row.original.id)
-                                }
-                                className="inline-flex cursor-pointer items-center gap-1 text-[12px] font-semibold text-[#1B84FF] hover:text-[#006AE6]"
-                            >
-                                <PlusCircle className="size-3.5" /> Assign ID
-                            </button>
-                        )}
+                        {info.getValue() ||
+                            (showingDeleted ? (
+                                '—'
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        handleAssignCode(info.row.original.id)
+                                    }
+                                    className="inline-flex cursor-pointer items-center gap-1 text-[12px] font-semibold text-[#1B84FF] hover:text-[#006AE6]"
+                                >
+                                    <PlusCircle className="size-3.5" /> Assign
+                                    ID
+                                </button>
+                            ))}
                     </div>
                 ),
             }),
@@ -372,6 +387,27 @@ export default function MembersIndex({
                 header: () => <div className="text-right">Actions</div>,
                 cell: (info) => {
                     const m = info.row.original;
+                    if (showingDeleted) {
+                        return (
+                            <div className="flex justify-end">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() =>
+                                        router.post(
+                                            `/admin/members/${m.id}/restore`,
+                                            {},
+                                            { preserveScroll: true },
+                                        )
+                                    }
+                                    className="h-8 rounded-lg border-[#DBDFE9] !bg-white px-3 text-[12px] font-semibold text-[#4B5675]"
+                                >
+                                    <RotateCcw className="mr-1.5 size-3.5" />
+                                    Restore
+                                </Button>
+                            </div>
+                        );
+                    }
                     return (
                         <div className="flex justify-end">
                             <DropdownMenu modal={false}>
@@ -446,6 +482,15 @@ export default function MembersIndex({
                                             Reactivate Member
                                         </DropdownMenuItem>
                                     )}
+                                    {canDelete && (
+                                        <DropdownMenuItem
+                                            onSelect={() => setDeleteMember(m)}
+                                            className="cursor-pointer rounded-lg px-2.5 py-2 text-[13px] font-medium text-[#F8285A] focus:!bg-[#FFEEF3] focus:!text-[#F8285A]"
+                                        >
+                                            <Trash2 className="size-4 text-[#F8285A]" />
+                                            Delete Member
+                                        </DropdownMenuItem>
+                                    )}
                                 </DropdownMenuContent>
                             </DropdownMenu>
                         </div>
@@ -453,7 +498,7 @@ export default function MembersIndex({
                 },
             }),
         ],
-        [members.from],
+        [members.from, showingDeleted, canDelete],
     );
 
     const table = useReactTable({
@@ -657,6 +702,28 @@ export default function MembersIndex({
                         </Select>
                     </div>
                 </div>
+
+                {canDelete && (
+                    <div className="flex items-center justify-end gap-3">
+                        {showingDeleted && (
+                            <span className="text-[13px] font-medium text-[#F8285A]">
+                                Showing deleted members
+                            </span>
+                        )}
+                        <Link
+                            href={
+                                showingDeleted
+                                    ? '/admin/members'
+                                    : '/admin/members?deleted=1'
+                            }
+                            className="text-[13px] font-semibold text-[#1B84FF] hover:underline"
+                        >
+                            {showingDeleted
+                                ? 'Back to all members'
+                                : 'View deleted members'}
+                        </Link>
+                    </div>
+                )}
 
                 {/* Data Table */}
                 <div className="overflow-hidden rounded-xl border border-[#F1F1F4] bg-white shadow-[0_3px_4px_0_rgba(0,0,0,0.03)]">
@@ -1248,6 +1315,54 @@ export default function MembersIndex({
                             </Button>
                         </DialogFooter>
                     </form>
+                </DialogContent>
+            </Dialog>
+
+            {/* Delete Dialog */}
+            <Dialog
+                open={!!deleteMember}
+                onOpenChange={(open) => !open && setDeleteMember(null)}
+            >
+                <DialogContent className="rounded-2xl border-[#F1F1F4] !bg-white p-6 !text-[#071437] sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle className="flex items-center gap-2 text-[16px] font-semibold text-[#F8285A]">
+                            <Trash2 className="size-5" />
+                            Delete member?
+                        </DialogTitle>
+                        <DialogDescription className="text-[13px] text-[#4B5675]">
+                            <strong className="text-[#071437]">
+                                {deleteMember?.user?.name}
+                            </strong>{' '}
+                            will be removed from the member list and will not be
+                            able to sign in. You can restore them later from
+                            “View deleted members”.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setDeleteMember(null)}
+                            className="h-9.5 rounded-lg border-[#DBDFE9] !bg-white px-4 text-[12.5px] font-semibold text-[#4B5675]"
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            type="button"
+                            onClick={() =>
+                                router.delete(
+                                    `/admin/members/${deleteMember?.id}`,
+                                    {
+                                        preserveScroll: true,
+                                        onFinish: () => setDeleteMember(null),
+                                    },
+                                )
+                            }
+                            className="h-9.5 rounded-lg bg-[#F8285A] px-4 text-[12.5px] font-semibold text-white hover:bg-[#e11d48]"
+                        >
+                            Delete
+                        </Button>
+                    </DialogFooter>
                 </DialogContent>
             </Dialog>
 

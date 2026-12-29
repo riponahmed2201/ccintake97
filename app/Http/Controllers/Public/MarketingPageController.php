@@ -92,6 +92,7 @@ class MarketingPageController extends Controller
     private function executiveCommittee(): ?Committee
     {
         $committee = Committee::with(['members.member.user', 'members.member.college', 'members.member.privacySettings'])
+            ->with(['members' => fn ($query) => $query->whereHas('member')])
             ->where('status', 'active')
             ->orderBy('display_order')
             ->first();

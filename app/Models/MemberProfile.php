@@ -11,7 +11,6 @@ class MemberProfile extends Model
         'member_id',
         'cadet_name',
         'cccl_life_member_no',
-        'college_batch_no',
         'city',
         'country_code',
         'address',

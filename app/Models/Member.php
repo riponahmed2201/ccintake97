@@ -7,10 +7,23 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Unique;
 
 class Member extends Model
 {
     use SoftDeletes;
+
+    public const CADET_NO_TAKEN = 'This cadet number is already registered for this college. Contact the admin if it is yours.';
+
+    /** A cadet number belongs to one member within a college. */
+    public static function uniqueCadetNo(int $collegeId, ?int $ignoreId = null): Unique
+    {
+        return Rule::unique('members', 'college_cadet_no')
+            ->where('college_id', $collegeId)
+            ->ignore($ignoreId)
+            ->withoutTrashed();
+    }
 
     protected $fillable = [
         'user_id',

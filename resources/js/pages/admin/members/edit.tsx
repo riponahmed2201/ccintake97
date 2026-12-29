@@ -86,7 +86,6 @@ const STEP_FIELDS: Record<string, number> = {
     college_id: 1,
     college_cadet_no: 1,
     cadet_name: 1,
-    college_batch_no: 1,
     intake_year: 1,
     house_name: 1,
     house_color: 1,
@@ -247,7 +246,6 @@ export default function AdminMemberEdit({
         house_color: member.house_color || '',
         cadet_name: member.profile?.cadet_name || '',
         cccl_life_member_no: member.profile?.cccl_life_member_no || '',
-        college_batch_no: member.profile?.college_batch_no || '',
         gender: member.profile?.gender || '',
         date_of_birth: member.profile?.date_of_birth
             ? String(member.profile.date_of_birth).slice(0, 10)
@@ -979,19 +977,20 @@ export default function AdminMemberEdit({
                                     />
                                 </div>
                                 <div>
-                                    <FieldLabel>College Batch No</FieldLabel>
+                                    <FieldLabel>College Intake No</FieldLabel>
                                     <Input
-                                        value={form.data.college_batch_no}
-                                        onChange={(e) =>
-                                            form.setData(
-                                                'college_batch_no',
-                                                e.target.value,
-                                            )
+                                        readOnly
+                                        value={
+                                            colleges.find(
+                                                (c) =>
+                                                    String(c.id) ===
+                                                    String(
+                                                        form.data.college_id,
+                                                    ),
+                                            )?.intake_number ?? ''
                                         }
-                                        className={fieldClass}
-                                    />
-                                    <ErrorText
-                                        message={form.errors.college_batch_no}
+                                        placeholder="Set in Cadet Colleges"
+                                        className={`${fieldClass} bg-[#F9F9F9]`}
                                     />
                                 </div>
                                 <div>
@@ -1147,6 +1146,11 @@ export default function AdminMemberEdit({
                                         }
                                         className={fieldClass}
                                     />
+                                    <ErrorText
+                                        message={
+                                            form.errors.present_address_line
+                                        }
+                                    />
                                 </div>
                                 <div>
                                     <FieldLabel>
@@ -1162,6 +1166,9 @@ export default function AdminMemberEdit({
                                         }
                                         className={fieldClass}
                                     />
+                                    <ErrorText
+                                        message={form.errors.present_area}
+                                    />
                                 </div>
                                 <div>
                                     <FieldLabel>
@@ -1174,6 +1181,7 @@ export default function AdminMemberEdit({
                                         }
                                         className={fieldClass}
                                     />
+                                    <ErrorText message={form.errors.city} />
                                 </div>
                                 <div>
                                     <FieldLabel>Present Postal Code</FieldLabel>
@@ -1187,6 +1195,11 @@ export default function AdminMemberEdit({
                                         }
                                         className={fieldClass}
                                     />
+                                    <ErrorText
+                                        message={
+                                            form.errors.present_postal_code
+                                        }
+                                    />
                                 </div>
                                 <div>
                                     <FieldLabel>Present Country</FieldLabel>
@@ -1196,6 +1209,9 @@ export default function AdminMemberEdit({
                                             form.setData('country_code', code)
                                         }
                                         className={fieldClass}
+                                    />
+                                    <ErrorText
+                                        message={form.errors.country_code}
                                     />
                                 </div>
                             </div>
@@ -1233,6 +1249,12 @@ export default function AdminMemberEdit({
                                             }
                                             className={fieldClass}
                                         />
+                                        <ErrorText
+                                            message={
+                                                form.errors
+                                                    .permanent_address_line
+                                            }
+                                        />
                                     </div>
                                     <div>
                                         <FieldLabel>
@@ -1248,6 +1270,9 @@ export default function AdminMemberEdit({
                                             }
                                             className={fieldClass}
                                         />
+                                        <ErrorText
+                                            message={form.errors.permanent_area}
+                                        />
                                     </div>
                                     <div>
                                         <FieldLabel>
@@ -1262,6 +1287,9 @@ export default function AdminMemberEdit({
                                                 )
                                             }
                                             className={fieldClass}
+                                        />
+                                        <ErrorText
+                                            message={form.errors.permanent_city}
                                         />
                                     </div>
                                     <div>
@@ -1279,6 +1307,12 @@ export default function AdminMemberEdit({
                                                 )
                                             }
                                             className={fieldClass}
+                                        />
+                                        <ErrorText
+                                            message={
+                                                form.errors
+                                                    .permanent_postal_code
+                                            }
                                         />
                                     </div>
                                     <div>
@@ -1298,6 +1332,12 @@ export default function AdminMemberEdit({
                                                 )
                                             }
                                             className={fieldClass}
+                                        />
+                                        <ErrorText
+                                            message={
+                                                form.errors
+                                                    .permanent_country_code
+                                            }
                                         />
                                     </div>
                                 </div>
@@ -1415,6 +1455,9 @@ export default function AdminMemberEdit({
                                         }
                                         className={`${fieldClass} h-auto py-2`}
                                     />
+                                    <ErrorText
+                                        message={form.errors.office_address}
+                                    />
                                 </div>
                                 <div className="sm:col-span-2">
                                     <FieldLabel>Professional Bio</FieldLabel>
@@ -1428,6 +1471,9 @@ export default function AdminMemberEdit({
                                             )
                                         }
                                         className={`${fieldClass} h-auto py-2`}
+                                    />
+                                    <ErrorText
+                                        message={form.errors.professional_bio}
                                     />
                                 </div>
                             </div>
@@ -1540,6 +1586,7 @@ export default function AdminMemberEdit({
                                         }
                                         className={`${fieldClass} h-auto py-2`}
                                     />
+                                    <ErrorText message={form.errors.remarks} />
                                 </div>
                             </div>
                         </SectionCard>
