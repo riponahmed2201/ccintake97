@@ -4,7 +4,6 @@ import MemberLayout from '@/layouts/member-layout';
 import BrandMark from '@/components/brand-mark';
 import { Button } from '@/components/ui/button';
 import {
-    QrCode,
     Printer,
     ShieldCheck,
     GraduationCap,
@@ -18,25 +17,15 @@ import type { Member } from '@/types';
 interface IdCardPageProps {
     member: Member;
     photoUrl?: string | null;
-    qrPayload: string;
+    qrImage: string;
 }
 
 export default function IdCardPage({
     member,
     photoUrl,
-    qrPayload,
+    qrImage,
 }: IdCardPageProps) {
     const cardRef = useRef<HTMLDivElement>(null);
-
-    let tokenSnippet = 'VERIFIED';
-    try {
-        const parsed = JSON.parse(qrPayload) as { token?: string };
-        if (parsed?.token) {
-            tokenSnippet = parsed.token.slice(0, 10).toUpperCase();
-        }
-    } catch {
-        // ignore invalid json
-    }
 
     const isVerified = member.verification_status === 'verified';
 
@@ -196,20 +185,11 @@ export default function IdCardPage({
                                         </div>
                                     </div>
 
-                                    <div className="flex items-center gap-2.5 rounded-xl bg-white px-2.5 py-2 text-[#071437] shadow-md">
-                                        <QrCode
-                                            className="size-10 shrink-0 text-[#071437]"
-                                            strokeWidth={1.75}
-                                        />
-                                        <div className="hidden font-mono text-[9.5px] leading-tight sm:block">
-                                            <div className="font-bold tracking-wider text-[#071437]">
-                                                PASS
-                                            </div>
-                                            <div className="text-[#78829D]">
-                                                {tokenSnippet}
-                                            </div>
-                                        </div>
-                                    </div>
+                                    <img
+                                        src={qrImage}
+                                        alt="QR code with your college, cadet and member details"
+                                        className="size-28 shrink-0 rounded-xl bg-white p-1.5 shadow-md"
+                                    />
                                 </div>
                             </div>
                         </div>
@@ -244,6 +224,14 @@ export default function IdCardPage({
                                 </div>
                                 <div className="flex items-center justify-between py-2.5">
                                     <dt className="text-[#78829D]">
+                                        Cadet Name
+                                    </dt>
+                                    <dd className="max-w-[200px] truncate font-medium text-[#071437]">
+                                        {member.profile?.cadet_name || '—'}
+                                    </dd>
+                                </div>
+                                <div className="flex items-center justify-between py-2.5">
+                                    <dt className="text-[#78829D]">
                                         Cadet Number
                                     </dt>
                                     <dd className="font-medium text-[#071437]">
@@ -274,10 +262,10 @@ export default function IdCardPage({
                             </div>
                             <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#78829D]">
                                 This digital alumni identity card is issued by
-                                Intake97 Central Administration. The embedded QR
-                                code enables authorized event gate staff to
-                                verify identity and event access without
-                                exposing private contact data.
+                                Intake97 Central Administration. Scanning the QR
+                                code shows your college name, cadet name, cadet
+                                number, house and member number. No phone, email
+                                or address is included.
                             </p>
                         </div>
                     </div>

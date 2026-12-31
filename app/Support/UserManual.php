@@ -196,6 +196,7 @@ class UserManual
                         'heading' => 'Using the card',
                         'steps' => [
                             'Open **Digital Alumni ID** from the left menu.',
+                            'Scanning the QR code with a phone camera shows your college name, cadet name, cadet number, house and member number.',
                             'If a detail is wrong, fix it with **Edit profile**.',
                             'Click **Print / Save PDF** to print it or keep a PDF.',
                         ],
