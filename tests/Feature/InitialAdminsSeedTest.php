@@ -16,13 +16,13 @@ class InitialAdminsSeedTest extends TestCase
         $this->seed(ReferenceDataSeeder::class);
 
         $arif = User::where('email', 'arif.bcc@intake97.com')->firstOrFail();
-        $this->assertTrue($arif->hasRole('association_admin'));
-        $this->assertSame(4, User::role('association_admin')->count());
+        $this->assertTrue($arif->hasRole('super_admin'));
+        $this->assertSame(4, User::role('super_admin')->count());
 
         $arif->update(['name' => 'Arif Edited']);
         $this->seed(ReferenceDataSeeder::class);
 
         $this->assertSame('Arif Edited', $arif->fresh()->name);
-        $this->assertSame(4, User::role('association_admin')->count());
+        $this->assertSame(4, User::role('super_admin')->count());
     }
 }

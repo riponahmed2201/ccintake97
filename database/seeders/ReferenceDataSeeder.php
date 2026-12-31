@@ -275,7 +275,7 @@ class ReferenceDataSeeder extends Seeder
                 'account_status' => 'active',
                 'is_demo' => false,
             ]);
-            $user->syncRoles(['association_admin']);
+            $user->syncRoles(['super_admin']);
 
             if (! $configured) {
                 $this->command?->warn("Created admin {$admin['name']} ({$admin['college']}) <{$admin['email']}> with one-time password: {$password}");
